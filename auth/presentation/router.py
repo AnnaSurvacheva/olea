@@ -1,14 +1,24 @@
 from typing import Annotated
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 
+from auth.domain.ports import PasswordResetEmailSender
 from auth.presentation.dependencies import (
     get_login_user,
     get_logout,
+    get_password_reset_email_sender,
     get_refresh_session,
     get_register_user,
+    get_request_password_reset,
+    get_reset_password,
 )
 from auth.presentation.schemas.login_request import LoginRequest
+from auth.presentation.schemas.password_reset import (
+    PasswordResetConfirmRequest,
+    PasswordResetRequest,
+    PasswordResetResponse,
+)
 from auth.presentation.schemas.refresh_request import RefreshRequest
 from auth.presentation.schemas.register import RegisterRequest, RegisterResponse
 from auth.presentation.schemas.token_response import TokenResponse
@@ -16,6 +26,9 @@ from auth.use_cases.login_user import LoginUser
 from auth.use_cases.logout import Logout
 from auth.use_cases.refresh_session import RefreshSession
 from auth.use_cases.register_user import RegisterUser
+from auth.use_cases.request_password_reset import RequestPasswordReset
+from auth.use_cases.reset_password import ResetPassword
+from core.settings import Settings, get_settings
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
@@ -75,3 +88,60 @@ async def logout(
     """Revoke the token family and return the same response on repeated calls."""
     await use_case.execute(body.refresh_token.get_secret_value())
     return {"detail": "Logged out"}
+
+
+@router.post(
+    "/password-reset/request",
+    response_model=PasswordResetResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def request_password_reset(
+    body: PasswordResetRequest,
+    background_tasks: BackgroundTasks,
+    use_case: Annotated[RequestPasswordReset, Depends(get_request_password_reset)],
+    email_sender: Annotated[
+        PasswordResetEmailSender,
+        Depends(get_password_reset_email_sender),
+    ],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> PasswordResetResponse:
+    delivery = await use_case.execute(str(body.email))
+    if delivery is not None:
+        url_parts = urlsplit(settings.password_reset_url)
+        query = urlencode(
+            [*parse_qsl(url_parts.query), ("token", delivery.plain_token)]
+        )
+        reset_url = urlunsplit(
+            (
+                url_parts.scheme,
+                url_parts.netloc,
+                url_parts.path,
+                query,
+                url_parts.fragment,
+            )
+        )
+        background_tasks.add_task(
+            email_sender.send_password_reset,
+            delivery.email,
+            reset_url,
+        )
+
+    return PasswordResetResponse(
+        detail="If the account exists, password reset instructions have been sent."
+    )
+
+
+@router.post(
+    "/password-reset/confirm",
+    response_model=PasswordResetResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def confirm_password_reset(
+    body: PasswordResetConfirmRequest,
+    use_case: Annotated[ResetPassword, Depends(get_reset_password)],
+) -> PasswordResetResponse:
+    await use_case.execute(
+        body.token.get_secret_value(),
+        body.new_password,
+    )
+    return PasswordResetResponse(detail="Password has been reset")

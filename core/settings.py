@@ -34,8 +34,17 @@ class Settings(BaseSettings):
     access_token_ttl_minutes: int = 15
     refresh_token_ttl_days: int = Field(default=30, gt=0)
     revoked_refresh_token_retention_days: int = Field(default=30, gt=0)
+    password_reset_token_ttl_minutes: int = Field(default=30, gt=0)
+    password_reset_url: str = "http://localhost:3000/reset-password"
 
     dummy_password_hash: str
+
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, gt=0)
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_from_email: str | None = None
+    smtp_starttls: bool = True
 
 
 def get_settings() -> Settings:

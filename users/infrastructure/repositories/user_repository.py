@@ -32,11 +32,15 @@ class SqlAlchemyUserRepository(UserRepository):
             await self.session.commit()
         except IntegrityError as exc:
             await self.session.rollback()
-            constraint_name = getattr(
-                getattr(exc.orig, "diag", None),
-                "constraint_name",
-                None,
-            ) or getattr(exc.orig, "constraint_name", None)
+            original_error: BaseException | None = exc.orig
+            constraint_name = None
+            while original_error is not None and constraint_name is None:
+                constraint_name = getattr(
+                    getattr(original_error, "diag", None),
+                    "constraint_name",
+                    None,
+                ) or getattr(original_error, "constraint_name", None)
+                original_error = getattr(original_error, "__cause__", None)
             if constraint_name in {"ix_users_email_lower", "users_email_key"}:
                 raise EmailAlreadyRegistered(email) from exc
             raise
@@ -87,9 +91,7 @@ class SqlAlchemyUserRepository(UserRepository):
         await self.session.commit()
         return deleted_id is not None
 
-    async def get_credentials_by_email(
-    self, email: str
-    ) -> UserCredentials | None:
+    async def get_credentials_by_email(self, email: str) -> UserCredentials | None:
         statement = select(UsersModel).where(UsersModel.email == email)
         model = await self.session.scalar(statement)
 
@@ -101,9 +103,7 @@ class SqlAlchemyUserRepository(UserRepository):
             hashed_password=model.hashed_password,
         )
 
-    async def update_password_hash(
-    self, user_id: int, hashed_password: str
-) -> None:
+    async def update_password_hash(self, user_id: int, hashed_password: str) -> None:
         """Update the stored password hash for the specified user."""
         statement = (
             update(UsersModel)

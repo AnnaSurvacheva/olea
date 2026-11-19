@@ -5,7 +5,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.infrastructure.jwt_service import JwtTokenService
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
+from auth.infrastructure.password_reset_email_sender import (
+    SmtpPasswordResetEmailSender,
+)
+from auth.infrastructure.password_reset_token_service import (
+    OpaquePasswordResetTokenService,
+)
 from auth.infrastructure.refresh_token_service import OpaqueRefreshTokenService
+from auth.infrastructure.repositories.password_reset_token_repository import (
+    SqlAlchemyPasswordResetTokenRepository,
+)
 from auth.infrastructure.repositories.refresh_token_repository import (
     SqlAlchemyRefreshTokenRepository,
 )
@@ -16,6 +25,8 @@ from auth.use_cases.logout import Logout
 from auth.use_cases.purge_expired_tokens import PurgeExpiredTokens
 from auth.use_cases.refresh_session import RefreshSession
 from auth.use_cases.register_user import RegisterUser
+from auth.use_cases.request_password_reset import RequestPasswordReset
+from auth.use_cases.reset_password import ResetPassword
 from core.database import get_session
 from core.settings import Settings, get_settings
 from users.domain.repositories import UserRepository
@@ -101,4 +112,40 @@ def get_purge_expired_tokens(
         refresh_token_repository=SqlAlchemyRefreshTokenRepository(session),
         unit_of_work=SqlAlchemyUnitOfWork(session),
         revoked_token_retention_days=settings.revoked_refresh_token_retention_days,
+    )
+
+
+def get_password_reset_email_sender(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> SmtpPasswordResetEmailSender:
+    return SmtpPasswordResetEmailSender(settings)
+
+
+def get_request_password_reset(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> RequestPasswordReset:
+    return RequestPasswordReset(
+        user_repository=SqlAlchemyUserRepository(session),
+        token_repository=SqlAlchemyPasswordResetTokenRepository(session),
+        token_service=OpaquePasswordResetTokenService(),
+        unit_of_work=SqlAlchemyUnitOfWork(session),
+        token_ttl_minutes=settings.password_reset_token_ttl_minutes,
+    )
+
+
+def get_reset_password(
+    session: Annotated[AsyncSession, Depends(get_session)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> ResetPassword:
+    return ResetPassword(
+        user_repository=SqlAlchemyUserRepository(session),
+        token_repository=SqlAlchemyPasswordResetTokenRepository(session),
+        token_service=OpaquePasswordResetTokenService(),
+        password_hasher=Argon2PasswordHasher(
+            time_cost=settings.argon2_time_cost,
+            memory_cost=settings.argon2_memory_cost,
+            parallelism=settings.argon2_parallelism,
+        ),
+        unit_of_work=SqlAlchemyUnitOfWork(session),
     )

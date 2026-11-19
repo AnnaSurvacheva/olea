@@ -2,6 +2,7 @@
 
 from typing import Protocol
 
+from auth.domain.entities.password_reset_token import GeneratedPasswordResetToken
 from auth.domain.entities.refresh_token import GeneratedRefreshToken
 
 
@@ -56,6 +57,18 @@ class RefreshTokenService(Protocol):
         ...
 
 
+class PasswordResetTokenService(Protocol):
+    """Creates opaque reset tokens and their one-way storage digests."""
+
+    def generate(self) -> GeneratedPasswordResetToken:
+        """Return a fresh token and its SHA-256 hexadecimal digest."""
+        ...
+
+    def hash_token(self, plain_token: str) -> str:
+        """Return the SHA-256 hexadecimal digest for a presented token."""
+        ...
+
+
 class UnitOfWork(Protocol):
     """Controls commit and rollback for one application operation."""
 
@@ -78,4 +91,12 @@ class SecurityEventLogger(Protocol):
         occurred_at: str,
     ) -> None:
         """Record a refresh-token reuse event without logging the token."""
+        ...
+
+
+class PasswordResetEmailSender(Protocol):
+    """Delivers password-reset instructions to an account owner."""
+
+    async def send_password_reset(self, email: str, reset_url: str) -> None:
+        """Send a password-reset URL without exposing it through the API."""
         ...

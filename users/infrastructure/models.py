@@ -19,7 +19,8 @@ class UsersModel(Base):
     email: Mapped[str] = mapped_column(
         String(255),
         unique=True,
-        nullable=False,  # TODO: при добавлении аутентификации через apple - почту сделать не обязательной
+        # TODO: при добавлении аутентификации через Apple почта может быть optional.
+        nullable=False,
     )
     hashed_password: Mapped[str | None] = mapped_column(
         String(255),
