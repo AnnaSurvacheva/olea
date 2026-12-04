@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 
 from auth.domain.entities.user_credentials import UserCredentials
 from auth.domain.exceptions import EmailAlreadyRegistered
@@ -59,7 +60,23 @@ class SqlAlchemyUserRepository(UserRepository):
 
     async def get(self, user_id: int) -> User | None:
         """Return the user with the given id, or None if not found."""
-        model = await self.session.get(UsersModel, user_id)
+        model = await self.session.get(
+            UsersModel,
+            user_id,
+            options=[
+                load_only(
+                    UsersModel.id,
+                    UsersModel.email,
+                    UsersModel.display_name,
+                    UsersModel.timezone,
+                    UsersModel.created_at,
+                    UsersModel.role,
+                    UsersModel.profile_cache_version,
+                    UsersModel.mood_cache_version,
+                    raiseload=True,
+                )
+            ],
+        )
         if model is None:
             return None
         return to_entity(model)

@@ -90,7 +90,12 @@ class SqlAlchemyMoodRepository:
         start: date | None,
         end: date | None,
     ) -> list[MoodLog]:
-        query = select(MoodLogModel).where(MoodLogModel.user_id == user_id)
+        query = select(
+            MoodLogModel.id,
+            MoodLogModel.score,
+            MoodLogModel.day,
+            MoodLogModel.created_at,
+        ).where(MoodLogModel.user_id == user_id)
         if start is not None:
             query = query.where(MoodLogModel.day >= start)
         if end is not None:
@@ -99,9 +104,11 @@ class SqlAlchemyMoodRepository:
             query = query.where(
                 tuple_(MoodLogModel.created_at, MoodLogModel.id) < before
             )
-        rows = await self.session.scalars(
+        rows = await self.session.execute(
             query.order_by(
                 MoodLogModel.created_at.desc(), MoodLogModel.id.desc()
             ).limit(limit)
         )
-        return [to_mood(row) for row in rows]
+        return [
+            MoodLog(row.id, user_id, row.score, row.day, row.created_at) for row in rows
+        ]

@@ -4,8 +4,8 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from httpx import ASGITransport, AsyncClient
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+from sqlalchemy import event, func, select
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from auth.infrastructure.jwt_service import JwtTokenService
 from core.database import get_session
@@ -163,22 +163,76 @@ async def test_entry_crud_uses_today_question_and_never_trusts_a_body_owner(
 
 
 @pytest.mark.integration
-async def test_entry_search_is_literal_case_insensitive_and_owner_scoped(
+async def test_entry_search_matches_phrases_in_own_entries_and_tracks_updates(
     journal_api, daily_questions
 ) -> None:
     client, owner, other, _ = journal_api
     for headers, text in (
-        (owner, "We are 100%_Done/path."),
-        (owner, "We are 100XYDone/path."),
-        (other, "Private 100%_Done/path."),
+        (owner, "Сегодня тихий зимний вечер."),
+        (owner, "Вечер зимний и тихий."),
+        (other, "Мой зимний вечер."),
     ):
         response = await client.post("/entries", headers=headers, json={"text": text})
         assert response.status_code == 201
-    response = await client.get("/entries", headers=owner, params={"q": "%_dONE/path"})
+    phrase = {"q": '"ЗИМНИЙ ВЕЧЕР"'}
+    response = await client.get("/entries", headers=owner, params=phrase)
     assert response.status_code == 200
-    assert [item["text"] for item in response.json()["items"]] == [
-        "We are 100%_Done/path."
-    ]
+    matches = response.json()["items"]
+    assert [item["text"] for item in matches] == ["Сегодня тихий зимний вечер."]
+    edited = await client.patch(
+        f"/entries/{matches[0]['id']}",
+        headers=owner,
+        json={"text": "A quiet summer evening."},
+    )
+    assert edited.status_code == 200
+    assert (await client.get("/entries", headers=owner, params=phrase)).json()[
+        "items"
+    ] == []
+    english = await client.get("/entries", headers=owner, params={"q": "summer"})
+    assert [item["id"] for item in english.json()["items"]] == [matches[0]["id"]]
+
+
+@pytest.mark.integration
+@pytest.mark.parametrize(
+    ("path", "body"),
+    [("/entries", {"text": "Read in one query"}), ("/mood", {"score": 4})],
+)
+async def test_list_query_count_is_constant_and_omits_unused_columns(
+    journal_api,
+    daily_questions,
+    session: AsyncSession,
+    path: str,
+    body: dict[str, str | int],
+) -> None:
+    client, owner, _, _ = journal_api
+    for _ in range(25):
+        assert (await client.post(path, headers=owner, json=body)).status_code == 201
+
+    engine = session.bind
+    assert isinstance(engine, AsyncEngine)
+    statements: list[str] = []
+
+    def record(_conn, _cursor, statement, _parameters, _context, _executemany):
+        statements.append(statement)
+
+    previous_echo = engine.echo
+    # The test database has synthetic values and the production engine hides binds.
+    engine.echo = True
+    event.listen(engine.sync_engine, "before_cursor_execute", record)
+    try:
+        for limit in (1, 25):
+            statements.clear()
+            response = await client.get(path, headers=owner, params={"limit": limit})
+            assert response.status_code == 200
+            assert len(response.json()["items"]) == limit
+            assert len(statements) == 2, statements
+            assert "users.hashed_password" not in statements[0]
+            projection = statements[1].split("FROM", 1)[0]
+            assert "user_id" not in projection
+            assert "search_vector" not in projection
+    finally:
+        event.remove(engine.sync_engine, "before_cursor_execute", record)
+        engine.echo = previous_echo
 
 
 async def collect_ids(

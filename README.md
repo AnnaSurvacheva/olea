@@ -67,8 +67,10 @@ and IANA time zone from the authenticated profile.
   response. Reusing the key with different text returns 422. Replay responses
   retain the original text even after an edit or entry deletion. Account
   deletion removes the replay records, journal entries and mood logs.
-- `GET /entries?q=...` searches the owner's text for a literal substring
-  (case insensitive, up to 200 characters).
+- `GET /entries?q=...` searches the owner's text by words or phrases
+  (case insensitive, up to 200 characters). Quotes match adjacent words,
+  `OR` matches either side, and a leading `-` excludes a word. Search uses
+  the PostgreSQL `simple` dictionary without stemming.
 - `POST /mood` takes `{"score": 4}` on a scale of 1–5. You can record multiple
   moods in one day. `GET /mood` filters by `start_date` and/or `end_date`
   (ISO dates, inclusive), using each log's local day recorded at creation.
@@ -189,3 +191,6 @@ uv export --frozen --no-dev --no-emit-project --format requirements-txt --output
 
 See [the OWASP checklist](docs/owasp-api-checklist.md) for evidence, remaining
 deployment controls and the Swagger verification procedure.
+
+See [the PostgreSQL performance report](docs/perf-queries.md) for query plans,
+benchmark results, and steps to reproduce them in a disposable Compose database.
