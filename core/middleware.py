@@ -81,7 +81,10 @@ class SecurityHeadersMiddleware:
                 headers["Referrer-Policy"] = "no-referrer"
                 if self.production:
                     headers["Strict-Transport-Security"] = "max-age=31536000"
-                if scope.get("path", "").startswith(("/auth/", "/users/", "/admin")):
+                path = scope.get("path", "").rstrip("/")
+                if path in {"/entries", "/mood", "/questions/today"} or path.startswith(
+                    ("/auth/", "/users/", "/admin", "/entries/")
+                ):
                     headers["Cache-Control"] = "no-store"
                 await send(message)
             else:
@@ -107,7 +110,7 @@ class SecureFastAPI(FastAPI):
             allow_origins=settings.cors_allowed_origins,
             allow_credentials=settings.cors_allow_credentials,
             allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
-            allow_headers=["Authorization", "Content-Type"],
+            allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
             max_age=600,
         )
         return SecurityHeadersMiddleware(cors, settings.environment == "production")

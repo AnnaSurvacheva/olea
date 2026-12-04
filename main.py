@@ -9,6 +9,8 @@ from auth.presentation.router import router as auth_router
 from core.admin import setup_admin
 from core.middleware import SecureFastAPI
 from core.settings import Settings, get_settings
+from entries.presentation.router import router as entries_router
+from mood.presentation.router import router as mood_router
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
 from users.presentation.router import router as users_router
@@ -24,6 +26,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router)
     app.include_router(question_router)
     app.include_router(users_router)
+    app.include_router(entries_router)
+    app.include_router(mood_router)
 
     register_auth_error(app)
     register_user_error_handlers(app)

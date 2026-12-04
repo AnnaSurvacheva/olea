@@ -15,6 +15,8 @@ from answers.infrastructure.model import AnswerModel  # noqa: F401
 from auth.infrastructure.models import RefreshTokenModel  # noqa: F401
 from core.database import Base
 from core.settings import DatabaseSettings
+from entries.infrastructure.models import EntryModel  # noqa: F401
+from mood.infrastructure.models import MoodLogModel  # noqa: F401
 from questions.infrastructure.models import QuestionModel  # noqa: F401
 from users.infrastructure.models import UsersModel  # noqa: F401
 

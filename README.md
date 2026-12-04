@@ -42,11 +42,41 @@ and log policy at the reverse proxy and terminate HTTPS there.
 
 `CORS_ALLOWED_ORIGINS` is a JSON array of explicit origins. Wildcards are
 rejected, including when credentials are enabled. Allowed methods are GET,
-POST, PATCH, DELETE and OPTIONS; allowed headers are Authorization and
-Content-Type. `MAX_REQUEST_BODY_BYTES` defaults to 1 MiB and is enforced before
+POST, PATCH, DELETE and OPTIONS; allowed headers are Authorization, Content-Type
+and Idempotency-Key. `MAX_REQUEST_BODY_BYTES` defaults to 1 MiB and is enforced before
 route handling, including streamed requests without Content-Length. String
 fields are bounded; `GET /questions/list` accepts `limit=1..100` (default 50)
 and `offset=0..10000` (default 0).
+
+## Journal API
+
+Apply migrations with `uv run alembic upgrade head`. In Swagger (`/docs`),
+sign in and authorize with the access token. Journal routes use the account
+and IANA time zone from the authenticated profile.
+
+- `GET /questions/today` retrieves the question scheduled for the local date.
+  An administrator can schedule questions with `POST /questions/create/`.
+  If the local date has no scheduled question, the API returns 404.
+- `POST /entries` takes `{"text": "..."}` (1–10,000 characters) and binds the
+  entry to the question for today's local date. It returns 404 if that date has
+  no question. `GET /entries/{id}`, `PATCH /entries/{id}` and
+  `DELETE /entries/{id}` operate on the owner's entry. PATCH accepts only text.
+- An optional `Idempotency-Key` on POST /entries can be 1–128 characters
+  (letters, digits, periods, underscores, colons or hyphens, starting with a
+  letter or digit). The same user, key and text replay the original 201
+  response. Reusing the key with different text returns 422. Replay responses
+  retain the original text even after an edit or entry deletion. Account
+  deletion removes the replay records, journal entries and mood logs.
+- `GET /entries?q=...` searches the owner's text for a literal substring
+  (case insensitive, up to 200 characters).
+- `POST /mood` takes `{"score": 4}` on a scale of 1–5. You can record multiple
+  moods in one day. `GET /mood` filters by `start_date` and/or `end_date`
+  (ISO dates, inclusive), using each log's local day recorded at creation.
+
+Both collections return `{"items": [...], "next_cursor": "..."}`, newest
+first. Send `next_cursor` as `cursor` on the next request with the same
+filters. A null cursor marks the last page. The default limit is 20 and the
+maximum is 100.
 
 ## Checks
 
