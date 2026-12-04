@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
@@ -11,6 +11,7 @@ from auth.infrastructure.password_reset_token_service import (
     OpaquePasswordResetTokenService,
 )
 from auth.infrastructure.refresh_token_service import OpaqueRefreshTokenService
+from core.settings import Settings
 from tests.auth.conftest import (
     TEST_PASSWORD,
     RecordingPasswordResetEmailSender,
@@ -111,19 +112,30 @@ async def test_login_issues_tokens_and_protects_user_profile(
 async def test_login_has_same_error_for_unknown_email_and_bad_password(
     client: AsyncClient,
     make_user,
+    session: AsyncSession,
 ) -> None:
-    await make_user()
+    user = await make_user()
+    passwordless = UsersModel(email="passwordless@example.com", role="user")
+    session.add(passwordless)
+    await session.commit()
     unknown = await client.post(
         "/auth/login",
         json={"email": "missing@example.com", "password": TEST_PASSWORD},
     )
     wrong_password = await client.post(
         "/auth/login",
-        json={"email": "anna@example.com", "password": "OtherPass2"},
+        json={"email": user.email, "password": "OtherPass2"},
+    )
+    no_password = await client.post(
+        "/auth/login",
+        json={"email": passwordless.email, "password": TEST_PASSWORD},
     )
 
-    assert unknown.status_code == wrong_password.status_code == 401
-    assert unknown.json() == wrong_password.json()
+    for response in (unknown, wrong_password, no_password):
+        assert response.status_code == 401
+        assert response.json() == {"detail": "Invalid email or password"}
+        assert response.headers["www-authenticate"] == "Bearer"
+    assert await session.scalar(select(RefreshTokenModel.id).limit(1)) is None
 
 
 @pytest.mark.integration
@@ -134,12 +146,20 @@ async def test_refresh_rotates_tokens_and_replay_revokes_the_family(
 ) -> None:
     user = await make_user()
     tokens = await _login(client, user.email, TEST_PASSWORD)
+    independent = await _login(client, user.email, TEST_PASSWORD)
     old_refresh = tokens["refresh_token"]
 
     rotated = await client.post("/auth/refresh", json={"refresh_token": old_refresh})
     assert rotated.status_code == 200
     new_refresh = rotated.json()["refresh_token"]
+    new_access = rotated.json()["access_token"]
     assert new_refresh != old_refresh
+    assert new_access != tokens["access_token"]
+    profile = await client.get(
+        "/users/me", headers={"Authorization": f"Bearer {new_access}"}
+    )
+    assert profile.status_code == 200
+    assert profile.json()["id"] == user.id
 
     old_replay = await client.post("/auth/refresh", json={"refresh_token": old_refresh})
     new_after_replay = await client.post(
@@ -154,14 +174,22 @@ async def test_refresh_rotates_tokens_and_replay_revokes_the_family(
             select(RefreshTokenModel).where(RefreshTokenModel.user_id == user.id)
         )
     ).all()
-    assert len(records) == 2
-    assert all(record.token_hash != old_refresh for record in records)
-    assert all(record.token_hash != new_refresh for record in records)
     token_hasher = OpaqueRefreshTokenService()
-    assert {record.token_hash for record in records} == {
-        token_hasher.hash_token(old_refresh),
-        token_hasher.hash_token(new_refresh),
-    }
+    old_hash, new_hash, independent_hash = (
+        token_hasher.hash_token(token)
+        for token in (old_refresh, new_refresh, independent["refresh_token"])
+    )
+    by_hash = {record.token_hash: record for record in records}
+    assert by_hash.keys() == {old_hash, new_hash, independent_hash}
+    assert by_hash[old_hash].replaced_by == by_hash[new_hash].jti
+    assert by_hash[old_hash].family_id == by_hash[new_hash].family_id
+    assert by_hash[old_hash].revoked_at is not None
+    assert by_hash[new_hash].revoked_at is not None
+    assert by_hash[independent_hash].revoked_at is None
+    untouched = await client.post(
+        "/auth/refresh", json={"refresh_token": independent["refresh_token"]}
+    )
+    assert untouched.status_code == 200
 
 
 @pytest.mark.integration
@@ -325,12 +353,18 @@ async def test_expired_password_reset_token_is_rejected(
     make_user,
     reset_email_sender: RecordingPasswordResetEmailSender,
     frozen_time,
+    auth_settings: Settings,
+    session: AsyncSession,
 ) -> None:
-    frozen_time(datetime(2030, 1, 1, tzinfo=UTC))
+    requested_at = datetime(2030, 1, 1, tzinfo=UTC)
+    frozen_time(requested_at)
     user = await make_user()
+    email = user.email
     await client.post("/auth/password-reset/request", json={"email": user.email})
     token = parse_qs(urlsplit(reset_email_sender.messages[0][1]).query)["token"][0]
-    frozen_time(datetime(2030, 1, 1, 0, 16, tzinfo=UTC))
+    frozen_time(
+        requested_at + timedelta(minutes=auth_settings.password_reset_token_ttl_minutes)
+    )
 
     response = await client.post(
         "/auth/password-reset/confirm",
@@ -339,3 +373,12 @@ async def test_expired_password_reset_token_is_rejected(
 
     assert response.status_code == 401
     assert response.json() == {"detail": "Invalid password reset token"}
+    stored = await session.scalar(
+        select(PasswordResetTokenModel).where(
+            PasswordResetTokenModel.token_hash
+            == OpaquePasswordResetTokenService.hash_token(token)
+        )
+    )
+    assert stored is not None
+    assert stored.consumed_at is None
+    await _login(client, email, TEST_PASSWORD)

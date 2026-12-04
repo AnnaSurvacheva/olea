@@ -6,6 +6,7 @@ import jwt
 import pytest
 from httpx import AsyncClient
 
+from core.settings import Settings
 from tests.auth.conftest import TEST_PASSWORD
 
 
@@ -19,19 +20,42 @@ async def _get_access_token(client: AsyncClient, email: str) -> str:
 
 
 @pytest.mark.integration
+async def test_profile_rejects_missing_bearer_and_valid_token_for_removed_user(
+    client: AsyncClient, make_user
+) -> None:
+    anonymous = await client.get("/users/me")
+    user = await make_user()
+    token = await _get_access_token(client, user.email)
+    headers = {"Authorization": f"Bearer {token}"}
+    assert (await client.get("/users/me", headers=headers)).status_code == 200
+    assert (await client.delete("/users/me", headers=headers)).status_code == 204
+
+    removed = await client.get("/users/me", headers=headers)
+    assert anonymous.status_code == removed.status_code == 401
+    assert anonymous.json() == removed.json()
+    assert anonymous.headers["www-authenticate"] == "Bearer"
+    assert removed.headers["www-authenticate"] == "Bearer"
+
+
+@pytest.mark.integration
 async def test_expired_access_token_is_unauthorized(
     client: AsyncClient,
+    auth_settings: Settings,
     make_user,
     frozen_time,
 ) -> None:
-    frozen_time(datetime(2030, 1, 1, tzinfo=UTC))
+    issued_at = datetime(2030, 1, 1, tzinfo=UTC)
+    frozen_time(issued_at)
     user = await make_user()
     token = await _get_access_token(client, user.email)
-    frozen_time(datetime(2030, 1, 1, 0, 2, tzinfo=UTC))
-
+    headers = {"Authorization": f"Bearer {token}"}
+    expires_at = issued_at + timedelta(minutes=auth_settings.access_token_ttl_minutes)
+    frozen_time(expires_at - timedelta(seconds=1))
+    assert (await client.get("/users/me", headers=headers)).status_code == 200
+    frozen_time(expires_at)
     response = await client.get(
         "/users/me",
-        headers={"Authorization": f"Bearer {token}"},
+        headers=headers,
     )
 
     assert response.status_code == 401
@@ -46,14 +70,18 @@ async def test_tampered_access_tokens_are_unauthorized(
 ) -> None:
     user = await make_user()
     token = await _get_access_token(client, user.email)
+    assert (
+        await client.get("/users/me", headers={"Authorization": f"Bearer {token}"})
+    ).status_code == 200
     header, payload, signature = token.split(".")
 
     if tamper == "signature":
-        replacement = "A" if signature[-1] != "A" else "B"
-        token = f"{header}.{payload}.{signature[:-1]}{replacement}"
+        replacement = "A" if signature[0] != "A" else "B"
+        token = f"{header}.{payload}.{replacement}{signature[1:]}"
     else:
         decoded = json.loads(base64.urlsafe_b64decode(payload + "=="))
-        decoded["sub"] = str(int(decoded["sub"]) + 100)
+        # Keep the account and required claims valid so only integrity can fail.
+        decoded["test_marker"] = "changed"
         changed_payload = (
             base64.urlsafe_b64encode(
                 json.dumps(decoded, separators=(",", ":")).encode()
@@ -74,7 +102,7 @@ async def test_tampered_access_tokens_are_unauthorized(
 async def test_unsigned_access_token_is_unauthorized(
     client: AsyncClient,
     make_user,
-    auth_settings,
+    auth_settings: Settings,
 ) -> None:
     user = await make_user()
     token = jwt.encode(
@@ -102,7 +130,7 @@ async def test_unsigned_access_token_is_unauthorized(
 async def test_algorithm_substitution_is_unauthorized(
     client: AsyncClient,
     make_user,
-    auth_settings,
+    auth_settings: Settings,
 ) -> None:
     user = await make_user()
     token = jwt.encode(
@@ -114,7 +142,7 @@ async def test_algorithm_substitution_is_unauthorized(
             "jti": "substituted-algorithm-token",
             "typ": "access",
         },
-        "untrusted-key-for-algorithm-substitution-test-which-is-more-than-64-characters",
+        auth_settings.jwt_secret_key.get_secret_value(),
         algorithm="HS512",
     )
 

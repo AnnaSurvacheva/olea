@@ -1,105 +1,45 @@
-import json
 from datetime import UTC, datetime, timedelta
-from inspect import isawaitable
-from uuid import uuid4
 
 import pytest
-from fastapi import FastAPI, Request
-from pydantic import SecretStr
-from sqlalchemy.ext.asyncio import AsyncSession
+from httpx import AsyncClient
 
-from auth.domain.exceptions import InvalidRefreshToken
-from auth.infrastructure.jwt_service import JwtTokenService
-from auth.infrastructure.refresh_token_service import OpaqueRefreshTokenService
-from auth.infrastructure.repositories.refresh_token_repository import (
-    SqlAlchemyRefreshTokenRepository,
-)
-from auth.infrastructure.security_logger import LoggingSecurityEventLogger
-from auth.infrastructure.unit_of_work import SqlAlchemyUnitOfWork
-from auth.presentation.error_handler import register_auth_error
-from auth.presentation.router import refresh
-from auth.presentation.schemas.refresh_request import RefreshRequest
-from auth.use_cases.refresh_session import RefreshSession
 from core.settings import Settings
-from users.infrastructure.models import UsersModel
+from tests.auth.conftest import TEST_PASSWORD
 
 
 @pytest.mark.integration
 async def test_refresh_failures_have_identical_unauthorized_responses(
-    session: AsyncSession,
+    client: AsyncClient,
+    make_user,
+    auth_settings: Settings,
+    frozen_time,
 ) -> None:
-    """Map unknown, expired, and revoked tokens to the same HTTP response."""
-    user = UsersModel(
-        email=f"{uuid4()}@example.com",
-        hashed_password="stored-hash",
-        role="user",
-    )
-    session.add(user)
-    await session.flush()
+    """Exercise issue, rotation, logout and expiration through the ASGI app."""
+    issued_at = datetime(2030, 1, 1, tzinfo=UTC)
+    frozen_time(issued_at)
+    user = await make_user()
 
-    refresh_token_service = OpaqueRefreshTokenService()
-    repository = SqlAlchemyRefreshTokenRepository(session)
-    expired_token = "expired-route-token"
-    revoked_token = "revoked-route-token"
-    revoked_record = await repository.create(
-        user_id=user.id,
-        token_hash=refresh_token_service.hash_token(revoked_token),
-        family_id=str(uuid4()),
-        jti=str(uuid4()),
-        expires_at=datetime.now(UTC) + timedelta(days=30),
-    )
-    await repository.create(
-        user_id=user.id,
-        token_hash=refresh_token_service.hash_token(expired_token),
-        family_id=str(uuid4()),
-        jti=str(uuid4()),
-        expires_at=datetime.now(UTC) - timedelta(seconds=1),
-    )
-    assert await repository.revoke(revoked_record.token_hash)
-    await session.commit()
+    async def issue_refresh() -> str:
+        response = await client.post(
+            "/auth/login", json={"email": user.email, "password": TEST_PASSWORD}
+        )
+        assert response.status_code == 200
+        return response.json()["refresh_token"]
 
-    settings = Settings(
-        jwt_secret_key=SecretStr("test-secret-for-unit-tests-32-bytes"),
-        dummy_password_hash="dummy-hash",
-    )
-    use_case = RefreshSession(
-        refresh_token_repository=repository,
-        refresh_token_service=refresh_token_service,
-        token_service=JwtTokenService(settings),
-        security_event_logger=LoggingSecurityEventLogger(),
-        unit_of_work=SqlAlchemyUnitOfWork(session),
-        access_token_ttl_seconds=settings.access_token_ttl_minutes * 60,
-        refresh_token_ttl_days=settings.refresh_token_ttl_days,
-    )
-    app = FastAPI()
-    register_auth_error(app)
-    request = Request({"type": "http"})
-    error_handler = app.exception_handlers[InvalidRefreshToken]
+    revoked = await issue_refresh()
+    expiring = await issue_refresh()
+    rotatable = await issue_refresh()
+    logout = await client.post("/auth/logout", json={"refresh_token": revoked})
+    assert logout.status_code == 200
 
-    async def get_response(token: str) -> tuple[int, dict[str, str]]:
-        """Run the route and map its domain error through FastAPI's handler."""
-        try:
-            await refresh(
-                RefreshRequest(refresh_token=SecretStr(token)),
-                use_case,
-            )
-        except InvalidRefreshToken as error:
-            response_or_awaitable = error_handler(request, error)
-            response = (
-                await response_or_awaitable
-                if isawaitable(response_or_awaitable)
-                else response_or_awaitable
-            )
-            return response.status_code, json.loads(bytes(response.body).decode())
-        raise AssertionError("Invalid refresh token unexpectedly succeeded")
+    expires_at = issued_at + timedelta(days=auth_settings.refresh_token_ttl_days)
+    frozen_time(expires_at - timedelta(seconds=1))
+    rotation = await client.post("/auth/refresh", json={"refresh_token": rotatable})
+    assert rotation.status_code == 200
 
-    responses = [
-        await get_response(token)
-        for token in ("unknown-route-token", expired_token, revoked_token)
-    ]
-
-    assert responses == [
-        (401, {"detail": "Invalid refresh token"}),
-        (401, {"detail": "Invalid refresh token"}),
-        (401, {"detail": "Invalid refresh token"}),
-    ]
+    frozen_time(expires_at)
+    for token in ("unissued-refresh-token", expiring, revoked):
+        response = await client.post("/auth/refresh", json={"refresh_token": token})
+        assert response.status_code == 401
+        assert response.json() == {"detail": "Invalid refresh token"}
+        assert response.headers["www-authenticate"] == "Bearer"

@@ -1,8 +1,11 @@
 """The password, token consumption and session revocation form one transaction."""
 
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +23,7 @@ from auth.infrastructure.repositories.refresh_token_repository import (
 from auth.infrastructure.unit_of_work import SqlAlchemyUnitOfWork
 from auth.use_cases.reset_password import ConfirmPasswordReset
 from core.settings import Settings
+from tests.auth.conftest import RecordingPasswordResetEmailSender
 from users.infrastructure.models import UsersModel
 from users.infrastructure.repositories.user_repository import SqlAlchemyUserRepository
 
@@ -80,3 +84,59 @@ async def test_reset_rolls_back_password_and_consumption_if_revocation_fails(
         )
         != old_hash
     )
+
+
+@pytest.mark.integration
+async def test_reset_token_expiring_during_hashing_leaves_password_unchanged(
+    client: AsyncClient,
+    session: AsyncSession,
+    make_user,
+    reset_email_sender: RecordingPasswordResetEmailSender,
+    auth_settings: Settings,
+    frozen_time: Callable[[datetime], None],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requested_at = datetime(2030, 1, 1, tzinfo=UTC)
+    frozen_time(requested_at)
+    user = await make_user()
+    user_id = user.id
+    old_hash = user.hashed_password
+    request = await client.post(
+        "/auth/password-reset/request", json={"email": user.email}
+    )
+    assert request.status_code == 202
+    token = parse_qs(urlsplit(reset_email_sender.messages[0][1]).query)["token"][0]
+    expires_at = requested_at + timedelta(
+        minutes=auth_settings.password_reset_token_ttl_minutes
+    )
+    frozen_time(expires_at - timedelta(seconds=1))
+    original_hash = Argon2PasswordHasher.hash_in_thread
+    hash_completed = False
+
+    async def hash_and_advance(hasher: Argon2PasswordHasher, password: str) -> str:
+        nonlocal hash_completed
+        result = await original_hash(hasher, password)
+        hash_completed = True
+        frozen_time(expires_at)
+        return result
+
+    monkeypatch.setattr(Argon2PasswordHasher, "hash_in_thread", hash_and_advance)
+    response = await client.post(
+        "/auth/password-reset/confirm",
+        json={"token": token, "new_password": "NewSecurePass2"},
+    )
+    assert hash_completed
+    assert response.status_code == 401
+    assert response.json() == {"detail": "Invalid password reset token"}
+    assert (
+        await session.scalar(
+            select(UsersModel.hashed_password).where(UsersModel.id == user_id)
+        )
+        == old_hash
+    )
+    record = await session.scalar(
+        select(PasswordResetTokenModel).where(
+            PasswordResetTokenModel.user_id == user_id
+        )
+    )
+    assert record is not None and record.consumed_at is None

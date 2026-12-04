@@ -14,11 +14,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
 from auth.presentation.dependencies import get_password_reset_email_sender
 from core.database import get_session
-from core.settings import Settings, get_settings
+from core.settings import Settings
 from main import create_app
 from users.infrastructure.models import UsersModel
 
-TEST_JWT_SECRET = "auth-test-secret-not-used-by-development"
+TEST_JWT_SECRET = "auth-test-secret-not-used-by-development-or-production-0123456789"
 TEST_PASSWORD = "ValidPass1"
 
 
@@ -35,6 +35,7 @@ def auth_settings() -> Settings:
     """Use inexpensive password hashing and a test-only JWT secret."""
     hasher = Argon2PasswordHasher(time_cost=1, memory_cost=8 * 1024, parallelism=1)
     return Settings(
+        environment="test",
         jwt_secret_key=SecretStr(TEST_JWT_SECRET),
         jwt_issuer="auth-test-suite",
         access_token_ttl_minutes=1,
@@ -54,25 +55,30 @@ def reset_email_sender() -> RecordingPasswordResetEmailSender:
 
 
 @pytest.fixture
-async def client(
+def auth_app(
     session: AsyncSession,
     auth_settings: Settings,
-    reset_email_sender: RecordingPasswordResetEmailSender,
-) -> AsyncIterator[AsyncClient]:
-    """Build an async API client wired to the migrated test database."""
+) -> FastAPI:
+    """Wire the application to the migrated test database."""
     app: FastAPI = create_app(auth_settings)
 
     async def override_session() -> AsyncIterator[AsyncSession]:
         yield session
 
     app.dependency_overrides[get_session] = override_session
-    app.dependency_overrides[get_settings] = lambda: auth_settings
-    app.dependency_overrides[get_password_reset_email_sender] = lambda: (
+    return app
+
+
+@pytest.fixture
+async def client(
+    auth_app: FastAPI, reset_email_sender: RecordingPasswordResetEmailSender
+) -> AsyncIterator[AsyncClient]:
+    auth_app.dependency_overrides[get_password_reset_email_sender] = lambda: (
         reset_email_sender
     )
 
     async with AsyncClient(
-        transport=ASGITransport(app=app),
+        transport=ASGITransport(app=auth_app),
         base_url="http://test",
     ) as async_client:
         yield async_client
@@ -125,6 +131,8 @@ def frozen_time(monkeypatch: pytest.MonkeyPatch) -> Callable[[datetime], None]:
 
     monkeypatch.setattr("auth.infrastructure.jwt_service.datetime", FrozenDateTime)
     monkeypatch.setattr(jwt.api_jwt, "datetime", FrozenDateTime)
+    monkeypatch.setattr("auth.use_cases.login_user.datetime", FrozenDateTime)
+    monkeypatch.setattr("auth.use_cases.refresh_session.datetime", FrozenDateTime)
     monkeypatch.setattr(
         "auth.use_cases.request_password_reset.datetime",
         FrozenDateTime,

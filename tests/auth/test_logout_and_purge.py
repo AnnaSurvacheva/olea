@@ -153,7 +153,7 @@ async def test_purge_deletes_expired_and_long_revoked_but_keeps_recent_tokens(
         user_id,
         family_id,
         "expired-purge-token",
-        now - timedelta(seconds=1),
+        now,
     )
     long_revoked = await _create_token(
         session,
@@ -161,7 +161,7 @@ async def test_purge_deletes_expired_and_long_revoked_but_keeps_recent_tokens(
         family_id,
         "old-revoked-purge-token",
         now + timedelta(days=10),
-        now - timedelta(days=31),
+        now - timedelta(days=30),
     )
     recently_revoked = await _create_token(
         session,
@@ -169,14 +169,14 @@ async def test_purge_deletes_expired_and_long_revoked_but_keeps_recent_tokens(
         family_id,
         "recent-revoked-purge-token",
         now + timedelta(days=10),
-        now - timedelta(days=2),
+        now - timedelta(days=30) + timedelta(seconds=1),
     )
     active = await _create_token(
         session,
         user_id,
         family_id,
         "active-purge-token",
-        now + timedelta(days=10),
+        now + timedelta(seconds=1),
     )
     await session.commit()
 
