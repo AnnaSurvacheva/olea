@@ -48,7 +48,10 @@ class RefreshSession:
             if stored_token is None:
                 raise InvalidRefreshToken()
 
-            if stored_token.revoked_at is not None or stored_token.replaced_by is not None:
+            if (
+                stored_token.revoked_at is not None
+                or stored_token.replaced_by is not None
+            ):
                 await self.refresh_token_repository.revoke_family(
                     stored_token.family_id
                 )

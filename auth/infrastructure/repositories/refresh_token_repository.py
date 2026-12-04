@@ -115,3 +115,15 @@ class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
         )
         result = await self.session.scalars(statement)
         return len(result.all())
+
+    async def revoke_user(self, user_id: int) -> int:
+        statement = (
+            update(RefreshTokenModel)
+            .where(
+                RefreshTokenModel.user_id == user_id,
+                RefreshTokenModel.revoked_at.is_(None),
+            )
+            .values(revoked_at=func.now())
+            .returning(RefreshTokenModel.id)
+        )
+        return len((await self.session.scalars(statement)).all())

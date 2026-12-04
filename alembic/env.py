@@ -1,3 +1,4 @@
+import asyncio
 from logging.config import fileConfig
 
 from sqlalchemy import pool
@@ -5,6 +6,8 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 
 import answers.infrastructure.model  # noqa: F401
 import auth.infrastructure.models  # noqa: F401
+import entries.infrastructure.models  # noqa: F401
+import mood.infrastructure.models  # noqa: F401
 import questions.infrastructure.models  # noqa: F401
 import users.infrastructure.models  # noqa: F401
 from alembic import context
@@ -16,7 +19,7 @@ from core.settings import DatabaseSettings
 config = context.config
 config.set_main_option(
     "sqlalchemy.url",
-    DatabaseSettings().database_url.replace("%", "%%"),
+    DatabaseSettings().database_url.get_secret_value().replace("%", "%%"),
 )
 
 # Interpret the config file for Python logging.
@@ -58,9 +61,6 @@ def run_migrations_offline() -> None:
 
     with context.begin_transaction():
         context.run_migrations()
-
-
-import asyncio
 
 
 async def run_async_migrations():

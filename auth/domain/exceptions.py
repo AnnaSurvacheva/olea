@@ -29,3 +29,10 @@ class InvalidRefreshToken(AuthError):
 
     def __init__(self) -> None:
         super().__init__("Invalid refresh token")
+
+
+class InvalidPasswordResetToken(AuthError):
+    """Represent every invalid or expired password-reset token safely."""
+
+    def __init__(self) -> None:
+        super().__init__("Invalid password reset token")

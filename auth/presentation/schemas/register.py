@@ -32,8 +32,9 @@ class RegisterRequest(BaseModel):
         min_length=MIN_PASSWORD_LENGTH,
         max_length=MAX_PASSWORD_LENGTH,
         pattern=r"^[!-~]+$",
+        repr=False,
     )
-    timezone: str = "UTC"
+    timezone: str = Field(default="UTC", min_length=1, max_length=64)
 
 
 class RegisterResponse(BaseModel):
@@ -42,4 +43,4 @@ class RegisterResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    email: str
+    email: str = Field(max_length=EMAIL_MAX_LENGTH)

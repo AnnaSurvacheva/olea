@@ -1,6 +1,9 @@
 """Application settings loaded from the environment."""
 
-from pydantic import Field, SecretStr
+from typing import Literal, Self
+from urllib.parse import urlsplit
+
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,9 +14,12 @@ class DatabaseSettings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
-    database_url: str = "postgresql+asyncpg://localhost:5432/reflection_db"
+    database_url: SecretStr = SecretStr(
+        "postgresql+asyncpg://localhost:5432/reflection_db"
+    )
 
 
 class Settings(BaseSettings):
@@ -23,19 +29,120 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
-    argon2_time_cost: int = 2
-    argon2_memory_cost: int = 65536
-    argon2_parallelism: int = 1
+    environment: Literal["development", "test", "production"] = "development"
+    argon2_time_cost: int = Field(default=2, gt=0)
+    argon2_memory_cost: int = Field(default=65536, ge=8192)
+    argon2_parallelism: int = Field(default=1, gt=0)
 
     jwt_secret_key: SecretStr
     jwt_issuer: str = "ai-psychologist-backend"
-    access_token_ttl_minutes: int = 15
+    access_token_ttl_minutes: int = Field(default=15, gt=0)
     refresh_token_ttl_days: int = Field(default=30, gt=0)
     revoked_refresh_token_retention_days: int = Field(default=30, gt=0)
+    password_reset_token_ttl_minutes: int = Field(default=30, gt=0)
+    password_reset_url: str = "http://localhost:3000/reset-password"
 
     dummy_password_hash: str
+
+    smtp_host: str | None = None
+    smtp_port: int = Field(default=587, gt=0)
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_from_email: str | None = None
+    smtp_starttls: bool = True
+    email_delivery: Literal["stub", "smtp"] = "stub"
+
+    cors_allowed_origins: list[str] = Field(default_factory=list, max_length=50)
+    cors_allow_credentials: bool = False
+    max_request_body_bytes: int = Field(default=1_048_576, gt=0, le=16_777_216)
+
+    redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    redis_max_connections: int = Field(default=16, ge=1, le=128)
+    redis_socket_timeout: float = Field(default=0.35, ge=0.05, le=5)
+    redis_socket_connect_timeout: float = Field(default=0.25, ge=0.05, le=5)
+    redis_health_check_interval: int = Field(default=30, ge=1, le=300)
+    redis_circuit_breaker_seconds: float = Field(default=5, ge=0.1, le=60)
+    readiness_timeout_seconds: float = Field(default=0.75, ge=0.05, le=2)
+
+    @field_validator("redis_url")
+    @classmethod
+    def validate_redis_url(cls, url: SecretStr) -> SecretStr:
+        raw = url.get_secret_value()
+        message = "Redis URL must use redis:// or rediss:// with host and optional DB"
+        try:
+            parsed = urlsplit(raw)
+            port = parsed.port
+            db = parsed.path.removeprefix("/")
+            if (
+                parsed.scheme not in {"redis", "rediss"}
+                or not parsed.hostname
+                or (port is not None and port < 1)
+                or "?" in raw
+                or "#" in raw
+                or any(char.isspace() for char in raw)
+                or (db and (not db.isascii() or not db.isdecimal() or len(db) > 9))
+            ):
+                raise ValueError
+        except ValueError:
+            raise ValueError(message) from None
+        return url
+
+    @model_validator(mode="after")
+    def validate_security_configuration(self) -> Self:
+        for origin in self.cors_allowed_origins:
+            parts = urlsplit(origin)
+            if (
+                parts.scheme not in {"http", "https"}
+                or not parts.hostname
+                or parts.path
+                or parts.query
+                or parts.fragment
+                or parts.username
+                or parts.password
+                or "*" in origin
+            ):
+                raise ValueError("CORS origins must be explicit HTTP(S) origins")
+        reset_url = urlsplit(self.password_reset_url)
+        if (
+            reset_url.scheme not in {"http", "https"}
+            or not reset_url.hostname
+            or reset_url.username
+            or reset_url.password
+            or reset_url.query
+            or reset_url.fragment
+        ):
+            raise ValueError("Password reset URL must be a trusted HTTP(S) URL")
+        if self.environment == "production":
+            secret = self.jwt_secret_key.get_secret_value()
+            if (
+                len(secret.encode()) < 32
+                or len(set(secret)) < 8
+                or any(
+                    word in secret.lower()
+                    for word in (
+                        "replace",
+                        "change",
+                        "default",
+                        "example",
+                        "test",
+                        "secret",
+                    )
+                )
+            ):
+                raise ValueError("Production requires a unique random JWT key")
+            if reset_url.scheme != "https":
+                raise ValueError("Production password reset URL requires HTTPS")
+            if (
+                self.email_delivery != "smtp"
+                or not self.smtp_host
+                or not self.smtp_from_email
+                or not self.smtp_starttls
+            ):
+                raise ValueError("Production requires SMTP delivery with TLS")
+        return self
 
 
 def get_settings() -> Settings:

@@ -10,7 +10,10 @@ def setup_logger(level: str = "INFO") -> None:
             "disable_existing_loggers": False,
             "formatters": {
                 "default": {
-                    "format": "%(asctime)s | %(levelname)-8s | %(name)s | %(filename)s | %(message)s",
+                    "format": (
+                        "%(asctime)s | %(levelname)-8s | %(name)s | "
+                        "%(filename)s | %(message)s"
+                    ),
                 },
             },
             "handlers": {
