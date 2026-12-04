@@ -1,5 +1,7 @@
 import logging
 import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
@@ -7,9 +9,11 @@ from fastapi.responses import JSONResponse
 from auth.presentation.error_handler import register_auth_error
 from auth.presentation.router import router as auth_router
 from core.admin import setup_admin
+from core.health import router as health_router
 from core.middleware import SecureFastAPI
 from core.settings import Settings, get_settings
 from entries.presentation.router import router as entries_router
+from infrastructure.redis.client import RedisClient, create_redis_client
 from mood.presentation.router import router as mood_router
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
@@ -19,20 +23,34 @@ logger = logging.getLogger(__name__)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    settings = settings or get_settings()
-    app = SecureFastAPI(settings)
-    app.dependency_overrides[get_settings] = lambda: settings
+    app_settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        redis = RedisClient(
+            create_redis_client(app_settings),
+            app_settings.redis_circuit_breaker_seconds,
+        )
+        app.state.redis = redis
+        try:
+            yield
+        finally:
+            await redis.aclose()
+
+    app = SecureFastAPI(app_settings, lifespan=lifespan)
+    app.dependency_overrides[get_settings] = lambda: app_settings
 
     app.include_router(auth_router)
     app.include_router(question_router)
     app.include_router(users_router)
     app.include_router(entries_router)
     app.include_router(mood_router)
+    app.include_router(health_router)
 
     register_auth_error(app)
     register_user_error_handlers(app)
 
-    setup_admin(app=app, settings=settings)
+    setup_admin(app=app, settings=app_settings)
 
     @app.middleware("http")
     async def log_requests(request: Request, call_next):

@@ -3,7 +3,7 @@
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -58,6 +58,37 @@ class Settings(BaseSettings):
     cors_allowed_origins: list[str] = Field(default_factory=list, max_length=50)
     cors_allow_credentials: bool = False
     max_request_body_bytes: int = Field(default=1_048_576, gt=0, le=16_777_216)
+
+    redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    redis_max_connections: int = Field(default=16, ge=1, le=128)
+    redis_socket_timeout: float = Field(default=0.35, ge=0.05, le=5)
+    redis_socket_connect_timeout: float = Field(default=0.25, ge=0.05, le=5)
+    redis_health_check_interval: int = Field(default=30, ge=1, le=300)
+    redis_circuit_breaker_seconds: float = Field(default=5, ge=0.1, le=60)
+    readiness_timeout_seconds: float = Field(default=0.75, ge=0.05, le=2)
+
+    @field_validator("redis_url")
+    @classmethod
+    def validate_redis_url(cls, url: SecretStr) -> SecretStr:
+        raw = url.get_secret_value()
+        message = "Redis URL must use redis:// or rediss:// with host and optional DB"
+        try:
+            parsed = urlsplit(raw)
+            port = parsed.port
+            db = parsed.path.removeprefix("/")
+            if (
+                parsed.scheme not in {"redis", "rediss"}
+                or not parsed.hostname
+                or (port is not None and port < 1)
+                or "?" in raw
+                or "#" in raw
+                or any(char.isspace() for char in raw)
+                or (db and (not db.isascii() or not db.isdecimal() or len(db) > 9))
+            ):
+                raise ValueError
+        except ValueError:
+            raise ValueError(message) from None
+        return url
 
     @model_validator(mode="after")
     def validate_security_configuration(self) -> Self:

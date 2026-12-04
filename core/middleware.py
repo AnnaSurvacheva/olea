@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from starlette.datastructures import MutableHeaders
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
-from starlette.types import ASGIApp, Message, Receive, Scope, Send
+from starlette.types import ASGIApp, Lifespan, Message, Receive, Scope, Send
 
 from core.settings import Settings
 
@@ -96,8 +96,10 @@ class SecurityHeadersMiddleware:
 class SecureFastAPI(FastAPI):
     """Keep protections outside ServerErrorMiddleware and its 500 responses."""
 
-    def __init__(self, settings: Settings) -> None:
-        super().__init__()
+    def __init__(
+        self, settings: Settings, *, lifespan: Lifespan[FastAPI] | None = None
+    ) -> None:
+        super().__init__(lifespan=lifespan)
         self.security_settings = settings
 
     def build_middleware_stack(self) -> ASGIApp:

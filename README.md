@@ -78,6 +78,53 @@ first. Send `next_cursor` as `cursor` on the next request with the same
 filters. A null cursor marks the last page. The default limit is 20 and the
 maximum is 100.
 
+## Local Compose and Redis
+
+Copy `.env.example` to `.env` if you do not have one, then run:
+
+```sh
+docker compose up --build -d --wait
+docker compose exec redis redis-cli ping
+curl -i http://127.0.0.1:8000/readyz
+```
+
+The API container applies Alembic migrations and serves HTTP on loopback
+port 8000 (override with `APP_PORT`). Compose directs the API to its own
+PostgreSQL and Redis services. Redis uses a named AOF volume, a 64 MiB
+`maxmemory` limit and `noeviction` so future quota counters cannot be
+evicted to make room for cache entries. Redis and PostgreSQL have no
+published ports. The Compose database defaults are for local development.
+
+`GET /healthcheck` returns 200 when the API process is responsive and never
+contacts dependencies. `GET /readyz` runs PostgreSQL `SELECT 1` and Redis
+`PING` in parallel with independent deadlines (0.75 s each by default).
+It returns 200 when both checks are `ok`, or 503 with the failed check marked
+`unavailable` or `timeout`. Keep liveness and readiness separate so a Redis
+outage can mark the API unready without restarting the process.
+
+```sh
+docker compose stop redis
+curl -i http://127.0.0.1:8000/readyz
+curl -i http://127.0.0.1:8000/healthcheck
+docker compose start redis
+```
+
+Profile and journal requests continue using PostgreSQL during the outage.
+The optional Redis cache adapter treats failed lookups as misses, skips
+writes during the cooldown (5 s by default), then admits one recovery attempt.
+Readiness probes bypass that pause so they detect recovery immediately.
+The app currently has no Redis-backed endpoint cache or Redis-backed rate
+limits. When adding them, read quotas may fail open. Login quotas must keep
+independent protection during an outage, such as an enforced gateway limit,
+or return 503 if the required limit cannot be evaluated. Do not use the
+optional cache adapter for security counters.
+
+For a host-run API, configure `REDIS_URL` and the pool/timeout fields from
+`.env.example`. Use `rediss://` for TLS and supply credentials through the
+environment. Pool and timeout overrides belong in the dedicated variables.
+Optional live Redis tests use an exported `TEST_REDIS_URL`; they delete only
+their uniquely named keys.
+
 ## Checks
 
 Use a separate PostgreSQL database for integration tests: the fixture applies
