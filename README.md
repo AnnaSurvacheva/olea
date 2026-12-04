@@ -19,7 +19,57 @@ deletes expired rows immediately and keeps revoked rows for
 Password reset requests use `POST /auth/password-reset/request`; the API returns
 the same accepted response whether or not the email exists. Reset tokens are
 one-time random values, stored only as SHA-256 digests, and expire according to
-`PASSWORD_RESET_TOKEN_TTL_MINUTES` (default: 30). A successful request sends a
-reset URL through SMTP; configure `SMTP_HOST`, `SMTP_FROM_EMAIL`, and, when
-required, `SMTP_USERNAME` and `SMTP_PASSWORD`. The client submits the token and a
-new password to `POST /auth/password-reset/confirm`.
+`PASSWORD_RESET_TOKEN_TTL_MINUTES` (default: 30). `EMAIL_DELIVERY=stub` discards
+mail without logging the reset link until delivery is enabled. For real delivery,
+set `EMAIL_DELIVERY=smtp`, `SMTP_HOST`, `SMTP_FROM_EMAIL`, and, when required,
+`SMTP_USERNAME` and `SMTP_PASSWORD`. Production requires SMTP with STARTTLS.
+The client submits the token and a new password to
+`POST /auth/password-reset/confirm`. Confirmation consumes the token, changes
+the Argon2id password hash and revokes all refresh tokens in one transaction.
+Existing access tokens expire normally (15 minutes by default).
+
+Copy `.env.example` to `.env` for development. Inject a randomly generated JWT
+key and SMTP/database credentials through your deployment's secret store in
+production; never commit `.env`. Set `ENVIRONMENT=production` to enable startup
+validation, HSTS, and secure admin cookies. Configure `PASSWORD_RESET_URL` to
+the trusted HTTPS frontend, never a client-supplied host.
+
+Start with `uv run python -m core.run`. This disables Uvicorn's `Server` header
+and query-string access logs; application logs contain only method, path,
+status, duration and safe security events. An equivalent external command is
+`uvicorn main:app --no-server-header --no-access-log`. Apply the same header
+and log policy at the reverse proxy and terminate HTTPS there.
+
+`CORS_ALLOWED_ORIGINS` is a JSON array of explicit origins. Wildcards are
+rejected, including when credentials are enabled. Allowed methods are GET,
+POST, PATCH, DELETE and OPTIONS; allowed headers are Authorization and
+Content-Type. `MAX_REQUEST_BODY_BYTES` defaults to 1 MiB and is enforced before
+route handling, including streamed requests without Content-Length. String
+fields are bounded; `GET /questions/list` accepts `limit=1..100` (default 50)
+and `offset=0..10000` (default 0).
+
+## Checks
+
+Use a separate PostgreSQL database for integration tests: the fixture applies
+Alembic migrations and deletes test rows. Never point `TEST_DATABASE_URL` at
+the application database.
+
+```sh
+uv sync --frozen
+uv run pytest -q
+uv run ruff check .
+uv run mypy .
+uv run pip-audit --strict
+uv run pip-audit -r requirements.txt --require-hashes --disable-pip --strict
+```
+
+`pyproject.toml` is the dependency source, `uv.lock` locks development and
+runtime versions, and `requirements.txt` is the runtime export with hashes.
+Regenerate it after dependency changes:
+
+```sh
+uv export --frozen --no-dev --no-emit-project --format requirements-txt --output-file requirements.txt
+```
+
+See [the OWASP checklist](docs/owasp-api-checklist.md) for evidence, remaining
+deployment controls and the Swagger verification procedure.

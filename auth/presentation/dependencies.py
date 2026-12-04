@@ -3,10 +3,12 @@ from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.domain.ports import PasswordResetEmailSender
 from auth.infrastructure.jwt_service import JwtTokenService
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
 from auth.infrastructure.password_reset_email_sender import (
     SmtpPasswordResetEmailSender,
+    StubPasswordResetEmailSender,
 )
 from auth.infrastructure.password_reset_token_service import (
     OpaquePasswordResetTokenService,
@@ -117,8 +119,10 @@ def get_purge_expired_tokens(
 
 def get_password_reset_email_sender(
     settings: Annotated[Settings, Depends(get_settings)],
-) -> SmtpPasswordResetEmailSender:
-    return SmtpPasswordResetEmailSender(settings)
+) -> PasswordResetEmailSender:
+    if settings.email_delivery == "smtp":
+        return SmtpPasswordResetEmailSender(settings)
+    return StubPasswordResetEmailSender()
 
 
 def get_request_password_reset(
@@ -148,4 +152,5 @@ def get_reset_password(
             parallelism=settings.argon2_parallelism,
         ),
         unit_of_work=SqlAlchemyUnitOfWork(session),
+        refresh_token_repository=SqlAlchemyRefreshTokenRepository(session),
     )

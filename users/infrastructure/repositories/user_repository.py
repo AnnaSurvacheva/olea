@@ -116,4 +116,4 @@ class SqlAlchemyUserRepository(UserRepository):
         if updated_user_id is None:
             raise UserNotFound(user_id)
 
-        await self.session.commit()
+        await self.session.flush()

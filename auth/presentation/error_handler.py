@@ -1,9 +1,6 @@
 """Turn domain errors of the auth module into HTTP responses."""
 
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import (
-    request_validation_exception_handler as fastapi_request_validation_error,
-)
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
@@ -48,9 +45,6 @@ def register_auth_error(app: FastAPI) -> None:
         request: Request,
         error: RequestValidationError,
     ) -> JSONResponse:
-        if not request.url.path.startswith("/auth/"):
-            return await fastapi_request_validation_error(request, error)
-
         errors = [
             {
                 "loc": item["loc"],

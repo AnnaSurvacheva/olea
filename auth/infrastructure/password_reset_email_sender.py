@@ -1,8 +1,19 @@
 import asyncio
 import smtplib
+import ssl
 from email.message import EmailMessage
 
 from core.settings import Settings
+
+
+class StubPasswordResetEmailSender:
+    """Development adapter: deliberately discard messages without logging secrets.
+
+    Tests may override this port with an in-memory recording sender.
+    """
+
+    async def send_password_reset(self, email: str, reset_url: str) -> None:
+        pass
 
 
 class SmtpPasswordResetEmailSender:
@@ -33,7 +44,7 @@ class SmtpPasswordResetEmailSender:
 
         with smtplib.SMTP(self._host, self._port, timeout=10) as smtp:
             if self._starttls:
-                smtp.starttls()
+                smtp.starttls(context=ssl.create_default_context())
             if self._username:
                 if self._password is None:
                     raise RuntimeError("SMTP password is required with SMTP username")

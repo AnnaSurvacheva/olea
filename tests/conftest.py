@@ -28,7 +28,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 @pytest.fixture(scope="session")
 def migrated_test_database() -> None:
     """Apply the project migrations to the isolated integration-test database."""
-    if DatabaseSettings().database_url == TEST_DATABASE_URL:
+    if DatabaseSettings().database_url.get_secret_value() == TEST_DATABASE_URL:
         raise RuntimeError("TEST_DATABASE_URL must not point at DATABASE_URL")
 
     environment = os.environ.copy()

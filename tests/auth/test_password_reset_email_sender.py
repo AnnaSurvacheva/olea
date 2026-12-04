@@ -1,4 +1,6 @@
+import logging
 import smtplib
+import ssl
 from email.message import EmailMessage
 from typing import Self
 
@@ -7,6 +9,7 @@ import pytest
 from auth.infrastructure.password_reset_email_sender import (
     SmtpPasswordResetEmailSender,
 )
+from auth.presentation.router import deliver_reset_email
 from core.settings import Settings
 
 
@@ -23,7 +26,9 @@ class FakeSMTP:
     def __exit__(self, *exc_info: object) -> None:
         pass
 
-    def starttls(self) -> None:
+    def starttls(self, *, context: ssl.SSLContext) -> None:
+        assert context.check_hostname
+        assert context.verify_mode == ssl.CERT_REQUIRED
         self.started_tls = True
 
     def login(self, username: str, password: str) -> None:
@@ -66,6 +71,24 @@ async def test_sender_delivers_reset_message_using_smtp(
     assert smtp.message is not None
     assert smtp.message["To"] == "anna@example.test"
     assert "opaque" in smtp.message.get_content()
+
+
+async def test_delivery_failure_logs_no_recipient_or_link(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    class FailingSender:
+        async def send_password_reset(self, email: str, reset_url: str) -> None:
+            raise RuntimeError(f"Delivery failed for {email}: {reset_url}")
+
+    with caplog.at_level(logging.ERROR):
+        await deliver_reset_email(
+            FailingSender(),
+            "private-recipient@example.com",
+            "https://example.com/reset?token=private-reset-value",
+        )
+    assert "Password reset email delivery failed" in caplog.text
+    assert "private-recipient" not in caplog.text
+    assert "private-reset-value" not in caplog.text
 
 
 @pytest.mark.asyncio

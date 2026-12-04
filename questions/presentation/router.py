@@ -1,6 +1,7 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.database import get_session
@@ -50,13 +51,17 @@ async def create_question(
     return QuestionResponse.model_validate(created_question)
 
 
-@router.get("/list", response_model=list[QuestionResponse])
+@router.get(
+    "/list", response_model=Annotated[list[QuestionResponse], Field(max_length=100)]
+)
 async def list_questions(
     session: Annotated[AsyncSession, Depends(get_session)],
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0, le=10_000)] = 0,
 ) -> list[QuestionResponse]:
     repository = SqlAlchemyQuestionRepository(session)
     use_case = ListQuestionsUseCase(repository)
-    questions = await use_case.execute()
+    questions = await use_case.execute(limit=limit, offset=offset)
     return [QuestionResponse.model_validate(question) for question in questions]
 
 

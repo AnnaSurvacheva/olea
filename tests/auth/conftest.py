@@ -60,7 +60,7 @@ async def client(
     reset_email_sender: RecordingPasswordResetEmailSender,
 ) -> AsyncIterator[AsyncClient]:
     """Build an async API client wired to the migrated test database."""
-    app: FastAPI = create_app()
+    app: FastAPI = create_app(auth_settings)
 
     async def override_session() -> AsyncIterator[AsyncSession]:
         yield session

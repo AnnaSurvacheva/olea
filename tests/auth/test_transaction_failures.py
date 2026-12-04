@@ -100,6 +100,9 @@ def _make_user() -> User:
 
 
 class FakeRefreshRepository(RefreshTokenRepository):
+    async def revoke_user(self, user_id: int) -> int:
+        return 0
+
     def __init__(
         self,
         *,
@@ -358,6 +361,7 @@ async def test_password_reset_rejects_races_and_missing_users(
     use_case = ResetPassword(
         user_repository=user_repository,
         token_repository=FakeTokenRepository(),
+        refresh_token_repository=FakeRefreshRepository(),
         token_service=OpaquePasswordResetTokenService(),
         password_hasher=FakePasswordHasher(),
         unit_of_work=unit_of_work,
@@ -376,5 +380,5 @@ def test_dependency_factories_create_reset_and_cleanup_services(
     sender = get_password_reset_email_sender(auth_settings)
     cleanup = get_purge_expired_tokens(session, auth_settings)  # type: ignore[arg-type]
 
-    assert sender.__class__.__name__ == "SmtpPasswordResetEmailSender"
+    assert sender.__class__.__name__ == "StubPasswordResetEmailSender"
     assert isinstance(cleanup, PurgeExpiredTokens)

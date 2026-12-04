@@ -48,8 +48,15 @@ class SqlAlchemyQuestionRepository:
         )
         return self._to_entity(result) if result is not None else None
 
-    async def get_all_questions(self) -> list[Question]:
+    async def get_all_questions(
+        self, limit: int = 50, offset: int = 0
+    ) -> list[Question]:
+        if not 1 <= limit <= 100 or not 0 <= offset <= 10_000:
+            raise ValueError("Invalid pagination bounds")
         result = await self.session.scalars(
-            select(QuestionModel).order_by(QuestionModel.id)
+            select(QuestionModel).order_by(QuestionModel.id).limit(limit).offset(offset)
         )
         return [self._to_entity(model) for model in result.all()]
+
+    async def get_all_question(self) -> list[Question]:
+        return await self.get_all_questions()

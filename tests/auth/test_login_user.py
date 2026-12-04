@@ -118,6 +118,9 @@ class FakeTokenService(TokenService):
 
 
 class FakeRefreshTokenRepository(RefreshTokenRepository):
+    async def revoke_user(self, user_id: int) -> int:
+        return 0
+
     def __init__(self) -> None:
         """Create an in-memory repository for login unit tests."""
         self.created_tokens: list[dict[str, object]] = []

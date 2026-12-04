@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 
 
@@ -13,11 +13,11 @@ class PasswordResetToken:
 
 @dataclass(frozen=True)
 class GeneratedPasswordResetToken:
-    plain_token: str
+    plain_token: str = field(repr=False)
     token_hash: str
 
 
 @dataclass(frozen=True)
 class PasswordResetDelivery:
     email: str
-    plain_token: str
+    plain_token: str = field(repr=False)

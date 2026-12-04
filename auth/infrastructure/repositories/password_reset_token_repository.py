@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.domain.entities.password_reset_token import PasswordResetToken
 from auth.domain.repositories import PasswordResetTokenRepository
 from auth.infrastructure.models import PasswordResetTokenModel
+from users.infrastructure.models import UsersModel
 
 
 class SqlAlchemyPasswordResetTokenRepository(PasswordResetTokenRepository):
@@ -31,6 +32,11 @@ class SqlAlchemyPasswordResetTokenRepository(PasswordResetTokenRepository):
         expires_at: datetime,
         now: datetime,
     ) -> None:
+        # Serialize simultaneous requests for one account before invalidating
+        # earlier links, including the first request when there are no tokens.
+        await self.session.scalar(
+            select(UsersModel.id).where(UsersModel.id == user_id).with_for_update()
+        )
         await self.session.execute(
             update(PasswordResetTokenModel)
             .where(

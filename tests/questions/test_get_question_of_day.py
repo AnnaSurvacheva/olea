@@ -23,7 +23,9 @@ class InMemoryQuestionRepository:
             None,
         )
 
-    async def get_all_questions(self) -> list[Question]:
+    async def get_all_questions(
+        self, limit: int = 50, offset: int = 0
+    ) -> list[Question]:
         return self.questions
 
 

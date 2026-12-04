@@ -12,7 +12,7 @@ from starlette.responses import Response
 from auth.domain.email import normalize_email
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
 from core.database import AsyncSessionLocal, engine
-from core.settings import get_settings
+from core.settings import Settings, get_settings
 from questions.infrastructure.models import QuestionModel
 from users.infrastructure.repositories.user_repository import SqlAlchemyUserRepository
 
@@ -49,10 +49,15 @@ class QuestionAdmin(ModelView, model=QuestionModel):
 
 
 class AdminAuthentication(AuthenticationBackend):
-    def __init__(self) -> None:
-        secret = get_settings().jwt_secret_key.get_secret_value().encode()
+    def __init__(self, settings: Settings | None = None) -> None:
+        self.settings = settings or get_settings()
+        secret = self.settings.jwt_secret_key.get_secret_value().encode()
         session_secret = hmac.new(secret, b"sqladmin-session", sha256).hexdigest()
-        super().__init__(secret_key=session_secret)
+        super().__init__(
+            secret_key=session_secret,
+            https_only=self.settings.environment == "production",
+            same_site="strict",
+        )
 
     async def login(self, request: Request) -> Response | bool:
         form = await request.form()
@@ -61,7 +66,7 @@ class AdminAuthentication(AuthenticationBackend):
         if not isinstance(email, str) or not isinstance(password, str):
             return False
 
-        settings = get_settings()
+        settings = self.settings
         hasher = Argon2PasswordHasher(
             time_cost=settings.argon2_time_cost,
             memory_cost=settings.argon2_memory_cost,
@@ -103,6 +108,6 @@ class AdminAuthentication(AuthenticationBackend):
         return user is not None and user.role == "admin"
 
 
-def setup_admin(app: FastAPI) -> None:
-    admin = Admin(app, engine, authentication_backend=AdminAuthentication())
+def setup_admin(app: FastAPI, settings: Settings | None = None) -> None:
+    admin = Admin(app, engine, authentication_backend=AdminAuthentication(settings))
     admin.add_view(QuestionAdmin)

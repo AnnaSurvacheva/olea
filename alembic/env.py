@@ -17,7 +17,7 @@ from core.settings import DatabaseSettings
 config = context.config
 config.set_main_option(
     "sqlalchemy.url",
-    DatabaseSettings().database_url.replace("%", "%%"),
+    DatabaseSettings().database_url.get_secret_value().replace("%", "%%"),
 )
 
 # Interpret the config file for Python logging.

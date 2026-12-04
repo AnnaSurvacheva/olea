@@ -223,6 +223,8 @@ async def test_password_reset_token_is_one_time_and_updates_password(
 ) -> None:
     user = await make_user()
     email = user.email
+    first_session = await _login(client, email, TEST_PASSWORD)
+    second_session = await _login(client, email, TEST_PASSWORD)
     await client.post(
         "/auth/password-reset/request",
         json={"email": email},
@@ -249,6 +251,11 @@ async def test_password_reset_token_is_one_time_and_updates_password(
     assert repeated.status_code == 401
     assert old_password.status_code == 401
     assert new_password.status_code == 200
+    for tokens in (first_session, second_session):
+        refresh = await client.post(
+            "/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
+        )
+        assert refresh.status_code == 401
 
 
 @pytest.mark.integration

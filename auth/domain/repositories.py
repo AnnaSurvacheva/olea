@@ -45,6 +45,10 @@ class RefreshTokenRepository(Protocol):
         """Delete expired tokens and tokens revoked before the retention cutoff."""
         ...
 
+    async def revoke_user(self, user_id: int) -> int:
+        """Revoke every active refresh token belonging to a user."""
+        ...
+
 
 class PasswordResetTokenRepository(Protocol):
     """Describes storage operations for one-time password-reset tokens."""

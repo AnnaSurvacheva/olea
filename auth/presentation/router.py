@@ -1,3 +1,4 @@
+import logging
 from typing import Annotated
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -31,6 +32,18 @@ from auth.use_cases.reset_password import ResetPassword
 from core.settings import Settings, get_settings
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
+logger = logging.getLogger(__name__)
+
+
+async def deliver_reset_email(
+    sender: PasswordResetEmailSender, email: str, reset_url: str
+) -> None:
+    try:
+        await sender.send_password_reset(email, reset_url)
+    except Exception:
+        # Background delivery failures must not reveal account existence or
+        # include an SMTP exception containing credentials or the reset URL.
+        logger.error("Password reset email delivery failed")
 
 
 @router.post(
@@ -121,7 +134,8 @@ async def request_password_reset(
             )
         )
         background_tasks.add_task(
-            email_sender.send_password_reset,
+            deliver_reset_email,
+            email_sender,
             delivery.email,
             reset_url,
         )

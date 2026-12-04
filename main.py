@@ -2,10 +2,13 @@ import logging
 import time
 
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from auth.presentation.error_handler import register_auth_error
 from auth.presentation.router import router as auth_router
 from core.admin import setup_admin
+from core.middleware import SecureFastAPI
+from core.settings import Settings, get_settings
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
 from users.presentation.router import router as users_router
@@ -13,8 +16,10 @@ from users.presentation.router import router as users_router
 logger = logging.getLogger(__name__)
 
 
-def create_app() -> FastAPI:
-    app = FastAPI()
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or get_settings()
+    app = SecureFastAPI(settings)
+    app.dependency_overrides[get_settings] = lambda: settings
 
     app.include_router(auth_router)
     app.include_router(question_router)
@@ -23,7 +28,7 @@ def create_app() -> FastAPI:
     register_auth_error(app)
     register_user_error_handlers(app)
 
-    setup_admin(app=app)
+    setup_admin(app=app, settings=settings)
 
     @app.middleware("http")
     async def log_requests(request: Request, call_next):
@@ -32,12 +37,12 @@ def create_app() -> FastAPI:
         try:
             response = await call_next(request)
         except Exception:
-            logger.exception(
+            logger.error(
                 "Ошибка: %s %s",
                 request.method,
                 request.url.path,
             )
-            raise
+            return JSONResponse({"detail": "Internal server error"}, status_code=500)
 
         duration_ms = (time.perf_counter() - start) * 1000
         logger.info(
