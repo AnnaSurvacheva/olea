@@ -27,3 +27,15 @@ class MoodResponse(BaseModel):
 class MoodPage(BaseModel):
     items: list[MoodResponse] = Field(max_length=MAX_PAGE_SIZE)
     next_cursor: str | None = Field(max_length=MAX_CURSOR_LENGTH)
+
+
+class MoodAggregateResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    start_date: date
+    end_date: date
+    count: int = Field(ge=0)
+    average: float | None = Field(ge=MIN_MOOD, le=MAX_MOOD)
+    distribution: dict[MoodScore, Annotated[int, Field(ge=0)]] = Field(
+        min_length=5, max_length=5
+    )

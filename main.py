@@ -9,11 +9,14 @@ from fastapi.responses import JSONResponse
 from auth.presentation.error_handler import register_auth_error
 from auth.presentation.router import router as auth_router
 from core.admin import setup_admin
+from core.cache import CacheAside
 from core.health import router as health_router
 from core.middleware import SecureFastAPI
 from core.settings import Settings, get_settings
 from entries.presentation.router import router as entries_router
+from infrastructure.redis.cache import RedisCacheStore
 from infrastructure.redis.client import RedisClient, create_redis_client
+from infrastructure.redis.rate_limit import RedisRateLimiter
 from mood.presentation.router import router as mood_router
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
@@ -27,11 +30,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        redis = RedisClient(
-            create_redis_client(app_settings),
-            app_settings.redis_circuit_breaker_seconds,
-        )
+        raw = create_redis_client(app_settings)
+        redis = RedisClient(raw, app_settings.redis_circuit_breaker_seconds)
         app.state.redis = redis
+        app.state.cache = CacheAside(
+            RedisCacheStore(redis),
+            wait_seconds=app_settings.cache_wait_seconds,
+            lock_seconds=app_settings.cache_lock_ttl_seconds,
+        )
+        app.state.rate_limiter = RedisRateLimiter(raw)
         try:
             yield
         finally:

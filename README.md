@@ -109,21 +109,60 @@ curl -i http://127.0.0.1:8000/healthcheck
 docker compose start redis
 ```
 
-Profile and journal requests continue using PostgreSQL during the outage.
-The optional Redis cache adapter treats failed lookups as misses, skips
-writes during the cooldown (5 s by default), then admits one recovery attempt.
-Readiness probes bypass that pause so they detect recovery immediately.
-The app currently has no Redis-backed endpoint cache or Redis-backed rate
-limits. When adding them, read quotas may fail open. Login quotas must keep
-independent protection during an outage, such as an enforced gateway limit,
-or return 503 if the required limit cannot be evaluated. Do not use the
-optional cache adapter for security counters.
+Profile, questions, mood aggregates and journal reads fall back to PostgreSQL
+during an outage. Readiness probes bypass the cache cooldown and can report
+recovery immediately. Login and registration return 503 while their shared
+Redis limiter is unavailable. Requests authorized with an existing access
+token can still read the database.
 
 For a host-run API, configure `REDIS_URL` and the pool/timeout fields from
 `.env.example`. Use `rediss://` for TLS and supply credentials through the
 environment. Pool and timeout overrides belong in the dedicated variables.
 Optional live Redis tests use an exported `TEST_REDIS_URL`; they delete only
 their uniquely named keys.
+
+## Cache and auth quotas
+
+The key namespace is `olea:v1`. Redis stores validated Pydantic JSON.
+Malformed values count as misses and can be replaced by a successful load.
+
+- **Question of the day** uses `olea:v1:question:{date}:{id}:{xmin}`. Its TTL
+  is capped by the user's next local midnight. PostgreSQL's row revision
+  separates edited questions and the date lookup prevents an old key from
+  serving a deleted or rescheduled question.
+- **Profile** uses `olea:v1:user:{id}:profile:{version}`, capped at 120 seconds
+  by default. Each profile edit, including timezone, rotates the version in
+  the same database transaction. Reads still check account existence and
+  version in PostgreSQL before serving cached data. Editing or deleting an
+  account attempts to remove the previous profile key immediately.
+- **Mood aggregates** use
+  `olea:v1:user:{id}:mood:{version}:{start_date}:{end_date}`, capped at 300
+  seconds. `GET /mood/aggregate` accepts an inclusive range of up to 366
+  days and returns count, mean (null when empty), and counts for scores 1–5.
+  Create, PATCH and DELETE rotate one user version in the same transaction
+  as the change, invalidating all periods. Deleting the account makes all
+  profile and mood versions unreachable. Inactive keys expire naturally.
+- **Journal entries and auth tokens** stay outside the cache. Entries contain
+  private, editable text. Token rotation and revocation require authoritative
+  state.
+
+TTL jitter shortens the configured TTL by up to 10%. SET NX leases expire in
+3 seconds by default. The lease holder alone can publish or release it.
+Other readers wait up to 200 ms for a fill, then load directly from PostgreSQL
+without publishing. Cache connection failures also bypass Redis, with a
+per-process cooldown before one optional operation probes for recovery.
+Logs emit `cache_hit` and `cache_miss` with type and cumulative per-process
+count from the first lookup, with no keys or data values.
+
+Login permits 5 schema-valid attempts per 60 seconds by IP and normalized
+email. Registration permits 5 per 300 seconds by IP. One atomic Redis script
+increments the counter and sets expiry. The window starts with the first
+attempt and blocked requests do not extend it. Keys store HMAC digests of
+the identifiers. HTTP 429 includes a whole-second `Retry-After`; Redis
+failure returns 503 before password verification or account creation.
+Behind a reverse proxy, configure Uvicorn to accept forwarded headers only
+from the known proxy addresses. The application reads the ASGI peer IP.
+All TTLs and limits can be configured in `.env`.
 
 ## Checks
 

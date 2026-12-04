@@ -14,6 +14,7 @@ from auth.presentation.dependencies import (
     get_request_password_reset,
     get_reset_password,
 )
+from auth.presentation.rate_limit import limit_login, limit_register
 from auth.presentation.schemas.login_request import LoginRequest
 from auth.presentation.schemas.password_reset import (
     PasswordResetConfirmRequest,
@@ -50,9 +51,13 @@ async def deliver_reset_email(
     "/register",
     response_model=RegisterResponse,
     status_code=status.HTTP_201_CREATED,
+    responses={
+        429: {"description": "Registration rate limit exceeded"},
+        503: {"description": "Registration limiter unavailable"},
+    },
 )
 async def register(
-    body: RegisterRequest,
+    body: Annotated[RegisterRequest, Depends(limit_register)],
     use_case: Annotated[RegisterUser, Depends(get_register_user)],
 ) -> RegisterResponse:
     user = await use_case.execute(
@@ -63,9 +68,16 @@ async def register(
     return RegisterResponse.model_validate(user)
 
 
-@router.post("/login", response_model=TokenResponse, status_code=status.HTTP_200_OK)
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    responses={
+        429: {"description": "Login rate limit exceeded"},
+        503: {"description": "Login limiter unavailable"},
+    },
+)
 async def login(
-    body: LoginRequest,
+    body: Annotated[LoginRequest, Depends(limit_login)],
     use_case: Annotated[LoginUser, Depends(get_login_user)],
 ) -> TokenResponse:
     result = await use_case.execute(

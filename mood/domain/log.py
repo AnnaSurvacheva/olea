@@ -22,3 +22,7 @@ class MoodLog:
 
 class InvalidMoodPeriod(ValueError):
     pass
+
+
+class MoodLogNotFound(Exception):
+    pass

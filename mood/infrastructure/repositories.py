@@ -1,11 +1,12 @@
 from datetime import date, datetime
 
-from sqlalchemy import select, tuple_
+from sqlalchemy import delete, func, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.pagination import PageKey
 from mood.domain.log import MoodLog
 from mood.infrastructure.models import MoodLogModel
+from users.infrastructure.models import UsersModel
 
 
 def to_mood(row: MoodLogModel) -> MoodLog:
@@ -22,7 +23,64 @@ class SqlAlchemyMoodRepository:
         row = MoodLogModel(user_id=user_id, score=score, day=day, created_at=now)
         self.session.add(row)
         await self.session.flush()
+        await self._advance_version(user_id)
         return to_mood(row)
+
+    async def _advance_version(self, user_id: int) -> None:
+        await self.session.execute(
+            update(UsersModel)
+            .where(UsersModel.id == user_id)
+            .values(mood_cache_version=func.gen_random_uuid())
+        )
+
+    async def _lock_owner(self, user_id: int) -> bool:
+        # Account deletion locks the parent before cascading to mood rows.
+        # Mutations use the same lock order to avoid a deadlock.
+        owner = await self.session.scalar(
+            select(UsersModel.id)
+            .where(UsersModel.id == user_id)
+            .with_for_update(key_share=True)
+        )
+        return owner is not None
+
+    async def update(self, user_id: int, log_id: int, score: int) -> MoodLog | None:
+        if not await self._lock_owner(user_id):
+            return None
+        row = await self.session.scalar(
+            update(MoodLogModel)
+            .where(MoodLogModel.id == log_id, MoodLogModel.user_id == user_id)
+            .values(score=score)
+            .returning(MoodLogModel)
+        )
+        if row is None:
+            return None
+        await self._advance_version(user_id)
+        return to_mood(row)
+
+    async def delete(self, user_id: int, log_id: int) -> bool:
+        if not await self._lock_owner(user_id):
+            return False
+        deleted = await self.session.scalar(
+            delete(MoodLogModel)
+            .where(MoodLogModel.id == log_id, MoodLogModel.user_id == user_id)
+            .returning(MoodLogModel.id)
+        )
+        if deleted is None:
+            return False
+        await self._advance_version(user_id)
+        return True
+
+    async def count_scores(
+        self, user_id: int, start: date, end: date
+    ) -> dict[int, int]:
+        rows = await self.session.execute(
+            select(MoodLogModel.score, func.count())
+            .where(
+                MoodLogModel.user_id == user_id, MoodLogModel.day.between(start, end)
+            )
+            .group_by(MoodLogModel.score)
+        )
+        return {score: count for score, count in rows}
 
     async def list(
         self,

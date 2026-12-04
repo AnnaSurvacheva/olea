@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from core.dates import local_day
 from core.pagination import PageKey
-from mood.domain.log import InvalidMoodPeriod, MoodLog
+from mood.domain.log import InvalidMoodPeriod, MoodLog, MoodLogNotFound
 from mood.domain.repositories import MoodRepository
 
 
@@ -16,6 +16,16 @@ class TrackMood:
         return await self.repository.create(
             user_id, score, local_day(now, timezone), now
         )
+
+    async def update(self, user_id: int, log_id: int, score: int) -> MoodLog:
+        log = await self.repository.update(user_id, log_id, score)
+        if log is None:
+            raise MoodLogNotFound
+        return log
+
+    async def delete(self, user_id: int, log_id: int) -> None:
+        if not await self.repository.delete(user_id, log_id):
+            raise MoodLogNotFound
 
     async def list(
         self,

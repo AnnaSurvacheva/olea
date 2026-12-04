@@ -12,4 +12,6 @@ def to_entity(model: UsersModel) -> User:
         timezone=model.timezone,
         created_at=model.created_at,
         role=model.role,
+        profile_cache_version=model.profile_cache_version,
+        mood_cache_version=model.mood_cache_version,
     )

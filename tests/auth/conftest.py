@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
 from auth.presentation.dependencies import get_password_reset_email_sender
+from auth.presentation.rate_limit import get_rate_limiter
 from core.database import get_session
 from core.settings import Settings
 from main import create_app
@@ -66,7 +67,17 @@ def auth_app(
         yield session
 
     app.dependency_overrides[get_session] = override_session
+    app.dependency_overrides[get_rate_limiter] = unlimited_rate_limiter
     return app
+
+
+class UnlimitedRateLimiter:
+    async def consume(self, key: str, limit: int, window: int) -> int:
+        return 0
+
+
+def unlimited_rate_limiter() -> UnlimitedRateLimiter:
+    return UnlimitedRateLimiter()
 
 
 @pytest.fixture

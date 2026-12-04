@@ -66,6 +66,15 @@ class Settings(BaseSettings):
     redis_health_check_interval: int = Field(default=30, ge=1, le=300)
     redis_circuit_breaker_seconds: float = Field(default=5, ge=0.1, le=60)
     readiness_timeout_seconds: float = Field(default=0.75, ge=0.05, le=2)
+    cache_question_max_ttl_seconds: int = Field(default=90_000, ge=1, le=90_000)
+    cache_profile_ttl_seconds: int = Field(default=120, ge=1, le=900)
+    cache_mood_ttl_seconds: int = Field(default=300, ge=1, le=1800)
+    cache_lock_ttl_seconds: int = Field(default=3, ge=1, le=15)
+    cache_wait_seconds: float = Field(default=0.2, ge=0.025, le=0.75)
+    auth_login_limit: int = Field(default=5, ge=1, le=100)
+    auth_login_window_seconds: int = Field(default=60, ge=1, le=3600)
+    auth_register_limit: int = Field(default=5, ge=1, le=100)
+    auth_register_window_seconds: int = Field(default=300, ge=1, le=3600)
 
     @field_validator("redis_url")
     @classmethod

@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from sqlalchemy import DateTime, Index, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column
@@ -49,4 +50,10 @@ class UsersModel(Base):
         DateTime(timezone=True),
         nullable=False,
         server_default=func.now(),
+    )
+    profile_cache_version: Mapped[UUID] = mapped_column(
+        server_default=func.gen_random_uuid()
+    )
+    mood_cache_version: Mapped[UUID] = mapped_column(
+        server_default=func.gen_random_uuid()
     )

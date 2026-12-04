@@ -1,6 +1,8 @@
 """SQLAlchemy implementation of the user repository."""
 
-from sqlalchemy import delete, select, update
+from uuid import UUID
+
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -62,6 +64,11 @@ class SqlAlchemyUserRepository(UserRepository):
             return None
         return to_entity(model)
 
+    async def get_profile_cache_version(self, user_id: int) -> UUID | None:
+        return await self.session.scalar(
+            select(UsersModel.profile_cache_version).where(UsersModel.id == user_id)
+        )
+
     async def update(self, user_id: int, changes: UserChanges) -> None | User:
         """Update only the given fields and return the updated user."""
         if not changes:
@@ -69,7 +76,7 @@ class SqlAlchemyUserRepository(UserRepository):
         statement = (
             update(UsersModel)
             .where(UsersModel.id == user_id)
-            .values(**changes)
+            .values(profile_cache_version=func.gen_random_uuid(), **changes)
             .returning(UsersModel)
         )
         result = await self.session.execute(statement)

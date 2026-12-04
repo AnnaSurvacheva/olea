@@ -14,6 +14,7 @@ class MoodLogModel(Base):
             f"score BETWEEN {MIN_MOOD} AND {MAX_MOOD}", name="ck_mood_logs_score"
         ),
         Index("ix_mood_logs_user_created_id", "user_id", "created_at", "id"),
+        Index("ix_mood_logs_user_day", "user_id", "day"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
