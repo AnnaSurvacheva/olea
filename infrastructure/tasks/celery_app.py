@@ -6,7 +6,11 @@ from kombu import Queue  # type: ignore[import-untyped]
 from core.email import EMAIL_TASK
 from core.settings import Settings
 from core.task_dispatcher import PING_TASK
-from infrastructure.tasks.schedule import SEND_REMINDER, periodic_schedule
+from infrastructure.tasks.schedule import (
+    PROCESS_PUSH_OUTBOX,
+    SEND_REMINDER,
+    periodic_schedule,
+)
 
 SOFT_TIME_LIMIT = 12
 HARD_TIME_LIMIT = 20
@@ -32,6 +36,7 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
             "infrastructure.tasks.reminders",
             "infrastructure.tasks.cleanup",
             "infrastructure.tasks.email",
+            "infrastructure.tasks.push",
         ),
         beat_schedule=periodic_schedule(settings),
         task_queues=(
@@ -44,6 +49,7 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
             PING_TASK: {"queue": "default"},
             SEND_REMINDER: {"queue": "notifications"},
             EMAIL_TASK: {"queue": "notifications"},
+            PROCESS_PUSH_OUTBOX: {"queue": "notifications"},
             "system.notifications.*": {"queue": "notifications"},
         },
         broker_connection_retry_on_startup=True,

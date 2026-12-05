@@ -6,6 +6,8 @@ from urllib.parse import urlsplit
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from notifications.domain import PushResult
+
 
 class DatabaseSettings(BaseSettings):
     """Database connection configuration."""
@@ -74,6 +76,13 @@ class Settings(BaseSettings):
     token_cleanup_hour_utc: int = Field(default=3, ge=0, le=23)
     token_cleanup_minute_utc: int = Field(default=0, ge=0, le=59)
     worker_ping_interval_seconds: int = Field(default=300, ge=1, le=3600)
+    push_provider: Literal["logging"] = "logging"
+    push_logging_result: PushResult = PushResult.DELIVERED
+    push_outbox_interval_seconds: int = Field(default=10, ge=1, le=3600)
+    apns_team_id: str | None = None
+    apns_key_id: str | None = None
+    apns_topic: str | None = None
+    apns_private_key_path: str | None = None
     redis_max_connections: int = Field(default=16, ge=1, le=128)
     redis_socket_timeout: float = Field(default=0.35, ge=0.05, le=5)
     redis_socket_connect_timeout: float = Field(default=0.25, ge=0.05, le=5)

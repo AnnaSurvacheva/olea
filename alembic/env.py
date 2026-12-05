@@ -8,6 +8,7 @@ import answers.infrastructure.model  # noqa: F401
 import auth.infrastructure.models  # noqa: F401
 import entries.infrastructure.models  # noqa: F401
 import mood.infrastructure.models  # noqa: F401
+import notifications.models  # noqa: F401
 import questions.infrastructure.models  # noqa: F401
 import users.infrastructure.models  # noqa: F401
 from alembic import context

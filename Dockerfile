@@ -18,6 +18,7 @@ COPY core/ ./core/
 COPY entries/ ./entries/
 COPY infrastructure/ ./infrastructure/
 COPY mood/ ./mood/
+COPY notifications/ ./notifications/
 COPY questions/ ./questions/
 COPY templates/ ./templates/
 COPY users/ ./users/

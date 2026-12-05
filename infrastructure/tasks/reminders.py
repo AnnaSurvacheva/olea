@@ -1,24 +1,25 @@
 import asyncio
-from collections.abc import Awaitable, Callable, Sequence
-from datetime import date, datetime, timedelta
+from collections.abc import Awaitable, Callable
+from datetime import date, datetime, time, timedelta
 
 from celery import Celery, shared_task  # type: ignore[import-untyped]
 from celery.utils.log import get_task_logger  # type: ignore[import-untyped]
 from kombu.exceptions import KombuError  # type: ignore[import-untyped]
 from redis.exceptions import RedisError
-from sqlalchemy import select
+from sqlalchemy import func, select, tuple_
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from core.dates import utc_now
 from core.email import EMAIL_TASK, ReminderDue
 from core.settings import Settings, get_settings
 from infrastructure.email_templates import ReminderContext, mail_web_url, render_email
-from infrastructure.redis.client import create_redis_client
 from infrastructure.tasks.base import ReliableTask, run_async
 from infrastructure.tasks.database import task_sessions
 from infrastructure.tasks.email_delivery import SendResult, claim_delivery, send_email
 from infrastructure.tasks.email_events import email_task_payload
 from infrastructure.tasks.schedule import DISPATCH_REMINDERS, SEND_REMINDER
+from notifications.models import NotificationEventModel
 from questions.infrastructure.repositories.question_repository import (
     SqlAlchemyQuestionRepository,
 )
@@ -51,16 +52,67 @@ def current_tick(scheduled_for: datetime, settings: Settings) -> bool:
 
 
 async def user_page(
-    sessions: async_sessionmaker[AsyncSession], zones: Sequence[str], after_user_id: int
-) -> list[tuple[int, str]]:
-    async with sessions() as session:
+    sessions: async_sessionmaker[AsyncSession],
+    settings: Settings,
+    scheduled_for: datetime,
+    after_user_id: int,
+) -> list[tuple[int, date]]:
+    reminder_time = func.coalesce(
+        UsersModel.reminder_time, time(settings.reminder_default_hour)
+    )
+    interval = timedelta(seconds=settings.reminder_tick_seconds)
+    async with sessions.begin() as session:
+        schedules = await session.execute(
+            select(UsersModel.timezone, reminder_time)
+            .where(
+                UsersModel.notifications_enabled,
+                UsersModel.id > after_user_id,
+            )
+            .distinct()
+        )
+        due = {
+            (zone, local_time): day
+            for zone, local_time in schedules
+            if zone in KNOWN_TIMEZONES
+            and (day := due_reminder_date(zone, local_time, scheduled_for, interval))
+            is not None
+        }
+        if not due:
+            return []
         rows = await session.execute(
-            select(UsersModel.id, UsersModel.timezone)
-            .where(UsersModel.id > after_user_id, UsersModel.timezone.in_(zones))
+            select(UsersModel.id, UsersModel.timezone, reminder_time)
+            .where(
+                UsersModel.notifications_enabled,
+                UsersModel.id > after_user_id,
+                tuple_(UsersModel.timezone, reminder_time).in_(list(due)),
+            )
             .order_by(UsersModel.id)
             .limit(PAGE_SIZE)
+            .with_for_update(read=True, of=UsersModel)
         )
-        return [(user_id, zone) for user_id, zone in rows]
+        users = [(user_id, due[zone, local_time]) for user_id, zone, local_time in rows]
+        if users:
+            await session.execute(
+                insert(NotificationEventModel)
+                .values(
+                    [
+                        {
+                            "user_id": user_id,
+                            "local_date": day,
+                            "available_at": scheduled_for,
+                            "expires_at": tick_deadline(scheduled_for, settings),
+                        }
+                        for user_id, day in users
+                    ]
+                )
+                .on_conflict_do_nothing(
+                    index_elements=[
+                        NotificationEventModel.user_id,
+                        NotificationEventModel.local_date,
+                    ]
+                )
+            )
+        return users
 
 
 async def dispatch_page(
@@ -71,32 +123,12 @@ async def dispatch_page(
 ) -> None:
     if not current_tick(scheduled_for, settings):
         return
-    try:
-        async with create_redis_client(settings) as redis:
-            await redis.ping()
-    except RedisError:
-        logger.warning("reminder tick skipped reason=redis_unavailable")
-        return
-
-    interval = timedelta(seconds=settings.reminder_tick_seconds)
-    due_dates = {
-        zone: day
-        for zone in KNOWN_TIMEZONES
-        if (
-            day := due_reminder_date(
-                zone, settings.reminder_default_hour, scheduled_for, interval
-            )
-        )
-        is not None
-    }
-    users: list[tuple[int, str]] = []
-    if due_dates:
-        async with task_sessions() as sessions:
-            users = await user_page(sessions, list(due_dates), after_user_id)
+    async with task_sessions() as sessions:
+        users = await user_page(sessions, settings, scheduled_for, after_user_id)
 
     queued = 0
     expires = tick_deadline(scheduled_for, settings)
-    for user_id, zone in users:
+    for user_id, day in users:
         if utc_now() >= expires:
             break
         try:
@@ -104,7 +136,7 @@ async def dispatch_page(
                 SEND_REMINDER,
                 expires,
                 user_id=user_id,
-                local_date=due_dates[zone].isoformat(),
+                local_date=day.isoformat(),
                 scheduled_for=scheduled_for.isoformat(),
             )
             queued += 1
@@ -147,8 +179,11 @@ async def deliver_reminder(
     async with task_sessions() as sessions, sessions() as session:
         row = (
             await session.execute(
-                select(UsersModel.email, UsersModel.timezone).where(
-                    UsersModel.id == user_id
+                select(
+                    UsersModel.email, UsersModel.timezone, UsersModel.reminder_time
+                ).where(
+                    UsersModel.id == user_id,
+                    UsersModel.notifications_enabled,
                 )
             )
         ).one_or_none()
@@ -158,7 +193,10 @@ async def deliver_reminder(
     interval = timedelta(seconds=settings.reminder_tick_seconds)
     if (
         due_reminder_date(
-            row.timezone, settings.reminder_default_hour, scheduled_for, interval
+            row.timezone,
+            row.reminder_time or time(settings.reminder_default_hour),
+            scheduled_for,
+            interval,
         )
         != day
     ):

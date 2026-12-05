@@ -181,9 +181,28 @@ publication and execution with `docker compose logs -f beat worker`.
   for other tokens.
 - `system.ping` runs every five minutes by default and checks PostgreSQL from
   a worker process.
+- `notifications.process_outbox` drains the durable push outbox every 10 seconds.
 
 The schedule can be changed with the reminder, cleanup and heartbeat settings
 in `.env.example`.
+
+## Notification settings and devices
+
+Send an access token with each request. `POST /devices` takes a hexadecimal
+iOS token, `platform` set to `ios`, and `environment` set to `sandbox` or
+`production`. Registering the same token updates the existing row and assigns
+it to the current account. `DELETE /devices/{token}` removes only a registration
+owned by the current account and returns 204 for an absent registration.
+
+Use `GET` and `PATCH /users/me/notification-settings` to read and update
+`enabled` and the local `reminder_time` in `HH:MM` format. `null` restores the
+default from `REMINDER_DEFAULT_HOUR`. The preference applies to push and email.
+The reminder tick commits one push event per user and local date before it
+publishes email work. Disabling reminders skips queued push events.
+
+The current push provider simulates delivery in worker logs. Set
+`PUSH_LOGGING_RESULT` to `invalid_token` or `temporary_error` for a local
+failure scenario. [APNs architecture and response handling](docs/apns.md)
 
 ## Email and Mailpit
 

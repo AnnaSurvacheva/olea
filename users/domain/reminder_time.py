@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 
 def due_reminder_date(
-    timezone: str, hour: int, scheduled_for: datetime, interval: timedelta
+    timezone: str, reminder_time: time, scheduled_for: datetime, interval: timedelta
 ) -> date | None:
     """Return the local date if its reminder falls in (tick - interval, tick]."""
     zone = ZoneInfo(timezone)
@@ -12,7 +12,7 @@ def due_reminder_date(
     days = {start.astimezone(zone).date(), end.astimezone(zone).date()}
 
     for day in sorted(days):
-        wall = datetime.combine(day, time(hour))
+        wall = datetime.combine(day, reminder_time)
         candidates = [
             wall.replace(tzinfo=zone, fold=fold).astimezone(UTC) for fold in (0, 1)
         ]

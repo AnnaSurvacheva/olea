@@ -11,6 +11,7 @@ from core.task_dispatcher import PING_TASK
 DISPATCH_REMINDERS = "reminders.dispatch_due"
 SEND_REMINDER = "reminders.send_one"
 CLEANUP_TOKENS = "auth.cleanup_expired_tokens"
+PROCESS_PUSH_OUTBOX = "notifications.process_outbox"
 
 
 def slot_start(timestamp: float, seconds: int) -> int:
@@ -39,6 +40,14 @@ def ping_key(seconds: int) -> str:
 
 def periodic_schedule(settings: Settings) -> dict[str, dict]:
     return {
+        "process-push-outbox": {
+            "task": PROCESS_PUSH_OUTBOX,
+            "schedule": settings.push_outbox_interval_seconds,
+            "options": {
+                "expires": settings.push_outbox_interval_seconds,
+                "ignore_result": True,
+            },
+        },
         "dispatch-reminders": {
             "task": DISPATCH_REMINDERS,
             "schedule": ReminderSchedule(settings.reminder_tick_seconds),

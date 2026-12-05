@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
@@ -28,7 +28,7 @@ from users.domain.reminder_time import due_reminder_date
 def test_due_reminder_date(zone, hour, tick, expected) -> None:
     assert (
         due_reminder_date(
-            zone, hour, datetime.fromisoformat(tick), timedelta(minutes=1)
+            zone, time(hour), datetime.fromisoformat(tick), timedelta(minutes=1)
         )
         == expected
     )
@@ -60,10 +60,8 @@ def redis_claims(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
 
     redis = MagicMock()
     redis.__aenter__.return_value = redis
-    redis.ping = AsyncMock(return_value=True)
     redis.set = AsyncMock(side_effect=reserve)
     redis.eval = AsyncMock(side_effect=release)
-    monkeypatch.setattr(reminders, "create_redis_client", lambda _: redis)
     monkeypatch.setattr(email_delivery, "create_redis_client", lambda _: redis)
     return redis
 
@@ -74,7 +72,7 @@ def user_page(monkeypatch):
     async def task_sessions():
         yield None
 
-    page = AsyncMock(return_value=[(3, "Asia/Kathmandu")])
+    page = AsyncMock(return_value=[(3, TICK.date())])
     monkeypatch.setattr(reminders, "task_sessions", task_sessions)
     monkeypatch.setattr(reminders, "user_page", page)
     return page
@@ -111,15 +109,14 @@ async def test_two_fixed_time_ticks_only_send_one_reminder(
     assert send.await_args is not None
     assert send.await_args.args[:2] == (reminder_settings, "test@example.test")
     assert user_page.await_count == 2
-    assert "Asia/Kathmandu" in user_page.await_args.args[1]
-    assert "UTC" not in user_page.await_args.args[1]
+    user_page.assert_awaited_with(None, reminder_settings, TICK, 0)
 
 
 async def test_enqueue_failure_leaves_other_users_and_continuation_eligible(
     monkeypatch, reminder_settings, redis_claims, user_page
 ) -> None:
     monkeypatch.setattr(reminders, "PAGE_SIZE", 2)
-    user_page.return_value = [(3, "Asia/Kathmandu"), (7, "Asia/Kathmandu")]
+    user_page.return_value = [(3, TICK.date()), (7, TICK.date())]
     publish = AsyncMock(side_effect=[OSError("synthetic publish failure"), None, None])
 
     await reminders.dispatch_page(reminder_settings, TICK, 0, publish)
@@ -134,24 +131,23 @@ async def test_enqueue_failure_leaves_other_users_and_continuation_eligible(
     }
 
 
-async def test_stale_tick_skipped_before_redis_or_database(
+async def test_stale_tick_skipped_before_database(
     monkeypatch, reminder_settings
 ) -> None:
-    redis = Mock()
-    monkeypatch.setattr(reminders, "create_redis_client", redis)
+    sessions = Mock()
+    monkeypatch.setattr(reminders, "task_sessions", sessions)
     publish = AsyncMock()
     stale = TICK - timedelta(seconds=reminder_settings.reminder_stale_after_seconds)
 
     await reminders.dispatch_page(reminder_settings, stale, 0, publish)
 
-    redis.assert_not_called()
+    sessions.assert_not_called()
     publish.assert_not_awaited()
 
 
-async def test_redis_outage_skips_tick_and_delivery(
+async def test_redis_outage_leaves_outbox_selection_independent_of_email_delivery(
     reminder_settings, redis_claims, user_page
 ) -> None:
-    redis_claims.ping.side_effect = RedisConnectionError
     redis_claims.set.side_effect = RedisConnectionError
     publish = AsyncMock()
 
@@ -161,8 +157,8 @@ async def test_redis_outage_skips_tick_and_delivery(
     )
 
     assert result == "redis_unavailable"
-    user_page.assert_not_awaited()
-    publish.assert_not_awaited()
+    user_page.assert_awaited_once()
+    publish.assert_awaited_once()
 
 
 async def test_known_failure_releases_claim_but_ambiguous_delivery_keeps_it(
@@ -212,7 +208,8 @@ def test_beat_uses_aligned_utc_slots_and_expiration(
     tick = entries["dispatch-reminders"]
     tick["schedule"].nowfun = lambda: now
 
-    assert len(entries) == 3
+    assert len(entries) == 4
+    assert entries["process-push-outbox"]["task"] == schedule.PROCESS_PUSH_OUTBOX
     assert tick["kwargs"]["scheduled_for"]() == TICK.isoformat()
     assert tick["options"]["expires"] == 60
     assert tick["schedule"].is_due(TICK - timedelta(seconds=1)) == (True, 40)

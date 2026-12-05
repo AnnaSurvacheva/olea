@@ -22,6 +22,7 @@ from infrastructure.redis.rate_limit import RedisRateLimiter
 from infrastructure.tasks.celery_app import create_celery_app
 from infrastructure.tasks.dispatcher import CeleryTaskDispatcher
 from mood.presentation.router import router as mood_router
+from notifications.router import router as notifications_router
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
 from users.presentation.router import router as users_router
@@ -60,6 +61,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(users_router)
     app.include_router(entries_router)
     app.include_router(mood_router)
+    app.include_router(notifications_router)
     app.include_router(health_router)
     if app_settings.environment != "production":
         app.include_router(task_router)
@@ -72,6 +74,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.middleware("http")
     async def log_requests(request: Request, call_next):
         start = time.perf_counter()
+        path = request.url.path
+        if path.startswith("/devices/"):
+            path = "/devices/{token}"
 
         try:
             response = await call_next(request)
@@ -79,7 +84,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             logger.error(
                 "Ошибка: %s %s",
                 request.method,
-                request.url.path,
+                path,
             )
             return JSONResponse({"detail": "Internal server error"}, status_code=500)
 
@@ -87,7 +92,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         logger.info(
             "%s %s -> %s (%.1f мс)",
             request.method,
-            request.url.path,
+            path,
             response.status_code,
             duration_ms,
         )

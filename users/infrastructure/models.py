@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import datetime, time
 from uuid import UUID
 
-from sqlalchemy import DateTime, Index, String, func, text
+from sqlalchemy import DateTime, Index, String, Time, func, text, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.database import Base
@@ -61,3 +61,5 @@ class UsersModel(Base):
     password_reset_requested_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True)
     )
+    notifications_enabled: Mapped[bool] = mapped_column(server_default=true())
+    reminder_time: Mapped[time | None] = mapped_column(Time(timezone=False))
