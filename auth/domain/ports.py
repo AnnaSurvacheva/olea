@@ -92,11 +92,3 @@ class SecurityEventLogger(Protocol):
     ) -> None:
         """Record a refresh-token reuse event without logging the token."""
         ...
-
-
-class PasswordResetEmailSender(Protocol):
-    """Delivers password-reset instructions to an account owner."""
-
-    async def send_password_reset(self, email: str, reset_url: str) -> None:
-        """Send a password-reset URL without exposing it through the API."""
-        ...

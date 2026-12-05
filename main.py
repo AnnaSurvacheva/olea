@@ -11,6 +11,7 @@ from auth.presentation.router import router as auth_router
 from core.admin import setup_admin
 from core.cache import CacheAside
 from core.health import router as health_router
+from core.local_rate_limit import LocalRegistrationLimiter
 from core.middleware import SecureFastAPI
 from core.settings import Settings, get_settings
 from core.task_routes import router as task_router
@@ -49,6 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = SecureFastAPI(app_settings, lifespan=lifespan)
     app.dependency_overrides[get_settings] = lambda: app_settings
+    app.state.registration_fallback = LocalRegistrationLimiter()
     app.state.task_dispatcher = CeleryTaskDispatcher(
         create_celery_app(app_settings, worker=False)
     )

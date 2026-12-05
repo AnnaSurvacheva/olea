@@ -1,14 +1,10 @@
-import logging
 from typing import Annotated
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from fastapi import APIRouter, BackgroundTasks, Depends, status
+from fastapi import APIRouter, Depends, status
 
-from auth.domain.ports import PasswordResetEmailSender
 from auth.presentation.dependencies import (
     get_login_user,
     get_logout,
-    get_password_reset_email_sender,
     get_refresh_session,
     get_register_user,
     get_request_password_reset,
@@ -30,21 +26,8 @@ from auth.use_cases.refresh_session import RefreshSession
 from auth.use_cases.register_user import RegisterUser
 from auth.use_cases.request_password_reset import RequestPasswordReset
 from auth.use_cases.reset_password import ResetPassword
-from core.settings import Settings, get_settings
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
-logger = logging.getLogger(__name__)
-
-
-async def deliver_reset_email(
-    sender: PasswordResetEmailSender, email: str, reset_url: str
-) -> None:
-    try:
-        await sender.send_password_reset(email, reset_url)
-    except Exception:
-        # Background delivery failures must not reveal account existence or
-        # include an SMTP exception containing credentials or the reset URL.
-        logger.error("Password reset email delivery failed")
 
 
 @router.post(
@@ -53,7 +36,6 @@ async def deliver_reset_email(
     status_code=status.HTTP_201_CREATED,
     responses={
         429: {"description": "Registration rate limit exceeded"},
-        503: {"description": "Registration limiter unavailable"},
     },
 )
 async def register(
@@ -64,6 +46,7 @@ async def register(
         email=body.email,
         password=body.password,
         timezone=body.timezone,
+        display_name=body.display_name,
     )
     return RegisterResponse.model_validate(user)
 
@@ -122,35 +105,9 @@ async def logout(
 )
 async def request_password_reset(
     body: PasswordResetRequest,
-    background_tasks: BackgroundTasks,
     use_case: Annotated[RequestPasswordReset, Depends(get_request_password_reset)],
-    email_sender: Annotated[
-        PasswordResetEmailSender,
-        Depends(get_password_reset_email_sender),
-    ],
-    settings: Annotated[Settings, Depends(get_settings)],
 ) -> PasswordResetResponse:
-    delivery = await use_case.execute(str(body.email))
-    if delivery is not None:
-        url_parts = urlsplit(settings.password_reset_url)
-        query = urlencode(
-            [*parse_qsl(url_parts.query), ("token", delivery.plain_token)]
-        )
-        reset_url = urlunsplit(
-            (
-                url_parts.scheme,
-                url_parts.netloc,
-                url_parts.path,
-                query,
-                url_parts.fragment,
-            )
-        )
-        background_tasks.add_task(
-            deliver_reset_email,
-            email_sender,
-            delivery.email,
-            reset_url,
-        )
+    await use_case.execute(str(body.email))
 
     return PasswordResetResponse(
         detail="If the account exists, password reset instructions have been sent."

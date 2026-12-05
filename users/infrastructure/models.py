@@ -57,3 +57,7 @@ class UsersModel(Base):
     mood_cache_version: Mapped[UUID] = mapped_column(
         server_default=func.gen_random_uuid()
     )
+    password_reset_request_id: Mapped[UUID | None]
+    password_reset_requested_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )

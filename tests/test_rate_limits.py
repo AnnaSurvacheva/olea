@@ -158,9 +158,7 @@ async def test_real_redis_old_lock_owner_cannot_overwrite_or_delete_successor(
         await live_rate_redis.delete(key, lock)
 
 
-@pytest.mark.parametrize("path", ["/auth/login", "/auth/register"])
-async def test_auth_fails_closed_before_use_case_when_redis_is_unavailable(
-    path: str,
+async def test_login_fails_closed_before_use_case_when_redis_is_unavailable(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     raw = AsyncMock()
@@ -178,7 +176,7 @@ async def test_auth_fails_closed_before_use_case_when_redis_is_unavailable(
             transport=ASGITransport(app=app), base_url="http://test"
         ) as http:
             response = await http.post(
-                path,
+                "/auth/login",
                 json={"email": "x@example.com", "password": "TestPassword123"},
                 headers={"Origin": "http://localhost:3000"},
             )
@@ -189,3 +187,27 @@ async def test_auth_fails_closed_before_use_case_when_redis_is_unavailable(
     assert response.headers["access-control-expose-headers"] == "Retry-After"
     use_case.execute.assert_not_awaited()
     assert "secret-sentinel" not in caplog.text + response.text
+
+
+async def test_registration_uses_local_quota_during_redis_outage() -> None:
+    app = create_app(auth_rate_settings().model_copy(update={"auth_register_limit": 1}))
+    raw = AsyncMock()
+    raw.eval.side_effect = ConnectionError
+    app.state.rate_limiter = RedisRateLimiter(raw)
+    use_case = AsyncMock()
+    use_case.execute.return_value = {"id": 1, "email": "first@example.com"}
+    app.dependency_overrides[get_register_user] = lambda: use_case
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as http:
+        first = await http.post(
+            "/auth/register",
+            json={"email": "first@example.com", "password": "TestPassword123"},
+        )
+        second = await http.post(
+            "/auth/register",
+            json={"email": "second@example.com", "password": "TestPassword123"},
+        )
+    assert first.status_code == 201
+    assert second.status_code == 429
+    use_case.execute.assert_awaited_once()

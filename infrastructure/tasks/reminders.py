@@ -1,9 +1,6 @@
 import asyncio
 from collections.abc import Awaitable, Callable, Sequence
-from contextlib import suppress
 from datetime import date, datetime, timedelta
-from typing import Literal
-from uuid import uuid4
 
 from celery import Celery, shared_task  # type: ignore[import-untyped]
 from celery.utils.log import get_task_logger  # type: ignore[import-untyped]
@@ -13,16 +10,18 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from core.dates import utc_now
+from core.email import EMAIL_TASK, ReminderDue
 from core.settings import Settings, get_settings
+from infrastructure.email_templates import ReminderContext, mail_web_url, render_email
 from infrastructure.redis.client import create_redis_client
 from infrastructure.tasks.base import ReliableTask, run_async
 from infrastructure.tasks.database import task_sessions
-from infrastructure.tasks.reminder_email import (
-    Delivery,
-    ReminderNotSent,
-    send_reminder_email,
-)
+from infrastructure.tasks.email_delivery import SendResult, claim_delivery, send_email
+from infrastructure.tasks.email_events import email_task_payload
 from infrastructure.tasks.schedule import DISPATCH_REMINDERS, SEND_REMINDER
+from questions.infrastructure.repositories.question_repository import (
+    SqlAlchemyQuestionRepository,
+)
 from users.domain.reminder_time import due_reminder_date
 from users.domain.timezones import KNOWN_TIMEZONES
 from users.infrastructure.models import UsersModel
@@ -30,15 +29,7 @@ from users.infrastructure.models import UsersModel
 logger = get_task_logger(__name__)
 PAGE_SIZE = 200
 DEDUPE_SECONDS = 27 * 3600
-_RELEASE = """
-if redis.call('GET', KEYS[1]) == ARGV[1] then
-    return redis.call('DEL', KEYS[1])
-end
-return 0
-"""
-
 Publish = Callable[..., Awaitable[None]]
-SendResult = Delivery | Literal["duplicate", "redis_unavailable", "skipped"]
 
 
 def tick_deadline(scheduled_for: datetime, settings: Settings) -> datetime:
@@ -137,26 +128,15 @@ async def dispatch_page(
 
 
 async def deliver_once(
-    settings: Settings, user_id: int, day: date, email: str
+    settings: Settings, user_id: int, day: date, email: str, question: str
 ) -> SendResult:
-    key = f"reminder:{user_id}:{day.isoformat()}"
-    owner = uuid4().hex
-    async with create_redis_client(settings) as redis:
-        try:
-            if not await redis.set(key, owner, nx=True, ex=DEDUPE_SECONDS):
-                return "duplicate"
-        except RedisError:
-            logger.warning(
-                "reminder skipped reason=redis_unavailable user_id=%s", user_id
-            )
-            return "redis_unavailable"
+    async def send() -> SendResult:
+        context = ReminderContext(question, mail_web_url(settings))
+        return await send_email(settings, email, render_email(context))
 
-        try:
-            return await asyncio.to_thread(send_reminder_email, settings, email)
-        except ReminderNotSent:
-            with suppress(RedisError):
-                await redis.eval(_RELEASE, 1, key, owner)
-            raise
+    return await claim_delivery(
+        settings, f"reminder:{user_id}:{day.isoformat()}", DEDUPE_SECONDS, send
+    )
 
 
 async def deliver_reminder(
@@ -172,6 +152,7 @@ async def deliver_reminder(
                 )
             )
         ).one_or_none()
+        question = await SqlAlchemyQuestionRepository(session).get_for_day(day)
     if row is None or row.timezone not in KNOWN_TIMEZONES:
         return "skipped"
     interval = timedelta(seconds=settings.reminder_tick_seconds)
@@ -182,9 +163,9 @@ async def deliver_reminder(
         != day
     ):
         return "skipped"
-    if not current_tick(scheduled_for, settings):
+    if question is None or not current_tick(scheduled_for, settings):
         return "skipped"
-    return await deliver_once(settings, user_id, day, row.email)
+    return await deliver_once(settings, user_id, day, row.email, question.question)
 
 
 @shared_task(name=DISPATCH_REMINDERS, bind=True, base=ReliableTask)
@@ -209,21 +190,18 @@ def dispatch_due(
     )
 
 
-@shared_task(name=SEND_REMINDER, base=ReliableTask)
-def send_one(user_id: int, local_date: str, scheduled_for: str) -> SendResult:
-    result = run_async(
-        deliver_reminder(
-            get_settings(),
-            user_id,
-            date.fromisoformat(local_date),
-            datetime.fromisoformat(scheduled_for),
+@shared_task(name=SEND_REMINDER, bind=True, base=ReliableTask)
+def send_one(
+    self: ReliableTask, user_id: int, local_date: str, scheduled_for: str
+) -> None:
+    settings = get_settings()
+    timestamp = datetime.fromisoformat(scheduled_for)
+    if not current_tick(timestamp, settings):
+        return
+    event = ReminderDue(user_id, date.fromisoformat(local_date), timestamp)
+    try:
+        self.app.signature(EMAIL_TASK, kwargs=email_task_payload(event)).apply_async(
+            expires=tick_deadline(timestamp, settings), retry=False, ignore_result=True
         )
-    )
-    log = logger.warning if result == "delivery_unknown" else logger.info
-    log(
-        "reminder delivery user_id=%s local_date=%s result=%s",
-        user_id,
-        local_date,
-        result,
-    )
-    return result
+    except (KombuError, RedisError, OSError):
+        raise OSError("Could not publish reminder email") from None

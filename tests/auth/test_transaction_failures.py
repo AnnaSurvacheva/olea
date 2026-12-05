@@ -1,5 +1,7 @@
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
+from uuid import UUID
 
 import pytest
 
@@ -16,10 +18,7 @@ from auth.infrastructure.password_reset_token_service import (
     OpaquePasswordResetTokenService,
 )
 from auth.infrastructure.refresh_token_service import OpaqueRefreshTokenService
-from auth.presentation.dependencies import (
-    get_password_reset_email_sender,
-    get_purge_expired_tokens,
-)
+from auth.presentation.dependencies import get_purge_expired_tokens
 from auth.use_cases.login_user import LoginUser
 from auth.use_cases.logout import Logout
 from auth.use_cases.purge_expired_tokens import PurgeExpiredTokens
@@ -51,7 +50,13 @@ class FakeUserRepository(UserRepository):
     async def get_by_email(self, email: str) -> User | None:
         return self.user if self.user is not None and email == self.user.email else None
 
-    async def create(self, email: str, hashed_password: str, timezone: str) -> User:
+    async def create(
+        self,
+        email: str,
+        hashed_password: str,
+        timezone: str,
+        display_name: str | None = None,
+    ) -> User:
         raise NotImplementedError
 
     async def get(self, user_id: int) -> User | None:
@@ -316,29 +321,26 @@ class FakePasswordResetRepository(PasswordResetTokenRepository):
 
 @pytest.mark.asyncio
 async def test_password_reset_request_rolls_back_if_token_persistence_fails() -> None:
-    class FailingTokenRepository(FakePasswordResetRepository):
-        async def create(
-            self,
-            user_id: int,
-            token_hash: str,
-            expires_at: datetime,
-            now: datetime,
-        ) -> None:
+    class FailingRequestRepository:
+        async def begin_request(
+            self, user_id: int, request_id: UUID, now: datetime
+        ) -> bool:
             raise RuntimeError("token persistence failed")
 
     unit_of_work = TrackingUnitOfWork()
+    events = AsyncMock()
     use_case = RequestPasswordReset(
         user_repository=FakeUserRepository(_make_user()),
-        token_repository=FailingTokenRepository(),
-        token_service=OpaquePasswordResetTokenService(),
+        request_repository=FailingRequestRepository(),
         unit_of_work=unit_of_work,
-        token_ttl_minutes=15,
+        email_events=events,
     )
 
     with pytest.raises(RuntimeError, match="token persistence failed"):
         await use_case.execute("anna@example.com")
 
     assert unit_of_work.rollbacks == 1
+    events.publish.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -377,12 +379,10 @@ async def test_password_reset_rejects_races_and_missing_users(
     assert unit_of_work.rollbacks == 1
 
 
-def test_dependency_factories_create_reset_and_cleanup_services(
+def test_dependency_factory_creates_cleanup_service(
     auth_settings: Settings,
 ) -> None:
     session = SimpleNamespace()
-    sender = get_password_reset_email_sender(auth_settings)
     cleanup = get_purge_expired_tokens(session, auth_settings)  # type: ignore[arg-type]
 
-    assert sender.__class__.__name__ == "StubPasswordResetEmailSender"
     assert isinstance(cleanup, PurgeExpiredTokens)

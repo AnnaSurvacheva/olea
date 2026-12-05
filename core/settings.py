@@ -3,7 +3,7 @@
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -48,10 +48,16 @@ class Settings(BaseSettings):
     dummy_password_hash: str
 
     smtp_host: str | None = None
-    smtp_port: int = Field(default=587, gt=0)
+    smtp_port: int = Field(default=587, gt=0, le=65535)
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
-    smtp_from_email: str | None = None
+    smtp_from_email: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "MAIL_FROM", "SMTP_FROM_EMAIL", "smtp_from_email"
+        ),
+    )
+    mail_web_url: str | None = None
     smtp_starttls: bool = True
     email_delivery: Literal["stub", "smtp"] = "stub"
 
@@ -132,6 +138,18 @@ class Settings(BaseSettings):
             or reset_url.fragment
         ):
             raise ValueError("Password reset URL must be a trusted HTTP(S) URL")
+        if self.mail_web_url:
+            web_url = urlsplit(self.mail_web_url)
+            if (
+                web_url.scheme not in {"http", "https"}
+                or not web_url.hostname
+                or web_url.username
+                or web_url.password
+                or web_url.query
+                or web_url.fragment
+                or (self.environment == "production" and web_url.scheme != "https")
+            ):
+                raise ValueError("Mail web URL must be a trusted web URL")
         if self.environment == "production":
             secret = self.jwt_secret_key.get_secret_value()
             if (

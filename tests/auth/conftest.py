@@ -3,6 +3,8 @@
 from collections.abc import AsyncIterator, Awaitable, Callable
 from datetime import UTC, datetime, tzinfo
 from typing import Self
+from unittest.mock import AsyncMock
+from uuid import UUID
 
 import jwt.api_jwt
 import pytest
@@ -12,10 +14,11 @@ from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
-from auth.presentation.dependencies import get_password_reset_email_sender
 from auth.presentation.rate_limit import get_rate_limiter
 from core.database import get_session
+from core.email import EMAIL_TASK
 from core.settings import Settings
+from infrastructure.tasks.email import issue_password_reset
 from main import create_app
 from users.infrastructure.models import UsersModel
 
@@ -62,6 +65,7 @@ def auth_app(
 ) -> FastAPI:
     """Wire the application to the migrated test database."""
     app: FastAPI = create_app(auth_settings)
+    app.state.task_dispatcher = AsyncMock()
 
     async def override_session() -> AsyncIterator[AsyncSession]:
         yield session
@@ -82,11 +86,27 @@ def unlimited_rate_limiter() -> UnlimitedRateLimiter:
 
 @pytest.fixture
 async def client(
-    auth_app: FastAPI, reset_email_sender: RecordingPasswordResetEmailSender
+    auth_app: FastAPI,
+    reset_email_sender: RecordingPasswordResetEmailSender,
+    session: AsyncSession,
+    auth_settings: Settings,
 ) -> AsyncIterator[AsyncClient]:
-    auth_app.dependency_overrides[get_password_reset_email_sender] = lambda: (
-        reset_email_sender
-    )
+    async def dispatch(name: str, **payload: str | int) -> str:
+        assert name == EMAIL_TASK
+        if payload["kind"] == "password_reset":
+            assert payload.keys() == {"kind", "user_id", "request_id"}
+            delivery = await issue_password_reset(
+                session,
+                auth_settings,
+                int(payload["user_id"]),
+                UUID(str(payload["request_id"])),
+            )
+            assert delivery is not None
+            email, context = delivery
+            await reset_email_sender.send_password_reset(email, context.url)
+        return "test-task"
+
+    auth_app.state.task_dispatcher.dispatch.side_effect = dispatch
 
     async with AsyncClient(
         transport=ASGITransport(app=auth_app),
@@ -149,6 +169,9 @@ def frozen_time(monkeypatch: pytest.MonkeyPatch) -> Callable[[datetime], None]:
         FrozenDateTime,
     )
     monkeypatch.setattr("auth.use_cases.reset_password.datetime", FrozenDateTime)
+    monkeypatch.setattr(
+        "infrastructure.tasks.email.utc_now", lambda: FrozenDateTime.now(UTC)
+    )
 
     def set_time(value: datetime) -> None:
         nonlocal current_time

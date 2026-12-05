@@ -52,7 +52,13 @@ class FakeUserRepository(UserRepository):
         """Record the new hash requested by a login use case."""
         self.updated_password_hash = (user_id, hashed_password)
 
-    async def create(self, email: str, hashed_password: str, timezone: str) -> User:
+    async def create(
+        self,
+        email: str,
+        hashed_password: str,
+        timezone: str,
+        display_name: str | None = None,
+    ) -> User:
         """Reject unused user creation in login tests."""
         raise NotImplementedError
 

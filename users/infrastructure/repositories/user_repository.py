@@ -22,12 +22,19 @@ class SqlAlchemyUserRepository(UserRepository):
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def create(self, email: str, hashed_password: str, timezone: str) -> User:
+    async def create(
+        self,
+        email: str,
+        hashed_password: str,
+        timezone: str,
+        display_name: str | None = None,
+    ) -> User:
         """Save a new user and return it."""
         model = UsersModel(
             email=email,
             hashed_password=hashed_password,
             timezone=timezone,
+            display_name=display_name,
             role="user",
         )
         self.session.add(model)

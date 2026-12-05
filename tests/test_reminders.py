@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock, MagicMock, Mock
 import pytest
 from redis.exceptions import ConnectionError as RedisConnectionError
 
+from core.email import TemporaryEmailError
 from core.settings import get_settings
-from infrastructure.tasks import reminders, schedule
-from infrastructure.tasks.reminder_email import ReminderNotSent
+from infrastructure.tasks import email_delivery, reminders, schedule
 from users.domain.reminder_time import due_reminder_date
 
 
@@ -55,7 +55,7 @@ def redis_claims(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
         return True
 
     def release(script: str, count: int, key: str, owner: str) -> None:
-        assert script == reminders._RELEASE and count == 1 and claims[key] == owner
+        assert script == email_delivery._RELEASE and count == 1 and claims[key] == owner
         del claims[key]
 
     redis = MagicMock()
@@ -64,6 +64,7 @@ def redis_claims(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     redis.set = AsyncMock(side_effect=reserve)
     redis.eval = AsyncMock(side_effect=release)
     monkeypatch.setattr(reminders, "create_redis_client", lambda _: redis)
+    monkeypatch.setattr(email_delivery, "create_redis_client", lambda _: redis)
     return redis
 
 
@@ -82,8 +83,8 @@ def user_page(monkeypatch):
 async def test_two_fixed_time_ticks_only_send_one_reminder(
     monkeypatch, reminder_settings, redis_claims, user_page
 ) -> None:
-    send = Mock(return_value="sent")
-    monkeypatch.setattr(reminders, "send_reminder_email", send)
+    send = AsyncMock(return_value="sent")
+    monkeypatch.setattr(reminders, "send_email", send)
     deliveries = []
 
     async def publish(name: str, expires: datetime, **kwargs) -> None:
@@ -98,6 +99,7 @@ async def test_two_fixed_time_ticks_only_send_one_reminder(
                 kwargs["user_id"],
                 date.fromisoformat(kwargs["local_date"]),
                 "test@example.test",
+                "Question of the day?",
             )
         )
 
@@ -105,7 +107,9 @@ async def test_two_fixed_time_ticks_only_send_one_reminder(
         await reminders.dispatch_page(reminder_settings, TICK, 0, publish)
 
     assert deliveries == ["sent", "duplicate"]
-    send.assert_called_once_with(reminder_settings, "test@example.test")
+    send.assert_awaited_once()
+    assert send.await_args is not None
+    assert send.await_args.args[:2] == (reminder_settings, "test@example.test")
     assert user_page.await_count == 2
     assert "Asia/Kathmandu" in user_page.await_args.args[1]
     assert "UTC" not in user_page.await_args.args[1]
@@ -153,7 +157,7 @@ async def test_redis_outage_skips_tick_and_delivery(
 
     await reminders.dispatch_page(reminder_settings, TICK, 0, publish)
     result = await reminders.deliver_once(
-        reminder_settings, 3, TICK.date(), "test@example.test"
+        reminder_settings, 3, TICK.date(), "test@example.test", "Question of the day?"
     )
 
     assert result == "redis_unavailable"
@@ -164,22 +168,34 @@ async def test_redis_outage_skips_tick_and_delivery(
 async def test_known_failure_releases_claim_but_ambiguous_delivery_keeps_it(
     monkeypatch, reminder_settings, redis_claims
 ) -> None:
-    send = Mock(side_effect=[ReminderNotSent, "delivery_unknown"])
-    monkeypatch.setattr(reminders, "send_reminder_email", send)
+    send = AsyncMock(side_effect=[TemporaryEmailError, "delivery_unknown"])
+    monkeypatch.setattr(reminders, "send_email", send)
 
-    with pytest.raises(ReminderNotSent):
+    with pytest.raises(TemporaryEmailError):
         await reminders.deliver_once(
-            reminder_settings, 3, TICK.date(), "test@example.test"
+            reminder_settings,
+            3,
+            TICK.date(),
+            "test@example.test",
+            "Question of the day?",
         )
     assert (
         await reminders.deliver_once(
-            reminder_settings, 3, TICK.date(), "test@example.test"
+            reminder_settings,
+            3,
+            TICK.date(),
+            "test@example.test",
+            "Question of the day?",
         )
         == "delivery_unknown"
     )
     assert (
         await reminders.deliver_once(
-            reminder_settings, 3, TICK.date(), "test@example.test"
+            reminder_settings,
+            3,
+            TICK.date(),
+            "test@example.test",
+            "Question of the day?",
         )
         == "duplicate"
     )

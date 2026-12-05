@@ -3,6 +3,7 @@ from ssl import CERT_REQUIRED
 from celery import Celery  # type: ignore[import-untyped]
 from kombu import Queue  # type: ignore[import-untyped]
 
+from core.email import EMAIL_TASK
 from core.settings import Settings
 from core.task_dispatcher import PING_TASK
 from infrastructure.tasks.schedule import SEND_REMINDER, periodic_schedule
@@ -27,7 +28,11 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
         result_serializer="json",
         timezone="UTC",
         enable_utc=True,
-        imports=("infrastructure.tasks.reminders", "infrastructure.tasks.cleanup"),
+        imports=(
+            "infrastructure.tasks.reminders",
+            "infrastructure.tasks.cleanup",
+            "infrastructure.tasks.email",
+        ),
         beat_schedule=periodic_schedule(settings),
         task_queues=(
             Queue("default", routing_key="default"),
@@ -38,6 +43,7 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
         task_routes={
             PING_TASK: {"queue": "default"},
             SEND_REMINDER: {"queue": "notifications"},
+            EMAIL_TASK: {"queue": "notifications"},
             "system.notifications.*": {"queue": "notifications"},
         },
         broker_connection_retry_on_startup=True,

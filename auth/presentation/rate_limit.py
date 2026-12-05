@@ -44,19 +44,20 @@ def rate_limit(
             identity.encode(),
             "sha256",
         ).hex()
+        key = f"{PREFIX}:rate:{scope}:{digest}"
         try:
             if limiter is None:
                 raise RateLimitUnavailable
-            retry_after = await limiter.consume(
-                f"{PREFIX}:rate:{scope}:{digest}", limit(settings), window(settings)
-            )
+            retry_after = await limiter.consume(key, limit(settings), window(settings))
         except RateLimitUnavailable as exc:
-            # Fail closed before password hashing or account creation.
-            raise HTTPException(
-                status_code=503,
-                detail="Authentication temporarily unavailable",
-                headers={"Retry-After": "5"},
-            ) from exc
+            if scope == "login":
+                raise HTTPException(
+                    status_code=503,
+                    detail="Authentication temporarily unavailable",
+                    headers={"Retry-After": "5"},
+                ) from exc
+            fallback: RateLimiter = request.app.state.registration_fallback
+            retry_after = await fallback.consume(key, limit(settings), window(settings))
         if retry_after:
             raise HTTPException(
                 status_code=429,

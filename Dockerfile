@@ -19,6 +19,7 @@ COPY entries/ ./entries/
 COPY infrastructure/ ./infrastructure/
 COPY mood/ ./mood/
 COPY questions/ ./questions/
+COPY templates/ ./templates/
 COPY users/ ./users/
 
 USER 10001:10001

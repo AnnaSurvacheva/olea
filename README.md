@@ -17,12 +17,9 @@ and recently revoked rows remain available for replay detection during
 `REVOKED_REFRESH_TOKEN_RETENTION_DAYS` (default: 30 days).
 
 Password reset requests use `POST /auth/password-reset/request`; the API returns
-the same accepted response whether or not the email exists. Reset tokens are
-one-time random values, stored only as SHA-256 digests, and expire according to
-`PASSWORD_RESET_TOKEN_TTL_MINUTES` (default: 30). `EMAIL_DELIVERY=stub` discards
-mail without logging the reset link until delivery is enabled. For real delivery,
-set `EMAIL_DELIVERY=smtp`, `SMTP_HOST`, `SMTP_FROM_EMAIL`, and, when required,
-`SMTP_USERNAME` and `SMTP_PASSWORD`. Production requires SMTP with STARTTLS.
+the same accepted response whether or not the email exists. The worker generates
+the one-time token, stores its SHA-256 digest and adds the token to the email link.
+The token expires after `PASSWORD_RESET_TOKEN_TTL_MINUTES` (default: 30).
 The client submits the token and a new password to
 `POST /auth/password-reset/confirm`. Confirmation consumes the token, changes
 the Argon2id password hash and revokes all refresh tokens in one transaction.
@@ -113,9 +110,10 @@ docker compose start redis
 
 Profile, questions, mood aggregates and journal reads fall back to PostgreSQL
 during an outage. Readiness probes bypass the cache cooldown and can report
-recovery immediately. Login and registration return 503 while their shared
-Redis limiter is unavailable. Requests authorized with an existing access
-token can still read the database.
+recovery immediately. Login returns 503 while the shared Redis limiter is
+unavailable. Registration uses a bounded, per-process IP quota during the
+outage. Requests authorized with an existing access token can still read the
+database.
 
 For a host-run API, configure `REDIS_URL` and the pool/timeout fields from
 `.env.example`. Use `rediss://` for TLS and supply credentials through the
@@ -171,7 +169,8 @@ publication and execution with `docker compose logs -f beat worker`.
   a spring-forward gap the reminder moves forward by the gap. During a fall-back
   overlap it uses the first occurrence. The broker expires each tick after one
   interval and the worker discards timestamps 90 seconds old or older by default.
-- `reminders.send_one` uses `reminder:{user_id}:{local_date}` in Redis for 27 hours.
+- `reminders.send_one` queues `email.send`, which loads the question for the
+  user's local date and uses `reminder:{user_id}:{local_date}` in Redis for 27 hours.
   A confirmed failure before SMTP accepted the message releases the claim for
   retry. An ambiguous SMTP response keeps the claim to prevent a duplicate.
   When Redis is unavailable the reminder is skipped. `EMAIL_DELIVERY=smtp` uses
@@ -185,6 +184,28 @@ publication and execution with `docker compose logs -f beat worker`.
 
 The schedule can be changed with the reminder, cleanup and heartbeat settings
 in `.env.example`.
+
+## Email and Mailpit
+
+The local Compose stack delivers welcome, password reset and daily reminder
+emails through Mailpit. Open the inbox at `http://127.0.0.1:8025`. Host-run
+workers use `SMTP_HOST=localhost` and `SMTP_PORT=1025`. If Compose needs a
+different SMTP server, configure `COMPOSE_SMTP_HOST`, `COMPOSE_SMTP_PORT` and
+`COMPOSE_SMTP_STARTTLS`. Set `MAIL_FROM` for the sender identity and `MAIL_WEB_URL`
+for the journal link. `PASSWORD_RESET_URL` points to the frontend reset form.
+Production uses a trusted HTTPS frontend and an SMTP server with STARTTLS.
+
+`email.send` renders matching HTML and plain text templates and delivers them
+as `multipart/alternative`. Registration accepts an optional `display_name`
+for the greeting. Reminder delivery requires a question for the user's local
+date. Auth events are published after the database commit using identifiers.
+Publication is best effort and a broker failure is logged separately from the
+registration response. A reset can be requested again once the broker recovers.
+
+For the HTTP integration test against an isolated Compose stack, set
+`TEST_MAIL_API_URL` and `TEST_MAILPIT_URL` and run
+`pytest tests/auth/test_mailpit.py -q`. It creates a synthetic account and checks
+both MIME parts and one-time use of the reset link.
 
 ## Cache and auth quotas
 
@@ -223,8 +244,8 @@ Login permits 5 schema-valid attempts per 60 seconds by IP and normalized
 email. Registration permits 5 per 300 seconds by IP. One atomic Redis script
 increments the counter and sets expiry. The window starts with the first
 attempt and blocked requests do not extend it. Keys store HMAC digests of
-the identifiers. HTTP 429 includes a whole-second `Retry-After`; Redis
-failure returns 503 before password verification or account creation.
+the identifiers. HTTP 429 includes a whole-second `Retry-After`. During a
+Redis outage, login returns 503 and registration uses the local IP quota.
 Behind a reverse proxy, configure Uvicorn to accept forwarded headers only
 from the known proxy addresses. The application reads the ASGI peer IP.
 All TTLs and limits can be configured in `.env`.
