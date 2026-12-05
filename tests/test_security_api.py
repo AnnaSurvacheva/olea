@@ -14,10 +14,12 @@ from starlette.types import Message
 
 from auth.domain.entities.login_result import LoginResult
 from auth.presentation.dependencies import get_login_user
+from auth.presentation.rate_limit import get_rate_limiter
 from core.database import get_session
 from core.middleware import RequestBodyLimitMiddleware
 from core.settings import Settings
 from main import create_app
+from tests.auth.conftest import unlimited_rate_limiter
 
 
 def security_settings(**overrides: Any) -> Settings:
@@ -40,6 +42,7 @@ def security_app() -> FastAPI:
         yield SimpleNamespace()
 
     app.dependency_overrides[get_session] = session
+    app.dependency_overrides[get_rate_limiter] = unlimited_rate_limiter
     return app
 
 

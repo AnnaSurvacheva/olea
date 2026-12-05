@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 style="margin:0 0 12px;font:normal 30px/1.2 Georgia,serif;">Welcome{% if ctx.name %}, {{ ctx.name }}{% endif %}</h1>
+  <p style="margin:0 0 20px;">Your journal is ready. Take a moment to write your first entry whenever it suits you.</p>
+  <a href="{{ ctx.url }}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:{{ palette.accent }};color:{{ palette.button_text }};text-decoration:none;font-weight:bold;">Open your journal</a>
+{% endblock %}

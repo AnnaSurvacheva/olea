@@ -28,7 +28,13 @@ class UserRepository(Protocol):
     The real implementation lives in the infrastructure layer.
     """
 
-    async def create(self, email: str, hashed_password: str, timezone: str) -> User:
+    async def create(
+        self,
+        email: str,
+        hashed_password: str,
+        timezone: str,
+        display_name: str | None = None,
+    ) -> User:
         """Save a new user and return it."""
         ...
 

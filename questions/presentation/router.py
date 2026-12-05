@@ -1,12 +1,16 @@
-from datetime import datetime
+from datetime import UTC, datetime, time, timedelta
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from pydantic import Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from core.cache import PREFIX, Cache
 from core.database import get_session
-from core.dates import utc_now
+from core.dates import local_day, utc_now
+from core.settings import Settings, get_settings
+from infrastructure.redis.cache import get_cache
 from questions.domain.exceptions import QuestionDateAlreadyTaken
 from questions.infrastructure.repositories.question_repository import (
     SqlAlchemyQuestionRepository,
@@ -74,12 +78,34 @@ async def get_today_question(
     user: CurrentUser,
     session: Annotated[AsyncSession, Depends(get_session)],
     now: Annotated[datetime, Depends(utc_now)],
+    cache: Annotated[Cache, Depends(get_cache)],
+    settings: Annotated[Settings, Depends(get_settings)],
 ) -> QuestionResponse:
-    use_case = GetQuestionOfDay(SqlAlchemyQuestionRepository(session))
+    repository = SqlAlchemyQuestionRepository(session)
+    day = local_day(now, user.timezone)
+    revision = await repository.get_day_cache_revision(day)
+    midnight = datetime.combine(
+        day + timedelta(days=1), time.min, tzinfo=ZoneInfo(user.timezone)
+    )
+    ttl = min(
+        settings.cache_question_max_ttl_seconds,
+        int((midnight.astimezone(UTC) - now.astimezone(UTC)).total_seconds()),
+    )
+
+    async def load() -> QuestionResponse:
+        question = await GetQuestionOfDay(repository).execute(user.timezone, now=now)
+        return QuestionResponse.model_validate(question)
 
     try:
-        question = await use_case.execute(user.timezone, now=now)
-        return QuestionResponse.model_validate(question)
+        if revision is None:
+            raise NoQuestionScheduled
+        return await cache.get_or_load(
+            f"{PREFIX}:question:{day.isoformat()}:{revision}",
+            load,
+            ttl,
+            kind="question",
+            model=QuestionResponse,
+        )
     except NoQuestionScheduled as error:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

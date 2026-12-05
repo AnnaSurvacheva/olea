@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ subject }}</title>
+</head>
+<body style="margin:0;background:{{ palette.background }};color:{{ palette.ink }};font:16px/1.65 Arial,sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:{{ palette.background }};">
+    <tr><td align="center" style="padding:24px 12px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:{{ palette.paper }};border:1px solid {{ palette.border }};border-radius:16px;">
+        <tr><td style="padding:24px 24px 12px;color:{{ palette.accent }};font:bold 23px Georgia,serif;">{{ brand }}</td></tr>
+        <tr><td style="padding:4px 24px 24px;overflow-wrap:anywhere;">
+          {% block content %}{% endblock %}
+        </td></tr>
+        <tr><td style="padding:16px 24px;border-top:1px solid {{ palette.border }};color:{{ palette.muted }};font-size:13px;">{{ footer }}</td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

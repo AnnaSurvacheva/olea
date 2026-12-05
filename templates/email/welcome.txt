@@ -1,0 +1,8 @@
+{% extends "base.txt" %}
+{% block content %}
+Welcome{% if ctx.name %}, {{ ctx.name }}{% endif %}
+
+Your journal is ready. Take a moment to write your first entry whenever it suits you.
+
+Open your journal: {{ ctx.url }}
+{% endblock %}

@@ -9,8 +9,9 @@ from fastapi import Request
 from redis.asyncio import ConnectionPool, Redis
 from redis.asyncio.retry import Retry
 from redis.backoff import NoBackoff
-from redis.exceptions import ConnectionError, OutOfMemoryError, TimeoutError
+from redis.exceptions import RedisError
 
+from core.cache import CacheUnavailable
 from core.settings import Settings
 
 logger = logging.getLogger(__name__)
@@ -47,36 +48,40 @@ class RedisClient:
 
     async def get_cached(self, key: str) -> str | None:
         """Treat a failed lookup as a miss so callers can read from PostgreSQL."""
-        return await self._cache_operation(
-            lambda: cast(Awaitable[str | None], self._client.get(key))
-        )
+        try:
+            return await self.cache_command(
+                lambda client: cast(Awaitable[str | None], client.get(key))
+            )
+        except CacheUnavailable:
+            return None
 
     async def set_cached(self, key: str, value: str, *, ttl_seconds: int) -> bool:
         """Discard a cache write on failure. PostgreSQL remains authoritative."""
-        return bool(
-            await self._cache_operation(
-                lambda: self._client.set(key, value, ex=ttl_seconds)
+        try:
+            return bool(
+                await self.cache_command(
+                    lambda client: client.set(key, value, ex=ttl_seconds)
+                )
             )
-        )
+        except CacheUnavailable:
+            return False
 
-    async def _cache_operation[T](
-        self, operation: Callable[[], Awaitable[T]]
-    ) -> T | None:
+    async def cache_command[T](self, operation: Callable[[Redis], Awaitable[T]]) -> T:
         retry_at = self._retry_at
         recovering = retry_at is not None
         if retry_at is not None:
             if self._probing or monotonic() < retry_at:
-                return None
+                raise CacheUnavailable
             self._probing = True
         try:
-            result = await operation()
-        except (ConnectionError, TimeoutError, OutOfMemoryError):
+            result = await operation(self._client)
+        except (RedisError, OSError, TimeoutError):
             if not recovering and self._retry_at is None:
                 # Redis exceptions can include connection details; do not log them.
                 logger.warning("Redis cache unavailable; use PostgreSQL")
             if recovering or self._retry_at is None:
                 self._retry_at = monotonic() + self._cooldown_seconds
-            return None
+            raise CacheUnavailable from None
         else:
             if recovering:
                 self._retry_at = None

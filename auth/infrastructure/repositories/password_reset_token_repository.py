@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -37,14 +38,7 @@ class SqlAlchemyPasswordResetTokenRepository(PasswordResetTokenRepository):
         await self.session.scalar(
             select(UsersModel.id).where(UsersModel.id == user_id).with_for_update()
         )
-        await self.session.execute(
-            update(PasswordResetTokenModel)
-            .where(
-                PasswordResetTokenModel.user_id == user_id,
-                PasswordResetTokenModel.consumed_at.is_(None),
-            )
-            .values(consumed_at=now)
-        )
+        await self._invalidate(user_id, now)
         self.session.add(
             PasswordResetTokenModel(
                 user_id=user_id,
@@ -54,10 +48,48 @@ class SqlAlchemyPasswordResetTokenRepository(PasswordResetTokenRepository):
         )
         await self.session.flush()
 
+    async def begin_request(
+        self, user_id: int, request_id: UUID, now: datetime
+    ) -> bool:
+        updated = await self.session.scalar(
+            update(UsersModel)
+            .where(UsersModel.id == user_id)
+            .values(
+                password_reset_request_id=request_id, password_reset_requested_at=now
+            )
+            .returning(UsersModel.id)
+        )
+        if updated is None:
+            return False
+        await self._invalidate(user_id, now)
+        return True
+
+    async def _invalidate(self, user_id: int, now: datetime) -> None:
+        await self.session.execute(
+            update(PasswordResetTokenModel)
+            .where(
+                PasswordResetTokenModel.user_id == user_id,
+                PasswordResetTokenModel.consumed_at.is_(None),
+            )
+            .values(consumed_at=now)
+        )
+
     async def get_by_hash_for_update(
         self,
         token_hash: str,
     ) -> PasswordResetToken | None:
+        # Request creation, issuance and confirmation all lock the user first.
+        owner = await self.session.scalar(
+            select(UsersModel.id)
+            .join(
+                PasswordResetTokenModel,
+                PasswordResetTokenModel.user_id == UsersModel.id,
+            )
+            .where(PasswordResetTokenModel.token_hash == token_hash)
+            .with_for_update(of=UsersModel)
+        )
+        if owner is None:
+            return None
         statement = (
             select(PasswordResetTokenModel)
             .where(PasswordResetTokenModel.token_hash == token_hash)

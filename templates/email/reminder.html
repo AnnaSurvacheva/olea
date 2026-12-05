@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1 style="margin:0 0 12px;font:normal 30px/1.2 Georgia,serif;">Your question for today</h1>
+  <blockquote style="margin:0 0 20px;padding:12px 16px;border-left:3px solid {{ palette.accent }};background:{{ palette.background }};">{{ ctx.question }}</blockquote>
+  <a href="{{ ctx.url }}" style="display:inline-block;padding:10px 16px;border-radius:8px;background:{{ palette.accent }};color:{{ palette.button_text }};text-decoration:none;font-weight:bold;">Write in your journal</a>
+{% endblock %}

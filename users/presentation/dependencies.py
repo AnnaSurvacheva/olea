@@ -26,24 +26,28 @@ def get_user_repository(
     return SqlAlchemyUserRepository(session)
 
 
-async def get_current_user(
+def get_token_user_id(
     credentials: Annotated[
         HTTPAuthorizationCredentials | None,
         Depends(bearer_scheme),
     ],
-    repository: Annotated[UserRepository, Depends(get_user_repository)],
     settings: Annotated[Settings, Depends(get_settings)],
-) -> User:
+) -> int:
     if credentials is None:
         raise unauthorized_credentials()
 
     token_service = JwtTokenService(settings)
 
     try:
-        user_id = token_service.decode_access(credentials.credentials)
+        return token_service.decode_access(credentials.credentials)
     except InvalidToken as exc:
         raise unauthorized_credentials() from exc
 
+
+async def get_current_user(
+    user_id: Annotated[int, Depends(get_token_user_id)],
+    repository: Annotated[UserRepository, Depends(get_user_repository)],
+) -> User:
     user = await repository.get(user_id)
     if user is None:
         raise unauthorized_credentials()

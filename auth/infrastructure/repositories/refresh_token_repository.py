@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.domain.entities.refresh_token import RefreshToken
@@ -101,16 +101,29 @@ class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
         self,
         expired_before: datetime,
         revoked_before: datetime,
+        *,
+        limit: int,
     ) -> int:
-        """Delete expired rows and rows revoked before the retention cutoff."""
-        statement = (
-            delete(RefreshTokenModel)
+        """Skip rows in use by concurrent refresh transactions."""
+        candidates = (
+            select(RefreshTokenModel.id)
             .where(
                 or_(
-                    RefreshTokenModel.expires_at <= expired_before,
+                    and_(
+                        RefreshTokenModel.expires_at <= expired_before,
+                        RefreshTokenModel.revoked_at.is_(None),
+                    ),
                     RefreshTokenModel.revoked_at <= revoked_before,
                 )
             )
+            .order_by(RefreshTokenModel.id)
+            .limit(limit)
+            .with_for_update(skip_locked=True)
+            .cte()
+        )
+        statement = (
+            delete(RefreshTokenModel)
+            .where(RefreshTokenModel.id.in_(select(candidates.c.id)))
             .returning(RefreshTokenModel.id)
         )
         result = await self.session.scalars(statement)

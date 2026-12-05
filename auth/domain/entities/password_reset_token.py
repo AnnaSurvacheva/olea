@@ -15,9 +15,3 @@ class PasswordResetToken:
 class GeneratedPasswordResetToken:
     plain_token: str = field(repr=False)
     token_hash: str
-
-
-@dataclass(frozen=True)
-class PasswordResetDelivery:
-    email: str
-    plain_token: str = field(repr=False)

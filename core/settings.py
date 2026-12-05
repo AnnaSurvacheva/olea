@@ -3,8 +3,10 @@
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from notifications.domain import PushResult
 
 
 class DatabaseSettings(BaseSettings):
@@ -48,10 +50,16 @@ class Settings(BaseSettings):
     dummy_password_hash: str
 
     smtp_host: str | None = None
-    smtp_port: int = Field(default=587, gt=0)
+    smtp_port: int = Field(default=587, gt=0, le=65535)
     smtp_username: str | None = None
     smtp_password: SecretStr | None = None
-    smtp_from_email: str | None = None
+    smtp_from_email: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "MAIL_FROM", "SMTP_FROM_EMAIL", "smtp_from_email"
+        ),
+    )
+    mail_web_url: str | None = None
     smtp_starttls: bool = True
     email_delivery: Literal["stub", "smtp"] = "stub"
 
@@ -60,14 +68,38 @@ class Settings(BaseSettings):
     max_request_body_bytes: int = Field(default=1_048_576, gt=0, le=16_777_216)
 
     redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    celery_broker_url: SecretStr = SecretStr("redis://localhost:6379/1")
+    celery_result_backend: SecretStr = SecretStr("redis://localhost:6379/2")
+    reminder_tick_seconds: int = Field(default=60, ge=1, le=3600)
+    reminder_stale_after_seconds: int = Field(default=90, ge=1, le=7200)
+    reminder_default_hour: int = Field(default=20, ge=0, le=23)
+    token_cleanup_hour_utc: int = Field(default=3, ge=0, le=23)
+    token_cleanup_minute_utc: int = Field(default=0, ge=0, le=59)
+    worker_ping_interval_seconds: int = Field(default=300, ge=1, le=3600)
+    push_provider: Literal["logging"] = "logging"
+    push_logging_result: PushResult = PushResult.DELIVERED
+    push_outbox_interval_seconds: int = Field(default=10, ge=1, le=3600)
+    apns_team_id: str | None = None
+    apns_key_id: str | None = None
+    apns_topic: str | None = None
+    apns_private_key_path: str | None = None
     redis_max_connections: int = Field(default=16, ge=1, le=128)
     redis_socket_timeout: float = Field(default=0.35, ge=0.05, le=5)
     redis_socket_connect_timeout: float = Field(default=0.25, ge=0.05, le=5)
     redis_health_check_interval: int = Field(default=30, ge=1, le=300)
     redis_circuit_breaker_seconds: float = Field(default=5, ge=0.1, le=60)
     readiness_timeout_seconds: float = Field(default=0.75, ge=0.05, le=2)
+    cache_question_max_ttl_seconds: int = Field(default=90_000, ge=1, le=90_000)
+    cache_profile_ttl_seconds: int = Field(default=120, ge=1, le=900)
+    cache_mood_ttl_seconds: int = Field(default=300, ge=1, le=1800)
+    cache_lock_ttl_seconds: int = Field(default=3, ge=1, le=15)
+    cache_wait_seconds: float = Field(default=0.2, ge=0.025, le=0.75)
+    auth_login_limit: int = Field(default=5, ge=1, le=100)
+    auth_login_window_seconds: int = Field(default=60, ge=1, le=3600)
+    auth_register_limit: int = Field(default=5, ge=1, le=100)
+    auth_register_window_seconds: int = Field(default=300, ge=1, le=3600)
 
-    @field_validator("redis_url")
+    @field_validator("redis_url", "celery_broker_url", "celery_result_backend")
     @classmethod
     def validate_redis_url(cls, url: SecretStr) -> SecretStr:
         raw = url.get_secret_value()
@@ -115,6 +147,18 @@ class Settings(BaseSettings):
             or reset_url.fragment
         ):
             raise ValueError("Password reset URL must be a trusted HTTP(S) URL")
+        if self.mail_web_url:
+            web_url = urlsplit(self.mail_web_url)
+            if (
+                web_url.scheme not in {"http", "https"}
+                or not web_url.hostname
+                or web_url.username
+                or web_url.password
+                or web_url.query
+                or web_url.fragment
+                or (self.environment == "production" and web_url.scheme != "https")
+            ):
+                raise ValueError("Mail web URL must be a trusted web URL")
         if self.environment == "production":
             secret = self.jwt_secret_key.get_secret_value()
             if (

@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from typing import Protocol
+from uuid import UUID
 
 from auth.domain.entities.password_reset_token import PasswordResetToken
 from auth.domain.entities.refresh_token import RefreshToken
@@ -41,8 +42,10 @@ class RefreshTokenRepository(Protocol):
         self,
         expired_before: datetime,
         revoked_before: datetime,
+        *,
+        limit: int,
     ) -> int:
-        """Delete expired tokens and tokens revoked before the retention cutoff."""
+        """Delete a bounded batch of expired or long-revoked tokens."""
         ...
 
     async def revoke_user(self, user_id: int) -> int:
@@ -73,3 +76,10 @@ class PasswordResetTokenRepository(Protocol):
     async def consume(self, token_hash: str, now: datetime) -> bool:
         """Atomically consume an unexpired, unused token."""
         ...
+
+
+class PasswordResetRequestRepository(Protocol):
+    async def begin_request(
+        self, user_id: int, request_id: UUID, now: datetime
+    ) -> bool:
+        """Record the current request and invalidate earlier tokens."""

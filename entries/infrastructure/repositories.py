@@ -1,12 +1,16 @@
 from datetime import datetime
 
-from sqlalchemy import delete, select, tuple_, update
+from sqlalchemy import delete, func, literal_column, select, tuple_, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.pagination import PageKey
 from entries.domain.entry import Entry, StoredEntryRequest
-from entries.infrastructure.models import EntryModel, EntryRequestModel
+from entries.infrastructure.models import (
+    SEARCH_CONFIGURATION,
+    EntryModel,
+    EntryRequestModel,
+)
 
 
 def to_entry(row: EntryModel) -> Entry:
@@ -68,17 +72,36 @@ class SqlAlchemyEntryRepository:
     async def list(
         self, user_id: int, limit: int, before: PageKey | None, search: str | None
     ) -> list[Entry]:
-        query = select(EntryModel).where(EntryModel.user_id == user_id)
+        query = select(
+            EntryModel.id,
+            EntryModel.question_id,
+            EntryModel.text,
+            EntryModel.created_at,
+            EntryModel.updated_at,
+        ).where(EntryModel.user_id == user_id)
         if before is not None:
             query = query.where(tuple_(EntryModel.created_at, EntryModel.id) < before)
         if search is not None:
-            query = query.where(EntryModel.text.icontains(search, autoescape=True))
-        rows = await self.session.scalars(
+            terms = func.websearch_to_tsquery(
+                literal_column(SEARCH_CONFIGURATION), search
+            )
+            query = query.where(EntryModel.search_vector.bool_op("@@")(terms))
+        rows = await self.session.execute(
             query.order_by(EntryModel.created_at.desc(), EntryModel.id.desc()).limit(
                 limit
             )
         )
-        return [to_entry(row) for row in rows]
+        return [
+            Entry(
+                id=row.id,
+                user_id=user_id,
+                question_id=row.question_id,
+                text=row.text,
+                created_at=row.created_at,
+                updated_at=row.updated_at,
+            )
+            for row in rows
+        ]
 
 
 class SqlAlchemyEntryRequestRepository:

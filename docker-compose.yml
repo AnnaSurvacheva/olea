@@ -1,10 +1,18 @@
 services:
   app:
     build: .
+    image: olea-backend:${COMPOSE_PROJECT_NAME}
     env_file: .env
-    environment:
+    environment: &backend-environment
       DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql+asyncpg://olea:${POSTGRES_PASSWORD:-olea-local}@postgres:5432/olea}
       REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${COMPOSE_CELERY_BROKER_URL:-redis://redis:6379/1}
+      CELERY_RESULT_BACKEND: ${COMPOSE_CELERY_RESULT_BACKEND:-redis://redis:6379/2}
+      EMAIL_DELIVERY: ${EMAIL_DELIVERY:-smtp}
+      SMTP_HOST: ${COMPOSE_SMTP_HOST:-mailpit}
+      SMTP_PORT: ${COMPOSE_SMTP_PORT:-${SMTP_PORT:-1025}}
+      SMTP_STARTTLS: ${COMPOSE_SMTP_STARTTLS:-${SMTP_STARTTLS:-false}}
+      MAIL_FROM: ${MAIL_FROM:-${SMTP_FROM_EMAIL:-Olea <no-reply@olea.local>}}
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     depends_on:
@@ -23,8 +31,65 @@ services:
       retries: 3
       start_period: 15s
 
+  worker:
+    build: .
+    image: olea-backend:${COMPOSE_PROJECT_NAME}
+    env_file: .env
+    environment: *backend-environment
+    command:
+      - celery
+      - -A
+      - infrastructure.tasks.worker:celery_app
+      - worker
+      - --pool=prefork
+      - --concurrency=2
+      - --loglevel=INFO
+      - --queues=default,notifications
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  beat:
+    build: .
+    image: olea-backend:${COMPOSE_PROJECT_NAME}
+    env_file: .env
+    environment: *backend-environment
+    command:
+      - flock
+      - --exclusive
+      - --nonblock
+      - --no-fork
+      - /var/lib/olea-beat/beat.lock
+      - celery
+      - -A
+      - infrastructure.tasks.worker:celery_app
+      - beat
+      - --loglevel=INFO
+      - --schedule=/var/lib/olea-beat/celerybeat-schedule
+    deploy:
+      replicas: 1
+    depends_on:
+      app:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - beat_schedule:/var/lib/olea-beat
+
   postgres:
     image: postgres:17-alpine
+    command:
+      - postgres
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - log_min_duration_statement=${POSTGRES_SLOW_QUERY_MS:-250}
+      - -c
+      - log_parameter_max_length=0
+      - -c
+      - log_parameter_max_length_on_error=0
     environment:
       POSTGRES_USER: olea
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-olea-local}
@@ -36,6 +101,12 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
+      - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025"
 
   redis:
     image: redis:8.12.0-alpine
@@ -56,5 +127,6 @@ services:
       retries: 5
 
 volumes:
+  beat_schedule:
   postgres_data:
   redis_data:

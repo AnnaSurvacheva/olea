@@ -12,17 +12,14 @@ rotated refresh token revokes its entire token family and emits a security event
 security logs never include refresh-token values.
 
 `POST /auth/logout` revokes the presented token's complete family and is
-idempotent. Scheduled cleanup can call the `PurgeExpiredTokens` use case; it
-deletes expired rows immediately and keeps revoked rows for
-`REVOKED_REFRESH_TOKEN_RETENTION_DAYS` (default: 30 days) before deletion.
+idempotent. Celery beat schedules `PurgeExpiredTokens` daily. Recently expired
+and recently revoked rows remain available for replay detection during
+`REVOKED_REFRESH_TOKEN_RETENTION_DAYS` (default: 30 days).
 
 Password reset requests use `POST /auth/password-reset/request`; the API returns
-the same accepted response whether or not the email exists. Reset tokens are
-one-time random values, stored only as SHA-256 digests, and expire according to
-`PASSWORD_RESET_TOKEN_TTL_MINUTES` (default: 30). `EMAIL_DELIVERY=stub` discards
-mail without logging the reset link until delivery is enabled. For real delivery,
-set `EMAIL_DELIVERY=smtp`, `SMTP_HOST`, `SMTP_FROM_EMAIL`, and, when required,
-`SMTP_USERNAME` and `SMTP_PASSWORD`. Production requires SMTP with STARTTLS.
+the same accepted response whether or not the email exists. The worker generates
+the one-time token, stores its SHA-256 digest and adds the token to the email link.
+The token expires after `PASSWORD_RESET_TOKEN_TTL_MINUTES` (default: 30).
 The client submits the token and a new password to
 `POST /auth/password-reset/confirm`. Confirmation consumes the token, changes
 the Argon2id password hash and revokes all refresh tokens in one transaction.
@@ -67,8 +64,10 @@ and IANA time zone from the authenticated profile.
   response. Reusing the key with different text returns 422. Replay responses
   retain the original text even after an edit or entry deletion. Account
   deletion removes the replay records, journal entries and mood logs.
-- `GET /entries?q=...` searches the owner's text for a literal substring
-  (case insensitive, up to 200 characters).
+- `GET /entries?q=...` searches the owner's text by words or phrases
+  (case insensitive, up to 200 characters). Quotes match adjacent words,
+  `OR` matches either side, and a leading `-` excludes a word. Search uses
+  the PostgreSQL `simple` dictionary without stemming.
 - `POST /mood` takes `{"score": 4}` on a scale of 1–5. You can record multiple
   moods in one day. `GET /mood` filters by `start_date` and/or `end_date`
   (ISO dates, inclusive), using each log's local day recorded at creation.
@@ -109,21 +108,166 @@ curl -i http://127.0.0.1:8000/healthcheck
 docker compose start redis
 ```
 
-Profile and journal requests continue using PostgreSQL during the outage.
-The optional Redis cache adapter treats failed lookups as misses, skips
-writes during the cooldown (5 s by default), then admits one recovery attempt.
-Readiness probes bypass that pause so they detect recovery immediately.
-The app currently has no Redis-backed endpoint cache or Redis-backed rate
-limits. When adding them, read quotas may fail open. Login quotas must keep
-independent protection during an outage, such as an enforced gateway limit,
-or return 503 if the required limit cannot be evaluated. Do not use the
-optional cache adapter for security counters.
+Profile, questions, mood aggregates and journal reads fall back to PostgreSQL
+during an outage. Readiness probes bypass the cache cooldown and can report
+recovery immediately. Login returns 503 while the shared Redis limiter is
+unavailable. Registration uses a bounded, per-process IP quota during the
+outage. Requests authorized with an existing access token can still read the
+database.
 
 For a host-run API, configure `REDIS_URL` and the pool/timeout fields from
 `.env.example`. Use `rediss://` for TLS and supply credentials through the
 environment. Pool and timeout overrides belong in the dedicated variables.
 Optional live Redis tests use an exported `TEST_REDIS_URL`; they delete only
 their uniquely named keys.
+
+## Celery worker and beat
+
+`docker compose up --build -d --wait` starts the API, prefork worker and beat
+from the same image. For a host-run worker, use:
+
+```sh
+uv run celery -A infrastructure.tasks.worker:celery_app worker \
+  --pool=prefork --concurrency=2 --loglevel=INFO --queues=default,notifications
+```
+
+Redis DB 0 holds application data and ping idempotency keys. DB 1 is the
+Celery broker and DB 2 stores JSON task results for one hour. Host-run
+services read `CELERY_BROKER_URL` and `CELERY_RESULT_BACKEND`. For Compose
+overrides, set `COMPOSE_CELERY_BROKER_URL` and `COMPOSE_CELERY_RESULT_BACKEND`.
+Application code uses the `TaskDispatcher` port. Celery tasks live in
+`infrastructure/tasks`. Ping, the reminder tick and token cleanup run on
+`default`. Each reminder delivery runs on `notifications`.
+
+With `ENVIRONMENT=development` or `test`, open `/docs` and run
+`POST /system/tasks/ping` with `{"idempotency_key":"ping-1"}`. A 202 returns a
+`task_id`; look for that ID and `result=pong` in `docker compose logs -f worker`.
+Submit the same key again to see `result=duplicate`. The worker claims the key
+with a 30-second Redis lease and keeps the completion marker for one hour.
+The ping performs a read-only PostgreSQL probe using a session scoped to the task.
+
+The API allows two seconds for publication and returns 503 when it cannot
+confirm delivery. A timed-out publication can still arrive at the worker.
+Reuse the same idempotency key if you retry the same operation.
+
+With late acknowledgements, Redis can redeliver unfinished tasks after a worker
+crash. After `docker compose kill worker`, allow at least the 60-second Redis
+visibility timeout plus polling time for recovery. To reproduce, submit a new
+key with `"delay_seconds": 10`, wait for `ping started`, kill and start the worker,
+then look for `result=pong` with the same task ID. A delay above 12 seconds hits
+the soft limit. The prefork pool enforces a hard limit of 20 seconds. Transient
+connection failures get up to three retries with exponential backoff and jitter.
+
+### Scheduled jobs
+
+Compose runs one beat process. The `beat_schedule` volume holds the scheduler
+state and an exclusive lock. Keep one scheduler per broker schedule. Watch
+publication and execution with `docker compose logs -f beat worker`.
+
+- `reminders.dispatch_due` runs every 60 seconds. It selects users by their
+  profile timezone and queues delivery for 20:00 local time by default. During
+  a spring-forward gap the reminder moves forward by the gap. During a fall-back
+  overlap it uses the first occurrence. The broker expires each tick after one
+  interval and the worker discards timestamps 90 seconds old or older by default.
+- `reminders.send_one` queues `email.send`, which loads the question for the
+  user's local date and uses `reminder:{user_id}:{local_date}` in Redis for 27 hours.
+  A confirmed failure before SMTP accepted the message releases the claim for
+  retry. An ambiguous SMTP response keeps the claim to prevent a duplicate.
+  When Redis is unavailable the reminder is skipped. `EMAIL_DELIVERY=smtp` uses
+  the shared SMTP settings. `stub` records a simulated delivery in worker logs.
+- `auth.cleanup_expired_tokens` runs daily at 03:00 UTC by default. It commits
+  batches of up to 500 rows and skips rows locked by concurrent transactions.
+  The retention window starts at revocation for revoked tokens and expiration
+  for other tokens.
+- `system.ping` runs every five minutes by default and checks PostgreSQL from
+  a worker process.
+- `notifications.process_outbox` drains the durable push outbox every 10 seconds.
+
+The schedule can be changed with the reminder, cleanup and heartbeat settings
+in `.env.example`.
+
+## Notification settings and devices
+
+Send an access token with each request. `POST /devices` takes a hexadecimal
+iOS token, `platform` set to `ios`, and `environment` set to `sandbox` or
+`production`. Registering the same token updates the existing row and assigns
+it to the current account. `DELETE /devices/{token}` removes only a registration
+owned by the current account and returns 204 for an absent registration.
+
+Use `GET` and `PATCH /users/me/notification-settings` to read and update
+`enabled` and the local `reminder_time` in `HH:MM` format. `null` restores the
+default from `REMINDER_DEFAULT_HOUR`. The preference applies to push and email.
+The reminder tick commits one push event per user and local date before it
+publishes email work. Disabling reminders skips queued push events.
+
+The current push provider simulates delivery in worker logs. Set
+`PUSH_LOGGING_RESULT` to `invalid_token` or `temporary_error` for a local
+failure scenario. [APNs architecture and response handling](docs/apns.md)
+
+## Email and Mailpit
+
+The local Compose stack delivers welcome, password reset and daily reminder
+emails through Mailpit. Open the inbox at `http://127.0.0.1:8025`. Host-run
+workers use `SMTP_HOST=localhost` and `SMTP_PORT=1025`. If Compose needs a
+different SMTP server, configure `COMPOSE_SMTP_HOST`, `COMPOSE_SMTP_PORT` and
+`COMPOSE_SMTP_STARTTLS`. Set `MAIL_FROM` for the sender identity and `MAIL_WEB_URL`
+for the journal link. `PASSWORD_RESET_URL` points to the frontend reset form.
+Production uses a trusted HTTPS frontend and an SMTP server with STARTTLS.
+
+`email.send` renders matching HTML and plain text templates and delivers them
+as `multipart/alternative`. Registration accepts an optional `display_name`
+for the greeting. Reminder delivery requires a question for the user's local
+date. Auth events are published after the database commit using identifiers.
+Publication is best effort and a broker failure is logged separately from the
+registration response. A reset can be requested again once the broker recovers.
+
+For the HTTP integration test against an isolated Compose stack, set
+`TEST_MAIL_API_URL` and `TEST_MAILPIT_URL` and run
+`pytest tests/auth/test_mailpit.py -q`. It creates a synthetic account and checks
+both MIME parts and one-time use of the reset link.
+
+## Cache and auth quotas
+
+The key namespace is `olea:v1`. Redis stores validated Pydantic JSON.
+Malformed values count as misses and can be replaced by a successful load.
+
+- **Question of the day** uses `olea:v1:question:{date}:{id}:{xmin}`. Its TTL
+  is capped by the user's next local midnight. PostgreSQL's row revision
+  separates edited questions and the date lookup prevents an old key from
+  serving a deleted or rescheduled question.
+- **Profile** uses `olea:v1:user:{id}:profile:{version}`, capped at 120 seconds
+  by default. Each profile edit, including timezone, rotates the version in
+  the same database transaction. Reads still check account existence and
+  version in PostgreSQL before serving cached data. Editing or deleting an
+  account attempts to remove the previous profile key immediately.
+- **Mood aggregates** use
+  `olea:v1:user:{id}:mood:{version}:{start_date}:{end_date}`, capped at 300
+  seconds. `GET /mood/aggregate` accepts an inclusive range of up to 366
+  days and returns count, mean (null when empty), and counts for scores 1–5.
+  Create, PATCH and DELETE rotate one user version in the same transaction
+  as the change, invalidating all periods. Deleting the account makes all
+  profile and mood versions unreachable. Inactive keys expire naturally.
+- **Journal entries and auth tokens** stay outside the cache. Entries contain
+  private, editable text. Token rotation and revocation require authoritative
+  state.
+
+TTL jitter shortens the configured TTL by up to 10%. SET NX leases expire in
+3 seconds by default. The lease holder alone can publish or release it.
+Other readers wait up to 200 ms for a fill, then load directly from PostgreSQL
+without publishing. Cache connection failures also bypass Redis, with a
+per-process cooldown before one optional operation probes for recovery.
+Logs emit `cache_hit` and `cache_miss` with type and cumulative per-process
+count from the first lookup, with no keys or data values.
+
+Login permits 5 schema-valid attempts per 60 seconds by IP and normalized
+email. Registration permits 5 per 300 seconds by IP. One atomic Redis script
+increments the counter and sets expiry. The window starts with the first
+attempt and blocked requests do not extend it. Keys store HMAC digests of
+the identifiers. HTTP 429 includes a whole-second `Retry-After`. During a
+Redis outage, login returns 503 and registration uses the local IP quota.
+Behind a reverse proxy, configure Uvicorn to accept forwarded headers only
+from the known proxy addresses. The application reads the ASGI peer IP.
+All TTLs and limits can be configured in `.env`.
 
 ## Checks
 
@@ -150,3 +294,6 @@ uv export --frozen --no-dev --no-emit-project --format requirements-txt --output
 
 See [the OWASP checklist](docs/owasp-api-checklist.md) for evidence, remaining
 deployment controls and the Swagger verification procedure.
+
+See [the PostgreSQL performance report](docs/perf-queries.md) for query plans,
+benchmark results, and steps to reproduce them in a disposable Compose database.

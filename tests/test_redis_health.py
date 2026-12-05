@@ -289,6 +289,7 @@ async def test_redis_failure_keeps_profile_and_entries_available_with_live_db(
     await session.commit()
     raw = mock_redis()
     raw.ping.side_effect = RedisConnectionError("private redis credential")
+    raw.get.side_effect = RedisConnectionError("private redis credential")
     app_settings = settings()
     sessions = async_sessionmaker(session.bind, expire_on_commit=False)
 

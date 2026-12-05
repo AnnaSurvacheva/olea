@@ -1,3 +1,4 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
@@ -153,7 +154,7 @@ async def test_purge_deletes_expired_and_long_revoked_but_keeps_recent_tokens(
         user_id,
         family_id,
         "expired-purge-token",
-        now,
+        now - timedelta(days=30),
     )
     long_revoked = await _create_token(
         session,
@@ -168,8 +169,15 @@ async def test_purge_deletes_expired_and_long_revoked_but_keeps_recent_tokens(
         user_id,
         family_id,
         "recent-revoked-purge-token",
-        now + timedelta(days=10),
+        now - timedelta(days=10),
         now - timedelta(days=30) + timedelta(seconds=1),
+    )
+    recently_expired = await _create_token(
+        session,
+        user_id,
+        family_id,
+        "recently-expired-purge-token",
+        now - timedelta(days=1),
     )
     active = await _create_token(
         session,
@@ -184,15 +192,14 @@ async def test_purge_deletes_expired_and_long_revoked_but_keeps_recent_tokens(
         refresh_token_repository=SqlAlchemyRefreshTokenRepository(session),
         unit_of_work=SqlAlchemyUnitOfWork(session),
         revoked_token_retention_days=30,
+        batch_size=1,
     )
     deleted_count = await use_case.execute(now=now)
 
     remaining_ids = set(
         (
             await session.scalars(
-                select(RefreshTokenModel.id).where(
-                    RefreshTokenModel.user_id == user_id
-                )
+                select(RefreshTokenModel.id).where(RefreshTokenModel.user_id == user_id)
             )
         ).all()
     )
@@ -200,4 +207,42 @@ async def test_purge_deletes_expired_and_long_revoked_but_keeps_recent_tokens(
     assert old_expired.id not in remaining_ids
     assert long_revoked.id not in remaining_ids
     assert recently_revoked.id in remaining_ids
+    assert recently_expired.id in remaining_ids
     assert active.id in remaining_ids
+
+
+@pytest.mark.integration
+async def test_purge_skips_locked_token_and_removes_it_after_unlock(
+    session: AsyncSession,
+) -> None:
+    now = datetime.now(UTC)
+    user_id = await _create_user(session)
+    family_id = str(uuid4())
+    first = await _create_token(
+        session, user_id, family_id, "locked", now - timedelta(days=40)
+    )
+    second = await _create_token(
+        session, user_id, family_id, "unlocked", now - timedelta(days=40)
+    )
+    first_id, second_id = first.id, second.id
+    await session.commit()
+    await session.execute(
+        select(RefreshTokenModel.id)
+        .where(RefreshTokenModel.id == first_id)
+        .with_for_update()
+    )
+
+    async with AsyncSession(session.bind) as worker:
+        cleanup = PurgeExpiredTokens(
+            SqlAlchemyRefreshTokenRepository(worker), SqlAlchemyUnitOfWork(worker), 30
+        )
+        async with asyncio.timeout(3):
+            assert await cleanup.execute(now) == 1
+        assert (
+            await worker.scalar(
+                select(RefreshTokenModel.id).where(RefreshTokenModel.id == second_id)
+            )
+            is None
+        )
+        await session.rollback()
+        assert await cleanup.execute(now) == 1

@@ -113,6 +113,7 @@ class SecureFastAPI(FastAPI):
             allow_credentials=settings.cors_allow_credentials,
             allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
             allow_headers=["Authorization", "Content-Type", "Idempotency-Key"],
+            expose_headers=["Retry-After"],
             max_age=600,
         )
         return SecurityHeadersMiddleware(cors, settings.environment == "production")

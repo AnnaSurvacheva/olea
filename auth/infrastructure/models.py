@@ -8,6 +8,7 @@ from sqlalchemy import (
     String,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -21,7 +22,11 @@ class RefreshTokenModel(Base):
         UniqueConstraint("token_hash", name="uq_refresh_tokens_token_hash"),
         UniqueConstraint("jti", name="uq_refresh_tokens_jti"),
         Index("ix_refresh_tokens_user_id", "user_id"),
-        Index("ix_refresh_tokens_family_id", "family_id"),
+        Index(
+            "ix_refresh_tokens_active_family",
+            "family_id",
+            postgresql_where=text("revoked_at IS NULL"),
+        ),
         Index("ix_refresh_tokens_expires_at", "expires_at"),
         Index("ix_refresh_tokens_revoked_at", "revoked_at"),
     )

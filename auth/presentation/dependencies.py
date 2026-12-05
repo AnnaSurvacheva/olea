@@ -1,15 +1,10 @@
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import BackgroundTasks, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from auth.domain.ports import PasswordResetEmailSender
 from auth.infrastructure.jwt_service import JwtTokenService
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
-from auth.infrastructure.password_reset_email_sender import (
-    SmtpPasswordResetEmailSender,
-    StubPasswordResetEmailSender,
-)
 from auth.infrastructure.password_reset_token_service import (
     OpaquePasswordResetTokenService,
 )
@@ -30,16 +25,37 @@ from auth.use_cases.register_user import RegisterUser
 from auth.use_cases.request_password_reset import RequestPasswordReset
 from auth.use_cases.reset_password import ResetPassword
 from core.database import get_session
+from core.email import EmailEvent, EmailEvents
 from core.settings import Settings, get_settings
+from core.task_dispatcher import TaskDispatcher
+from core.task_routes import get_task_dispatcher
+from infrastructure.tasks.email_events import TaskEmailEvents
 from users.domain.repositories import UserRepository
 from users.infrastructure.repositories.user_repository import (
     SqlAlchemyUserRepository,
 )
 
 
+class BackgroundEmailEvents:
+    def __init__(self, tasks: BackgroundTasks, events: EmailEvents) -> None:
+        self.tasks = tasks
+        self.events = events
+
+    async def publish(self, event: EmailEvent) -> None:
+        self.tasks.add_task(self.events.publish, event)
+
+
+def get_email_events(
+    background: BackgroundTasks,
+    dispatcher: Annotated[TaskDispatcher, Depends(get_task_dispatcher)],
+) -> EmailEvents:
+    return BackgroundEmailEvents(background, TaskEmailEvents(dispatcher))
+
+
 def get_register_user(
     session: Annotated[AsyncSession, Depends(get_session)],
     settings: Annotated[Settings, Depends(get_settings)],
+    events: Annotated[EmailEvents, Depends(get_email_events)],
 ) -> RegisterUser:
     repository: UserRepository = SqlAlchemyUserRepository(session)
     password_hasher = Argon2PasswordHasher(
@@ -47,7 +63,7 @@ def get_register_user(
         memory_cost=settings.argon2_memory_cost,
         parallelism=settings.argon2_parallelism,
     )
-    return RegisterUser(repository, password_hasher)
+    return RegisterUser(repository, password_hasher, events)
 
 
 def get_login_user(
@@ -117,24 +133,15 @@ def get_purge_expired_tokens(
     )
 
 
-def get_password_reset_email_sender(
-    settings: Annotated[Settings, Depends(get_settings)],
-) -> PasswordResetEmailSender:
-    if settings.email_delivery == "smtp":
-        return SmtpPasswordResetEmailSender(settings)
-    return StubPasswordResetEmailSender()
-
-
 def get_request_password_reset(
     session: Annotated[AsyncSession, Depends(get_session)],
-    settings: Annotated[Settings, Depends(get_settings)],
+    events: Annotated[EmailEvents, Depends(get_email_events)],
 ) -> RequestPasswordReset:
     return RequestPasswordReset(
         user_repository=SqlAlchemyUserRepository(session),
-        token_repository=SqlAlchemyPasswordResetTokenRepository(session),
-        token_service=OpaquePasswordResetTokenService(),
+        request_repository=SqlAlchemyPasswordResetTokenRepository(session),
         unit_of_work=SqlAlchemyUnitOfWork(session),
-        token_ttl_minutes=settings.password_reset_token_ttl_minutes,
+        email_events=events,
     )
 
 
