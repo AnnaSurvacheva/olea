@@ -1,10 +1,13 @@
 services:
   app:
     build: .
+    image: olea-backend:${COMPOSE_PROJECT_NAME}
     env_file: .env
-    environment:
+    environment: &backend-environment
       DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql+asyncpg://olea:${POSTGRES_PASSWORD:-olea-local}@postgres:5432/olea}
       REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: ${COMPOSE_CELERY_BROKER_URL:-redis://redis:6379/1}
+      CELERY_RESULT_BACKEND: ${COMPOSE_CELERY_RESULT_BACKEND:-redis://redis:6379/2}
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
     depends_on:
@@ -22,6 +25,26 @@ services:
       timeout: 4s
       retries: 3
       start_period: 15s
+
+  worker:
+    build: .
+    image: olea-backend:${COMPOSE_PROJECT_NAME}
+    env_file: .env
+    environment: *backend-environment
+    command:
+      - celery
+      - -A
+      - infrastructure.tasks.worker:celery_app
+      - worker
+      - --pool=prefork
+      - --concurrency=2
+      - --loglevel=INFO
+      - --queues=default,notifications
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
 
   postgres:
     image: postgres:17-alpine

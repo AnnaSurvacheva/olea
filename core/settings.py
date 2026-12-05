@@ -60,6 +60,8 @@ class Settings(BaseSettings):
     max_request_body_bytes: int = Field(default=1_048_576, gt=0, le=16_777_216)
 
     redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    celery_broker_url: SecretStr = SecretStr("redis://localhost:6379/1")
+    celery_result_backend: SecretStr = SecretStr("redis://localhost:6379/2")
     redis_max_connections: int = Field(default=16, ge=1, le=128)
     redis_socket_timeout: float = Field(default=0.35, ge=0.05, le=5)
     redis_socket_connect_timeout: float = Field(default=0.25, ge=0.05, le=5)
@@ -76,7 +78,7 @@ class Settings(BaseSettings):
     auth_register_limit: int = Field(default=5, ge=1, le=100)
     auth_register_window_seconds: int = Field(default=300, ge=1, le=3600)
 
-    @field_validator("redis_url")
+    @field_validator("redis_url", "celery_broker_url", "celery_result_backend")
     @classmethod
     def validate_redis_url(cls, url: SecretStr) -> SecretStr:
         raw = url.get_secret_value()

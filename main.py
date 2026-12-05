@@ -13,10 +13,13 @@ from core.cache import CacheAside
 from core.health import router as health_router
 from core.middleware import SecureFastAPI
 from core.settings import Settings, get_settings
+from core.task_routes import router as task_router
 from entries.presentation.router import router as entries_router
 from infrastructure.redis.cache import RedisCacheStore
 from infrastructure.redis.client import RedisClient, create_redis_client
 from infrastructure.redis.rate_limit import RedisRateLimiter
+from infrastructure.tasks.celery_app import create_celery_app
+from infrastructure.tasks.dispatcher import CeleryTaskDispatcher
 from mood.presentation.router import router as mood_router
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
@@ -46,6 +49,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app = SecureFastAPI(app_settings, lifespan=lifespan)
     app.dependency_overrides[get_settings] = lambda: app_settings
+    app.state.task_dispatcher = CeleryTaskDispatcher(
+        create_celery_app(app_settings, worker=False)
+    )
 
     app.include_router(auth_router)
     app.include_router(question_router)
@@ -53,6 +59,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(entries_router)
     app.include_router(mood_router)
     app.include_router(health_router)
+    if app_settings.environment != "production":
+        app.include_router(task_router)
 
     register_auth_error(app)
     register_user_error_handlers(app)

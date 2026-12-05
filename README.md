@@ -123,6 +123,43 @@ environment. Pool and timeout overrides belong in the dedicated variables.
 Optional live Redis tests use an exported `TEST_REDIS_URL`; they delete only
 their uniquely named keys.
 
+## Celery worker
+
+`docker compose up --build -d --wait` starts the API and the prefork worker
+from the same image. For a host-run worker, use:
+
+```sh
+uv run celery -A infrastructure.tasks.worker:celery_app worker \
+  --pool=prefork --concurrency=2 --loglevel=INFO --queues=default,notifications
+```
+
+Redis DB 0 holds application data and ping idempotency keys. DB 1 is the
+Celery broker and DB 2 stores JSON task results for one hour. Host-run
+services read `CELERY_BROKER_URL` and `CELERY_RESULT_BACKEND`. For Compose
+overrides, set `COMPOSE_CELERY_BROKER_URL` and `COMPOSE_CELERY_RESULT_BACKEND`.
+Application code uses the `TaskDispatcher` port. Celery tasks live in
+`infrastructure/tasks` and use the `system.` prefix. The `system.ping` task
+runs on `default`. The `system.notifications.*` pattern routes to `notifications`.
+
+With `ENVIRONMENT=development` or `test`, open `/docs` and run
+`POST /system/tasks/ping` with `{"idempotency_key":"ping-1"}`. A 202 returns a
+`task_id`; look for that ID and `result=pong` in `docker compose logs -f worker`.
+Submit the same key again to see `result=duplicate`. The worker claims the key
+with a 30-second Redis lease and keeps the completion marker for one hour.
+The ping performs a read-only PostgreSQL probe using a session scoped to the task.
+
+The API allows two seconds for publication and returns 503 when it cannot
+confirm delivery. A timed-out publication can still arrive at the worker.
+Reuse the same idempotency key if you retry the same operation.
+
+With late acknowledgements, Redis can redeliver unfinished tasks after a worker
+crash. After `docker compose kill worker`, allow at least the 60-second Redis
+visibility timeout plus polling time for recovery. To reproduce, submit a new
+key with `"delay_seconds": 10`, wait for `ping started`, kill and start the worker,
+then look for `result=pong` with the same task ID. A delay above 12 seconds hits
+the soft limit. The prefork pool enforces a hard limit of 20 seconds. Transient
+connection failures get up to three retries with exponential backoff and jitter.
+
 ## Cache and auth quotas
 
 The key namespace is `olea:v1`. Redis stores validated Pydantic JSON.
