@@ -168,7 +168,7 @@ services:
 
   postgres_exporter:
     image: quay.io/prometheuscommunity/postgres-exporter:v0.18.1
-    command: [--config.file=/dev/null, --no-collector.wal, --disable-settings-metrics]
+    command: [--config.file=/dev/null, --no-collector.wal]
     environment:
       DATA_SOURCE_URI: postgres:5432/olea?sslmode=disable
       DATA_SOURCE_USER: olea_metrics
@@ -190,17 +190,59 @@ services:
 
   prometheus:
     image: prom/prometheus:v3.8.1
+    entrypoint: [/bin/sh, /etc/prometheus/start-prometheus.sh]
     environment:
       PROMETHEUS_ENVIRONMENT: ${PROMETHEUS_ENVIRONMENT:-compose}
     command:
-      - --config.file=/etc/prometheus/prometheus.yml
+      - --config.file=/tmp/prometheus.yml
       - --storage.tsdb.path=/prometheus
       - --storage.tsdb.retention.time=15d
     ports:
       - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
     volumes:
       - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/start-prometheus.sh:/etc/prometheus/start-prometheus.sh:ro
       - prometheus_data:/prometheus
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:9090/-/ready']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  grafana:
+    image: grafana/grafana:12.4.3
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: 'false'
+      GF_PLUGINS_PREINSTALL_DISABLED: 'true'
+      GF_SMTP_ENABLED: 'true'
+      GF_SMTP_HOST: mailpit:1025
+      GF_SMTP_FROM_ADDRESS: grafana@olea.local
+      GF_SMTP_STARTTLS_POLICY: NoStartTLS
+      GRAFANA_ALERT_RECIPIENT: ${GRAFANA_ALERT_RECIPIENT:-alerts@olea.local}
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/alerting:/etc/grafana/provisioning/alerting:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/api/health']
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
 volumes:
   beat_schedule:
@@ -208,3 +250,4 @@ volumes:
   redis_data:
   worker_metrics:
   prometheus_data:
+  grafana_data:

@@ -281,9 +281,10 @@ API metrics endpoint internal at the production ingress.
 The PostgreSQL setup container creates `olea_metrics` and grants
 `pg_read_all_stats`. Set `POSTGRES_EXPORTER_PASSWORD` in `.env`. The Celery
 exporter reports the depth of the `default` and `notifications` Redis queues
-across priority buckets and reads email and push counters from the worker's
-metrics volume. `olea_celery_broker_up` reports broker availability separately
-from exporter availability.
+across priority buckets and reads active tasks, task outcomes, and email and
+push counters from the worker's metrics volume. `olea_celery_broker_up` reports
+broker availability separately from exporter availability. Set
+`PROMETHEUS_ENVIRONMENT` to label the scraped metrics and select them in Grafana.
 
 HTTP metrics use the route template, HTTP method and response status. Unmatched
 requests share `handler="unmatched"`. Readiness, liveness and scrapes are
@@ -300,6 +301,30 @@ sum(rate(olea_http_requests_total[1m]))
 count by (handler) (olea_http_requests_total)
 histogram_quantile(0.95, sum by (handler, le) (rate(olea_http_request_duration_seconds_bucket[5m])))
 ```
+
+## Grafana dashboards and alerts
+
+Set `GRAFANA_ADMIN_PASSWORD` to a unique password in `.env` before starting
+Compose. Set `GRAFANA_ADMIN_USER` to change the initial login from `admin`.
+Start the stack with:
+
+```sh
+docker compose up -d --build --wait
+```
+
+Open Grafana at `http://localhost:3001` (or set `GRAFANA_PORT`) and sign in.
+The **Olea** folder contains **Olea Operations** for HTTP, Celery, Postgres and
+Redis, and **Olea Business** for cache, accounts and delivery attempts. Both
+dashboards use the `Environment` and `Rate interval` selectors. Dashboard JSON
+and alert definitions live in `grafana/` and load from files. The administrator
+credentials initialize the Grafana data volume on first start.
+
+The provisioned rules evaluate every 30 seconds and fire when the condition
+holds for 30 seconds. They cover a 5xx share above 5%, route p95
+above 500 ms, growth of more than ten pending messages in a Celery queue over
+five minutes, and unavailable Prometheus scrape targets. Grafana sends these
+notifications through Mailpit to `GRAFANA_ALERT_RECIPIENT`.
+Open Mailpit at `http://localhost:8025` (or set `MAILPIT_WEB_PORT`).
 
 ## Checks
 
