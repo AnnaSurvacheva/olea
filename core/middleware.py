@@ -7,6 +7,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Lifespan, Message, Receive, Scope, Send
 
 from core.settings import Settings
+from observability.http import HttpMetricsMiddleware
 
 
 class RequestBodyLimitMiddleware:
@@ -116,4 +117,6 @@ class SecureFastAPI(FastAPI):
             expose_headers=["Retry-After"],
             max_age=600,
         )
-        return SecurityHeadersMiddleware(cors, settings.environment == "production")
+        return HttpMetricsMiddleware(
+            SecurityHeadersMiddleware(cors, settings.environment == "production")
+        )

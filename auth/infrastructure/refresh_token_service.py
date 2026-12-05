@@ -11,6 +11,7 @@ class OpaqueRefreshTokenService:
 
     def generate(self) -> GeneratedRefreshToken:
         """Return a URL-safe bearer token and its SHA-256 hexadecimal digest."""
+        # Generate a cryptographically secure random refresh token.
         plain_token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(plain_token.encode("utf-8")).hexdigest()
         return GeneratedRefreshToken(

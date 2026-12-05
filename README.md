@@ -269,6 +269,38 @@ Behind a reverse proxy, configure Uvicorn to accept forwarded headers only
 from the known proxy addresses. The application reads the ASGI peer IP.
 All TTLs and limits can be configured in `.env`.
 
+## Prometheus metrics
+
+Compose runs the API with two Gunicorn workers by default. Configure the count
+with `GUNICORN_WORKERS`. The API exposes the Prometheus text format at `/metrics`.
+Prometheus is available on loopback port 9090 by default and keeps 15 days of
+data in the `prometheus_data` volume. It scrapes `api`, `redis`, `postgres` and
+`celery` every 15 seconds. Exporter ports stay on the Compose network. Keep the
+API metrics endpoint internal at the production ingress.
+
+The PostgreSQL setup container creates `olea_metrics` and grants
+`pg_read_all_stats`. Set `POSTGRES_EXPORTER_PASSWORD` in `.env`. The Celery
+exporter reports the depth of the `default` and `notifications` Redis queues
+across priority buckets and reads email and push counters from the worker's
+metrics volume. `olea_celery_broker_up` reports broker availability separately
+from exporter availability.
+
+HTTP metrics use the route template, HTTP method and response status. Unmatched
+requests share `handler="unmatched"`. Readiness, liveness and scrapes are
+excluded. API process counters remain summed when a Gunicorn child exits, and
+the `livesum` in-flight gauge drops that child's contribution. API metrics
+reset when the container starts. Celery delivery counters reset when the worker
+container starts.
+
+Use these queries on the Prometheus expression page or through its HTTP API.
+
+```promql
+up{job=~"api|redis|postgres|celery"}
+sum(rate(olea_http_requests_total[1m]))
+count by (handler) (olea_http_requests_total)
+histogram_quantile(0.95, sum by (handler, le) (rate(olea_http_request_duration_seconds_bucket[5m])))
+```
+
 ## Checks
 
 Use a separate PostgreSQL database for integration tests: the fixture applies

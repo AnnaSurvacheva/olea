@@ -15,6 +15,7 @@ from core.email import (
 from core.settings import Settings
 from infrastructure.redis.client import create_redis_client
 from infrastructure.smtp import SmtpEmailSender, StubEmailSender
+from observability.metrics import EMAIL_DELIVERIES
 
 type SendResult = EmailDelivery | Literal["skipped", "duplicate", "redis_unavailable"]
 
@@ -34,7 +35,13 @@ async def send_email(
         if settings.email_delivery == "smtp"
         else StubEmailSender()
     )
-    return await asyncio.to_thread(sender.send, recipient, content)
+    try:
+        result = await asyncio.to_thread(sender.send, recipient, content)
+    except TemporaryEmailError:
+        EMAIL_DELIVERIES.labels(result="temporary_error").inc()
+        raise
+    EMAIL_DELIVERIES.labels(result=result).inc()
+    return result
 
 
 async def claim_delivery(

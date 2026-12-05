@@ -2,6 +2,7 @@ from auth.domain.email import email_normalization
 from auth.domain.password import validate_password
 from auth.domain.ports import PasswordHasher
 from core.email import EmailEvents, UserRegistered
+from observability.metrics import REGISTRATIONS
 from users.domain.entities.user import User
 from users.domain.repositories import UserRepository
 from users.domain.timezones import validate_timezone
@@ -38,6 +39,7 @@ class RegisterUser:
             timezone=timezone,
             display_name=display_name,
         )
+        REGISTRATIONS.inc()
         if self.email_events is not None:
             await self.email_events.publish(UserRegistered(user.id))
         return user

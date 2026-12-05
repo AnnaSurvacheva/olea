@@ -37,11 +37,9 @@ async def create_mood(
     body: CreateMoodLog, user: CurrentUser, session: Session, now: CurrentTime
 ) -> MoodResponse:
     log = await TrackMood(SqlAlchemyMoodRepository(session)).create(
-        user.id, user.timezone, body.score, now
+        user.id, user.timezone, body.score, now, commit=session.commit
     )
-    result = MoodResponse.model_validate(log)
-    await session.commit()
-    return result
+    return MoodResponse.model_validate(log)
 
 
 @router.get("")

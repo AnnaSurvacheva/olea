@@ -23,6 +23,7 @@ from infrastructure.tasks.celery_app import create_celery_app
 from infrastructure.tasks.dispatcher import CeleryTaskDispatcher
 from mood.presentation.router import router as mood_router
 from notifications.router import router as notifications_router
+from observability.http import router as metrics_router
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
 from users.presentation.router import router as users_router
@@ -63,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(mood_router)
     app.include_router(notifications_router)
     app.include_router(health_router)
+    app.include_router(metrics_router)
     if app_settings.environment != "production":
         app.include_router(task_router)
 

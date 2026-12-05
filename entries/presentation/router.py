@@ -62,6 +62,7 @@ async def create_entry(
         SqlAlchemyEntryRepository(session),
         SqlAlchemyEntryRequestRepository(session),
         GetQuestionOfDay(SqlAlchemyQuestionRepository(session)),
+        session.commit,
     )
     try:
         entry = await use_case.execute(user.id, user.timezone, body.text, now, key)
@@ -71,9 +72,7 @@ async def create_entry(
         raise HTTPException(
             status_code=422, detail="Idempotency-Key was used with a different body"
         ) from exc
-    result = EntryResponse.model_validate(entry)
-    await session.commit()
-    return result
+    return EntryResponse.model_validate(entry)
 
 
 @router.get("")

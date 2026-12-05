@@ -16,6 +16,7 @@ SOFT_TIME_LIMIT = 12
 HARD_TIME_LIMIT = 20
 VISIBILITY_TIMEOUT = 60
 PUBLISH_TIMEOUT = 2.0
+TASK_QUEUES = ("default", "notifications")
 
 
 def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
@@ -39,10 +40,7 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
             "infrastructure.tasks.push",
         ),
         beat_schedule=periodic_schedule(settings),
-        task_queues=(
-            Queue("default", routing_key="default"),
-            Queue("notifications", routing_key="notifications"),
-        ),
+        task_queues=tuple(Queue(name, routing_key=name) for name in TASK_QUEUES),
         task_default_queue="default",
         task_create_missing_queues=False,
         task_routes={
