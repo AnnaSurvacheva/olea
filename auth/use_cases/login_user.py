@@ -15,7 +15,7 @@ from users.domain.repositories import UserRepository
 
 
 class LoginUser:
-    """Authenticate credentials and persist a new refresh-token family."""
+    """Authenticate credentials and a new refresh-token family."""
 
     def __init__(
         self,
