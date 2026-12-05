@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import String, literal_column, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -48,8 +48,27 @@ class SqlAlchemyQuestionRepository:
         )
         return self._to_entity(result) if result is not None else None
 
-    async def get_all_questions(self) -> list[Question]:
+    async def get_day_cache_revision(self, day: date) -> str | None:
+        # PostgreSQL changes xmin on updates, including edits through SQLAdmin.
+        # Include the row ID to distinguish deletion and recreation in one txn.
+        result = (
+            await self.session.execute(
+                select(QuestionModel.id, literal_column("xmin").cast(String)).where(
+                    QuestionModel.for_day == day
+                )
+            )
+        ).one_or_none()
+        return None if result is None else f"{result[0]}:{result[1]}"
+
+    async def get_all_questions(
+        self, limit: int = 50, offset: int = 0
+    ) -> list[Question]:
+        if not 1 <= limit <= 100 or not 0 <= offset <= 10_000:
+            raise ValueError("Invalid pagination bounds")
         result = await self.session.scalars(
-            select(QuestionModel).order_by(QuestionModel.id)
+            select(QuestionModel).order_by(QuestionModel.id).limit(limit).offset(offset)
         )
         return [self._to_entity(model) for model in result.all()]
+
+    async def get_all_question(self) -> list[Question]:
+        return await self.get_all_questions()

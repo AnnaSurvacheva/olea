@@ -18,7 +18,13 @@ class FakeUserRepository(UserRepository):
         self.password_hashes: dict[str, str] = {}
         self._lock = asyncio.Lock()
 
-    async def create(self, email: str, hashed_password: str, timezone: str) -> User:
+    async def create(
+        self,
+        email: str,
+        hashed_password: str,
+        timezone: str,
+        display_name: str | None = None,
+    ) -> User:
         async with self._lock:
             if email in self.users:
                 raise EmailAlreadyRegistered(email)
@@ -26,7 +32,7 @@ class FakeUserRepository(UserRepository):
             user = User(
                 id=len(self.users) + 1,
                 email=email,
-                display_name=None,
+                display_name=display_name,
                 timezone=timezone,
                 created_at=datetime.now(UTC),
             )

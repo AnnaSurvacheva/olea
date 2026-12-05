@@ -16,7 +16,13 @@ class InMemoryUserRepository(UserRepository):
         self.users = {user.id: user for user in users or []}
         self.passwords: dict[int, str] = {}
 
-    async def create(self, email: str, hashed_password: str, timezone: str) -> User:
+    async def create(
+        self,
+        email: str,
+        hashed_password: str,
+        timezone: str,
+        display_name: str | None = None,
+    ) -> User:
         new_id = max(self.users, default=0) + 1
         user = User(
             id=new_id,

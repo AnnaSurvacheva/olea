@@ -1,0 +1,58 @@
+import asyncio
+from collections.abc import Awaitable, Callable
+from contextlib import suppress
+from typing import Literal
+from uuid import uuid4
+
+from redis.exceptions import RedisError
+
+from core.email import (
+    EmailDelivery,
+    EmailMessageContent,
+    EmailSender,
+    TemporaryEmailError,
+)
+from core.settings import Settings
+from infrastructure.redis.client import create_redis_client
+from infrastructure.smtp import SmtpEmailSender, StubEmailSender
+
+type SendResult = EmailDelivery | Literal["skipped", "duplicate", "redis_unavailable"]
+
+_RELEASE = """
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+    return redis.call('DEL', KEYS[1])
+end
+return 0
+"""
+
+
+async def send_email(
+    settings: Settings, recipient: str, content: EmailMessageContent
+) -> EmailDelivery:
+    sender: EmailSender = (
+        SmtpEmailSender(settings)
+        if settings.email_delivery == "smtp"
+        else StubEmailSender()
+    )
+    return await asyncio.to_thread(sender.send, recipient, content)
+
+
+async def claim_delivery(
+    settings: Settings,
+    key: str,
+    ttl_seconds: int,
+    send: Callable[[], Awaitable[SendResult]],
+) -> SendResult:
+    owner = uuid4().hex
+    async with create_redis_client(settings) as redis:
+        try:
+            if not await redis.set(key, owner, nx=True, ex=ttl_seconds):
+                return "duplicate"
+        except RedisError:
+            return "redis_unavailable"
+        try:
+            return await send()
+        except TemporaryEmailError:
+            with suppress(RedisError):
+                await redis.eval(_RELEASE, 1, key, owner)
+            raise

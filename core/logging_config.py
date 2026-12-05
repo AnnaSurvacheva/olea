@@ -2,35 +2,40 @@ import logging.config
 from pathlib import Path
 
 
-def setup_logger(level: str = "INFO") -> None:
-    Path("logs").mkdir(exist_ok=True)
+def setup_logger(level: str = "INFO", *, write_file: bool = True) -> None:
+    handlers: dict[str, dict[str, str | int]] = {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "default",
+            "stream": "ext://sys.stdout",
+        },
+    }
+    if write_file:
+        Path("logs").mkdir(exist_ok=True)
+        handlers["file"] = {
+            "class": "logging.handlers.RotatingFileHandler",
+            "formatter": "default",
+            "filename": "logs/app.log",
+            "maxBytes": 5 * 1024 * 1024,
+            "backupCount": 3,
+            "encoding": "utf-8",
+        }
     logging.config.dictConfig(
         {
             "version": 1,
             "disable_existing_loggers": False,
             "formatters": {
                 "default": {
-                    "format": "%(asctime)s | %(levelname)-8s | %(name)s | %(filename)s | %(message)s",
+                    "format": (
+                        "%(asctime)s | %(levelname)-8s | %(name)s | "
+                        "%(filename)s | %(message)s"
+                    ),
                 },
             },
-            "handlers": {
-                "console": {
-                    "class": "logging.StreamHandler",
-                    "formatter": "default",
-                    "stream": "ext://sys.stdout",
-                },
-                "file": {
-                    "class": "logging.handlers.RotatingFileHandler",
-                    "formatter": "default",
-                    "filename": "logs/app.log",
-                    "maxBytes": 5 * 1024 * 1024,  # 5 МБ
-                    "backupCount": 3,
-                    "encoding": "utf-8",
-                },
-            },
+            "handlers": handlers,
             "root": {
                 "level": level,
-                "handlers": ["console", "file"],
+                "handlers": list(handlers),
             },
             "loggers": {
                 "sqlalchemy.engine": {"level": "WARNING"},

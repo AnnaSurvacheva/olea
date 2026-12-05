@@ -15,6 +15,8 @@ class QuestionRepository(Protocol):
         """Return the question scheduled for a date, if any."""
         ...
 
-    async def get_all_questions(self) -> list[Question]:
-        """Return all questions in stable order."""
+    async def get_all_questions(
+        self, limit: int = 50, offset: int = 0
+    ) -> list[Question]:
+        """Return a bounded page of questions in stable order."""
         ...

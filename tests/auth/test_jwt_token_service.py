@@ -160,3 +160,96 @@ def test_decode_rejects_unsigned_token() -> None:
 
     with pytest.raises(InvalidToken):
         service.decode_access(token)
+
+
+def test_decode_returns_user_id_for_valid_token() -> None:
+    settings = Settings(
+        jwt_secret_key=SecretStr("test-secret-for-unit-tests-32-bytes"),
+        jwt_issuer="test-app",
+        access_token_ttl_minutes=15,
+        dummy_password_hash="dummy-hash",
+    )
+    service = JwtTokenService(settings)
+
+    assert service.decode_access(service.issue_access(42)) == 42
+
+
+def test_decode_rejects_non_integer_subject() -> None:
+    settings = Settings(
+        jwt_secret_key=SecretStr("test-secret-for-unit-tests-32-bytes"),
+        jwt_issuer="test-app",
+        access_token_ttl_minutes=15,
+        dummy_password_hash="dummy-hash",
+    )
+    service = JwtTokenService(settings)
+    token = jwt.encode(
+        {
+            "sub": "not-an-integer",
+            "iss": "test-app",
+            "iat": datetime.now(UTC),
+            "exp": datetime.now(UTC) + timedelta(minutes=1),
+            "jti": "invalid-subject",
+            "typ": "access",
+        },
+        settings.jwt_secret_key.get_secret_value(),
+        algorithm=JWT_ALGORITHM,
+    )
+
+    with pytest.raises(InvalidToken):
+        service.decode_access(token)
+
+
+@pytest.mark.parametrize("missing_claim", ["sub", "iss", "exp", "jti", "typ"])
+def test_decode_rejects_missing_required_claims(missing_claim: str) -> None:
+    settings = Settings(
+        jwt_secret_key=SecretStr("test-secret-for-unit-tests-32-bytes"),
+        jwt_issuer="test-app",
+        access_token_ttl_minutes=15,
+        dummy_password_hash="dummy-hash",
+    )
+    service = JwtTokenService(settings)
+    claims: dict[str, str | datetime] = {
+        "sub": "42",
+        "iss": "test-app",
+        "iat": datetime.now(UTC),
+        "exp": datetime.now(UTC) + timedelta(minutes=1),
+        "jti": "required-claim-test",
+        "typ": "access",
+    }
+    del claims[missing_claim]
+    token = jwt.encode(
+        claims,
+        settings.jwt_secret_key.get_secret_value(),
+        algorithm=JWT_ALGORITHM,
+    )
+
+    with pytest.raises(InvalidToken):
+        service.decode_access(token)
+
+
+def test_decode_rejects_algorithm_other_than_fixed_allowlist() -> None:
+    settings = Settings(
+        jwt_secret_key=SecretStr(
+            "test-secret-for-unit-tests-with-more-than-sixty-four-characters-0123456789"
+        ),
+        jwt_issuer="test-app",
+        access_token_ttl_minutes=15,
+        dummy_password_hash="dummy-hash",
+    )
+    service = JwtTokenService(settings)
+    token = jwt.encode(
+        {
+            "sub": "42",
+            "iss": "test-app",
+            "iat": datetime.now(UTC),
+            "exp": datetime.now(UTC) + timedelta(minutes=1),
+            "jti": "wrong-algorithm",
+            "typ": "access",
+        },
+        settings.jwt_secret_key.get_secret_value(),
+        algorithm="HS512",
+    )
+
+    assert JWT_ALGORITHM == "HS256"
+    with pytest.raises(InvalidToken):
+        service.decode_access(token)

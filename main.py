@@ -1,11 +1,28 @@
 import logging
 import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from auth.presentation.error_handler import register_auth_error
 from auth.presentation.router import router as auth_router
 from core.admin import setup_admin
+from core.cache import CacheAside
+from core.health import router as health_router
+from core.local_rate_limit import LocalRegistrationLimiter
+from core.middleware import SecureFastAPI
+from core.settings import Settings, get_settings
+from core.task_routes import router as task_router
+from entries.presentation.router import router as entries_router
+from infrastructure.redis.cache import RedisCacheStore
+from infrastructure.redis.client import RedisClient, create_redis_client
+from infrastructure.redis.rate_limit import RedisRateLimiter
+from infrastructure.tasks.celery_app import create_celery_app
+from infrastructure.tasks.dispatcher import CeleryTaskDispatcher
+from mood.presentation.router import router as mood_router
+from notifications.router import router as notifications_router
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
 from users.presentation.router import router as users_router
@@ -13,37 +30,69 @@ from users.presentation.router import router as users_router
 logger = logging.getLogger(__name__)
 
 
-def create_app() -> FastAPI:
-    app = FastAPI()
+def create_app(settings: Settings | None = None) -> FastAPI:
+    app_settings = settings or get_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        raw = create_redis_client(app_settings)
+        redis = RedisClient(raw, app_settings.redis_circuit_breaker_seconds)
+        app.state.redis = redis
+        app.state.cache = CacheAside(
+            RedisCacheStore(redis),
+            wait_seconds=app_settings.cache_wait_seconds,
+            lock_seconds=app_settings.cache_lock_ttl_seconds,
+        )
+        app.state.rate_limiter = RedisRateLimiter(raw)
+        try:
+            yield
+        finally:
+            await redis.aclose()
+
+    app = SecureFastAPI(app_settings, lifespan=lifespan)
+    app.dependency_overrides[get_settings] = lambda: app_settings
+    app.state.registration_fallback = LocalRegistrationLimiter()
+    app.state.task_dispatcher = CeleryTaskDispatcher(
+        create_celery_app(app_settings, worker=False)
+    )
 
     app.include_router(auth_router)
     app.include_router(question_router)
     app.include_router(users_router)
+    app.include_router(entries_router)
+    app.include_router(mood_router)
+    app.include_router(notifications_router)
+    app.include_router(health_router)
+    if app_settings.environment != "production":
+        app.include_router(task_router)
 
     register_auth_error(app)
     register_user_error_handlers(app)
 
-    setup_admin(app=app)
+    setup_admin(app=app, settings=app_settings)
 
     @app.middleware("http")
     async def log_requests(request: Request, call_next):
         start = time.perf_counter()
+        path = request.url.path
+        if path.startswith("/devices/"):
+            path = "/devices/{token}"
 
         try:
             response = await call_next(request)
         except Exception:
-            logger.exception(
+            logger.error(
                 "Ошибка: %s %s",
                 request.method,
-                request.url.path,
+                path,
             )
-            raise
+            return JSONResponse({"detail": "Internal server error"}, status_code=500)
 
         duration_ms = (time.perf_counter() - start) * 1000
         logger.info(
             "%s %s -> %s (%.1f мс)",
             request.method,
-            request.url.path,
+            path,
             response.status_code,
             duration_ms,
         )

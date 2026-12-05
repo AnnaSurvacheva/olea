@@ -1,0 +1,5 @@
+{{ brand }}
+
+{% block content %}{% endblock %}
+
+{{ footer }}

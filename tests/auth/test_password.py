@@ -30,6 +30,11 @@ def test_rejects_password_shorter_than_minimum() -> None:
     assert str(MIN_PASSWORD_LENGTH) in error.value.reason
 
 
+def test_rejects_empty_password() -> None:
+    with pytest.raises(WeakPassword):
+        validate_password("", EMAIL)
+
+
 def test_rejects_password_longer_than_maximum() -> None:
     password = "a" * (MAX_PASSWORD_LENGTH + 1)
 

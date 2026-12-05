@@ -7,7 +7,7 @@ from sqlalchemy.orm import DeclarativeBase
 
 from core.settings import DatabaseSettings
 
-DATABASE_URL = DatabaseSettings().database_url
+DATABASE_URL = DatabaseSettings().database_url.get_secret_value()
 
 engine = create_async_engine(
     DATABASE_URL,
@@ -24,7 +24,6 @@ AsyncSessionLocal = async_sessionmaker(
 
 class Base(DeclarativeBase):
     """Base class for all SQLAlchemy models in the project."""
-
 
 
 async def get_session():

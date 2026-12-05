@@ -22,7 +22,9 @@ class InMemoryQuestionRepository:
     async def get_for_day(self, for_day: date) -> Question | None:
         return None
 
-    async def get_all_questions(self) -> list[Question]:
+    async def get_all_questions(
+        self, limit: int = 50, offset: int = 0
+    ) -> list[Question]:
         return []
 
 

@@ -1,6 +1,7 @@
-from datetime import datetime
+from datetime import datetime, time
+from uuid import UUID
 
-from sqlalchemy import DateTime, Index, String, func, text
+from sqlalchemy import DateTime, Index, String, Time, func, text, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.database import Base
@@ -19,7 +20,8 @@ class UsersModel(Base):
     email: Mapped[str] = mapped_column(
         String(255),
         unique=True,
-        nullable=False,  # TODO: при добавлении аутентификации через apple - почту сделать не обязательной
+        # TODO: при добавлении аутентификации через Apple почта может быть optional.
+        nullable=False,
     )
     hashed_password: Mapped[str | None] = mapped_column(
         String(255),
@@ -49,3 +51,15 @@ class UsersModel(Base):
         nullable=False,
         server_default=func.now(),
     )
+    profile_cache_version: Mapped[UUID] = mapped_column(
+        server_default=func.gen_random_uuid()
+    )
+    mood_cache_version: Mapped[UUID] = mapped_column(
+        server_default=func.gen_random_uuid()
+    )
+    password_reset_request_id: Mapped[UUID | None]
+    password_reset_requested_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True)
+    )
+    notifications_enabled: Mapped[bool] = mapped_column(server_default=true())
+    reminder_time: Mapped[time | None] = mapped_column(Time(timezone=False))

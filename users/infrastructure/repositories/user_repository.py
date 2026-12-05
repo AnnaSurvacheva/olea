@@ -1,8 +1,11 @@
 """SQLAlchemy implementation of the user repository."""
 
-from sqlalchemy import delete, select, update
+from uuid import UUID
+
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import load_only
 
 from auth.domain.entities.user_credentials import UserCredentials
 from auth.domain.exceptions import EmailAlreadyRegistered
@@ -19,12 +22,19 @@ class SqlAlchemyUserRepository(UserRepository):
     def __init__(self, session: AsyncSession) -> None:
         self.session = session
 
-    async def create(self, email: str, hashed_password: str, timezone: str) -> User:
+    async def create(
+        self,
+        email: str,
+        hashed_password: str,
+        timezone: str,
+        display_name: str | None = None,
+    ) -> User:
         """Save a new user and return it."""
         model = UsersModel(
             email=email,
             hashed_password=hashed_password,
             timezone=timezone,
+            display_name=display_name,
             role="user",
         )
         self.session.add(model)
@@ -32,11 +42,15 @@ class SqlAlchemyUserRepository(UserRepository):
             await self.session.commit()
         except IntegrityError as exc:
             await self.session.rollback()
-            constraint_name = getattr(
-                getattr(exc.orig, "diag", None),
-                "constraint_name",
-                None,
-            ) or getattr(exc.orig, "constraint_name", None)
+            original_error: BaseException | None = exc.orig
+            constraint_name = None
+            while original_error is not None and constraint_name is None:
+                constraint_name = getattr(
+                    getattr(original_error, "diag", None),
+                    "constraint_name",
+                    None,
+                ) or getattr(original_error, "constraint_name", None)
+                original_error = getattr(original_error, "__cause__", None)
             if constraint_name in {"ix_users_email_lower", "users_email_key"}:
                 raise EmailAlreadyRegistered(email) from exc
             raise
@@ -53,10 +67,31 @@ class SqlAlchemyUserRepository(UserRepository):
 
     async def get(self, user_id: int) -> User | None:
         """Return the user with the given id, or None if not found."""
-        model = await self.session.get(UsersModel, user_id)
+        model = await self.session.get(
+            UsersModel,
+            user_id,
+            options=[
+                load_only(
+                    UsersModel.id,
+                    UsersModel.email,
+                    UsersModel.display_name,
+                    UsersModel.timezone,
+                    UsersModel.created_at,
+                    UsersModel.role,
+                    UsersModel.profile_cache_version,
+                    UsersModel.mood_cache_version,
+                    raiseload=True,
+                )
+            ],
+        )
         if model is None:
             return None
         return to_entity(model)
+
+    async def get_profile_cache_version(self, user_id: int) -> UUID | None:
+        return await self.session.scalar(
+            select(UsersModel.profile_cache_version).where(UsersModel.id == user_id)
+        )
 
     async def update(self, user_id: int, changes: UserChanges) -> None | User:
         """Update only the given fields and return the updated user."""
@@ -65,7 +100,7 @@ class SqlAlchemyUserRepository(UserRepository):
         statement = (
             update(UsersModel)
             .where(UsersModel.id == user_id)
-            .values(**changes)
+            .values(profile_cache_version=func.gen_random_uuid(), **changes)
             .returning(UsersModel)
         )
         result = await self.session.execute(statement)
@@ -87,9 +122,7 @@ class SqlAlchemyUserRepository(UserRepository):
         await self.session.commit()
         return deleted_id is not None
 
-    async def get_credentials_by_email(
-    self, email: str
-    ) -> UserCredentials | None:
+    async def get_credentials_by_email(self, email: str) -> UserCredentials | None:
         statement = select(UsersModel).where(UsersModel.email == email)
         model = await self.session.scalar(statement)
 
@@ -101,9 +134,7 @@ class SqlAlchemyUserRepository(UserRepository):
             hashed_password=model.hashed_password,
         )
 
-    async def update_password_hash(
-    self, user_id: int, hashed_password: str
-) -> None:
+    async def update_password_hash(self, user_id: int, hashed_password: str) -> None:
         """Update the stored password hash for the specified user."""
         statement = (
             update(UsersModel)
@@ -116,4 +147,4 @@ class SqlAlchemyUserRepository(UserRepository):
         if updated_user_id is None:
             raise UserNotFound(user_id)
 
-        await self.session.commit()
+        await self.session.flush()
