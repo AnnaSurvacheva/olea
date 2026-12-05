@@ -175,6 +175,8 @@ class FakeRefreshTokenRepository(RefreshTokenRepository):
         self,
         expired_before: datetime,
         revoked_before: datetime,
+        *,
+        limit: int,
     ) -> int:
         """Report that this fake did not delete persisted tokens."""
         return 0

@@ -46,6 +46,33 @@ services:
       redis:
         condition: service_healthy
 
+  beat:
+    build: .
+    image: olea-backend:${COMPOSE_PROJECT_NAME}
+    env_file: .env
+    environment: *backend-environment
+    command:
+      - flock
+      - --exclusive
+      - --nonblock
+      - --no-fork
+      - /var/lib/olea-beat/beat.lock
+      - celery
+      - -A
+      - infrastructure.tasks.worker:celery_app
+      - beat
+      - --loglevel=INFO
+      - --schedule=/var/lib/olea-beat/celerybeat-schedule
+    deploy:
+      replicas: 1
+    depends_on:
+      app:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - beat_schedule:/var/lib/olea-beat
+
   postgres:
     image: postgres:17-alpine
     command:
@@ -89,5 +116,6 @@ services:
       retries: 5
 
 volumes:
+  beat_schedule:
   postgres_data:
   redis_data:

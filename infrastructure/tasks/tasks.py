@@ -8,13 +8,12 @@ from celery.exceptions import SoftTimeLimitExceeded  # type: ignore[import-untyp
 from celery.utils.log import get_task_logger  # type: ignore[import-untyped]
 from redis.exceptions import RedisError
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from sqlalchemy.pool import NullPool
 
-from core.settings import DatabaseSettings, Settings, get_settings
+from core.settings import Settings, get_settings
 from core.task_dispatcher import PING_TASK
 from infrastructure.redis.client import create_redis_client
 from infrastructure.tasks.base import ReliableTask, run_async
+from infrastructure.tasks.database import task_sessions
 
 logger = get_task_logger(__name__)
 
@@ -43,18 +42,8 @@ class PingLeaseBusy(Exception):
 
 
 async def probe_database() -> None:
-    # The worker child owns the engine and its event loop for this attempt.
-    engine = create_async_engine(
-        DatabaseSettings().database_url.get_secret_value(),
-        hide_parameters=True,
-        poolclass=NullPool,
-    )
-    try:
-        session_factory = async_sessionmaker(engine)
-        async with session_factory() as session:
-            await session.execute(text("SELECT 1"))
-    finally:
-        await engine.dispose()
+    async with task_sessions() as sessions, sessions() as session:
+        await session.execute(text("SELECT 1"))
 
 
 async def run_ping(

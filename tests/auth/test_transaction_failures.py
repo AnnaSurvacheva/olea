@@ -163,6 +163,8 @@ class FakeRefreshRepository(RefreshTokenRepository):
         self,
         expired_before: datetime,
         revoked_before: datetime,
+        *,
+        limit: int,
     ) -> int:
         return 0
 
@@ -232,6 +234,8 @@ async def test_purge_rolls_back_if_repository_fails() -> None:
             self,
             expired_before: datetime,
             revoked_before: datetime,
+            *,
+            limit: int,
         ) -> int:
             raise RuntimeError("cleanup failed")
 

@@ -12,9 +12,9 @@ rotated refresh token revokes its entire token family and emits a security event
 security logs never include refresh-token values.
 
 `POST /auth/logout` revokes the presented token's complete family and is
-idempotent. Scheduled cleanup can call the `PurgeExpiredTokens` use case; it
-deletes expired rows immediately and keeps revoked rows for
-`REVOKED_REFRESH_TOKEN_RETENTION_DAYS` (default: 30 days) before deletion.
+idempotent. Celery beat schedules `PurgeExpiredTokens` daily. Recently expired
+and recently revoked rows remain available for replay detection during
+`REVOKED_REFRESH_TOKEN_RETENTION_DAYS` (default: 30 days).
 
 Password reset requests use `POST /auth/password-reset/request`; the API returns
 the same accepted response whether or not the email exists. Reset tokens are
@@ -123,9 +123,9 @@ environment. Pool and timeout overrides belong in the dedicated variables.
 Optional live Redis tests use an exported `TEST_REDIS_URL`; they delete only
 their uniquely named keys.
 
-## Celery worker
+## Celery worker and beat
 
-`docker compose up --build -d --wait` starts the API and the prefork worker
+`docker compose up --build -d --wait` starts the API, prefork worker and beat
 from the same image. For a host-run worker, use:
 
 ```sh
@@ -138,8 +138,8 @@ Celery broker and DB 2 stores JSON task results for one hour. Host-run
 services read `CELERY_BROKER_URL` and `CELERY_RESULT_BACKEND`. For Compose
 overrides, set `COMPOSE_CELERY_BROKER_URL` and `COMPOSE_CELERY_RESULT_BACKEND`.
 Application code uses the `TaskDispatcher` port. Celery tasks live in
-`infrastructure/tasks` and use the `system.` prefix. The `system.ping` task
-runs on `default`. The `system.notifications.*` pattern routes to `notifications`.
+`infrastructure/tasks`. Ping, the reminder tick and token cleanup run on
+`default`. Each reminder delivery runs on `notifications`.
 
 With `ENVIRONMENT=development` or `test`, open `/docs` and run
 `POST /system/tasks/ping` with `{"idempotency_key":"ping-1"}`. A 202 returns a
@@ -159,6 +159,32 @@ key with `"delay_seconds": 10`, wait for `ping started`, kill and start the work
 then look for `result=pong` with the same task ID. A delay above 12 seconds hits
 the soft limit. The prefork pool enforces a hard limit of 20 seconds. Transient
 connection failures get up to three retries with exponential backoff and jitter.
+
+### Scheduled jobs
+
+Compose runs one beat process. The `beat_schedule` volume holds the scheduler
+state and an exclusive lock. Keep one scheduler per broker schedule. Watch
+publication and execution with `docker compose logs -f beat worker`.
+
+- `reminders.dispatch_due` runs every 60 seconds. It selects users by their
+  profile timezone and queues delivery for 20:00 local time by default. During
+  a spring-forward gap the reminder moves forward by the gap. During a fall-back
+  overlap it uses the first occurrence. The broker expires each tick after one
+  interval and the worker discards timestamps 90 seconds old or older by default.
+- `reminders.send_one` uses `reminder:{user_id}:{local_date}` in Redis for 27 hours.
+  A confirmed failure before SMTP accepted the message releases the claim for
+  retry. An ambiguous SMTP response keeps the claim to prevent a duplicate.
+  When Redis is unavailable the reminder is skipped. `EMAIL_DELIVERY=smtp` uses
+  the shared SMTP settings. `stub` records a simulated delivery in worker logs.
+- `auth.cleanup_expired_tokens` runs daily at 03:00 UTC by default. It commits
+  batches of up to 500 rows and skips rows locked by concurrent transactions.
+  The retention window starts at revocation for revoked tokens and expiration
+  for other tokens.
+- `system.ping` runs every five minutes by default and checks PostgreSQL from
+  a worker process.
+
+The schedule can be changed with the reminder, cleanup and heartbeat settings
+in `.env.example`.
 
 ## Cache and auth quotas
 

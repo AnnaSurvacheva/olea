@@ -41,8 +41,10 @@ class RefreshTokenRepository(Protocol):
         self,
         expired_before: datetime,
         revoked_before: datetime,
+        *,
+        limit: int,
     ) -> int:
-        """Delete expired tokens and tokens revoked before the retention cutoff."""
+        """Delete a bounded batch of expired or long-revoked tokens."""
         ...
 
     async def revoke_user(self, user_id: int) -> int:

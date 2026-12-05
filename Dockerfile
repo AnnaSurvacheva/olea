@@ -6,7 +6,9 @@ WORKDIR /app
 COPY requirements.txt .
 RUN python -m pip install --no-cache-dir --require-hashes -r requirements.txt
 RUN groupadd --gid 10001 olea \
-    && useradd --uid 10001 --gid olea --no-create-home olea
+    && useradd --uid 10001 --gid olea --no-create-home olea \
+    && install -d -o olea -g olea /var/lib/olea-beat \
+    && install -o olea -g olea -m 0644 /dev/null /var/lib/olea-beat/beat.lock
 
 COPY alembic.ini main.py ./
 COPY alembic/ ./alembic/
