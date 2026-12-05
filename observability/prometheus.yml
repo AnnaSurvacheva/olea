@@ -1,0 +1,30 @@
+global:
+  scrape_interval: 15s
+  scrape_timeout: 5s
+  external_labels:
+    environment: ${PROMETHEUS_ENVIRONMENT}
+
+scrape_configs:
+  - job_name: api
+    static_configs:
+      - targets: [app:8000]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'olea_.*_created'
+        action: drop
+
+  - job_name: redis
+    static_configs:
+      - targets: [redis_exporter:9121]
+
+  - job_name: postgres
+    static_configs:
+      - targets: [postgres_exporter:9187]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: 'pg_stat_statements_.*'
+        action: drop
+
+  - job_name: celery
+    static_configs:
+      - targets: [celery_exporter:9808]

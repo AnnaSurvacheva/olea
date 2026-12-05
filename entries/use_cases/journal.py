@@ -1,9 +1,11 @@
+from collections.abc import Awaitable, Callable
 from datetime import datetime
 from hashlib import sha256
 
 from core.pagination import PageKey
 from entries.domain.entry import Entry, EntryNotFound, EntryRequestConflict
 from entries.domain.repositories import EntryRepository, EntryRequestRepository
+from observability.metrics import ENTRIES_CREATED
 from questions.use_cases.get_question_of_day import GetQuestionOfDay
 
 
@@ -15,10 +17,12 @@ class CreateEntry:
         entries: EntryRepository,
         requests: EntryRequestRepository,
         today: GetQuestionOfDay,
+        commit: Callable[[], Awaitable[None]],
     ) -> None:
         self.entries = entries
         self.requests = requests
         self.today = today
+        self.commit = commit
 
     async def execute(
         self,
@@ -35,12 +39,15 @@ class CreateEntry:
             if saved is not None:
                 if saved.request_hash != request_hash:
                     raise EntryRequestConflict
+                await self.commit()
                 return saved.entry
 
         question = await self.today.execute(timezone, now=now)
         entry = await self.entries.create(user_id, question.id, text, now)
         if key is not None:
             await self.requests.save_response(user_id, key, entry)
+        await self.commit()
+        ENTRIES_CREATED.inc()
         return entry
 
 
