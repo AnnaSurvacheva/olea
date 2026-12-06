@@ -1,5 +1,6 @@
 """Application settings loaded from the environment."""
 
+from contextvars import ContextVar
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
@@ -210,6 +211,14 @@ class Settings(BaseSettings):
         return self
 
 
+request_settings: ContextVar[Settings | None] = ContextVar(
+    "request_settings", default=None
+)
+
+
 def get_settings() -> Settings:
-    """Build settings from environment variables and optional .env file."""
+    """Return the current app settings or load them outside an HTTP request."""
+    settings = request_settings.get()
+    if settings is not None:
+        return settings
     return Settings()  # type: ignore[call-arg]

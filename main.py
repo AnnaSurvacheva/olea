@@ -59,7 +59,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 await asyncio.to_thread(sentry_client.close)
 
     app = SecureFastAPI(app_settings, lifespan=lifespan, sentry_client=sentry_client)
-    app.dependency_overrides[get_settings] = lambda: app_settings
     app.state.registration_fallback = LocalRegistrationLimiter()
     app.state.task_dispatcher = CeleryTaskDispatcher(
         create_celery_app(app_settings, worker=False)

@@ -10,7 +10,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Lifespan, Message, Receive, Scope, Send
 
 from core.logging_config import request_id
-from core.settings import Settings
+from core.settings import Settings, request_settings
 from observability.http import HttpMetricsMiddleware
 
 
@@ -125,6 +125,7 @@ class SecureFastAPI(FastAPI):
             await send(message)
 
         token = request_id.set(correlation_id)
+        settings_token = request_settings.set(self.security_settings)
         try:
             if self.sentry_client is None:
                 await super().__call__(scope, receive, send_with_request_id)
@@ -134,6 +135,7 @@ class SecureFastAPI(FastAPI):
                     sentry_scope.set_tag("request_id", correlation_id)
                     await super().__call__(scope, receive, send_with_request_id)
         finally:
+            request_settings.reset(settings_token)
             request_id.reset(token)
 
     def build_middleware_stack(self) -> ASGIApp:

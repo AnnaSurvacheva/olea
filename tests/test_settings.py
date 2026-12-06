@@ -1,9 +1,13 @@
-from typing import Any
+import asyncio
+from typing import Annotated, Any
 
 import pytest
+from fastapi import Depends, FastAPI
+from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr, ValidationError
 
-from core.settings import DatabaseSettings, Settings
+from core.settings import DatabaseSettings, Settings, get_settings
+from main import create_app
 
 
 def isolated_settings(**kwargs: Any) -> Settings:
@@ -20,6 +24,28 @@ def _settings(refresh_token_ttl_days: int = 30) -> Settings:
         dummy_password_hash="dummy-hash",
         refresh_token_ttl_days=refresh_token_ttl_days,
     )
+
+
+async def test_request_settings_are_isolated_without_dependency_overrides() -> None:
+    async def read_settings(app: FastAPI) -> int:
+        @app.get("/settings-test")
+        async def endpoint(settings: Annotated[Settings, Depends(get_settings)]) -> int:
+            await asyncio.sleep(0)
+            assert settings is get_settings()
+            return settings.refresh_token_ttl_days
+
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            return int((await client.get("/settings-test")).json())
+
+    first = create_app(_settings(refresh_token_ttl_days=2))
+    second = create_app(_settings(refresh_token_ttl_days=3))
+    original_ttl = get_settings().refresh_token_ttl_days
+    assert not first.dependency_overrides
+    assert not second.dependency_overrides
+    assert await asyncio.gather(read_settings(first), read_settings(second)) == [2, 3]
+    assert get_settings().refresh_token_ttl_days == original_ttl
 
 
 def test_refresh_token_ttl_defaults_to_30_days() -> None:
