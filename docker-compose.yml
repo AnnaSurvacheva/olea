@@ -1,10 +1,24 @@
-x-backend-build: &backend-build
-  context: .
-  args:
-    SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+name: olea
+
+x-backend: &backend
+  build:
+    context: .
+    args:
+      SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+  image: olea-backend:${COMPOSE_PROJECT_NAME}
+  pull_policy: build
+
+x-backend-runtime: &backend-runtime
+  <<: *backend
+  env_file:
+    - .env.example
+    - path: .env
+      required: false
+  restart: unless-stopped
 
 x-backend-environment: &backend-environment
-  DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql+asyncpg://olea:${POSTGRES_PASSWORD:-olea-local}@postgres:5432/olea}
+  DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql+asyncpg://olea:${POSTGRES_PASSWORD:-olea-local}@pgbouncer:5432/olea}
+  DATABASE_TRANSACTION_POOLER: ${COMPOSE_DATABASE_TRANSACTION_POOLER:-true}
   REDIS_URL: redis://redis:6379/0
   CELERY_BROKER_URL: ${COMPOSE_CELERY_BROKER_URL:-redis://redis:6379/1}
   CELERY_RESULT_BACKEND: ${COMPOSE_CELERY_RESULT_BACKEND:-redis://redis:6379/2}
@@ -15,10 +29,19 @@ x-backend-environment: &backend-environment
   MAIL_FROM: ${MAIL_FROM:-${SMTP_FROM_EMAIL:-Olea <no-reply@olea.local>}}
 
 services:
+  migrate:
+    <<: *backend
+    environment:
+      DATABASE_URL: ${COMPOSE_MIGRATION_DATABASE_URL:-postgresql+asyncpg://olea:${POSTGRES_PASSWORD:-olea-local}@postgres:5432/olea}
+    command: [alembic, upgrade, head]
+    restart: 'no'
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   app:
-    build: *backend-build
-    image: olea-backend:${COMPOSE_PROJECT_NAME}
-    env_file: .env
+    <<: *backend-runtime
     environment:
       <<: *backend-environment
       PROMETHEUS_MULTIPROC_DIR: /run/olea-api-metrics
@@ -27,10 +50,15 @@ services:
       - /run/olea-api-metrics:uid=10001,gid=10001,mode=0700,size=64m
     ports:
       - "127.0.0.1:${APP_PORT:-8000}:8000"
-    depends_on:
-      postgres:
+    networks: [backend, monitoring]
+    depends_on: &backend-dependencies
+      migrate:
+        condition: service_completed_successfully
+      pgbouncer:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      mailpit:
         condition: service_healthy
     healthcheck:
       test:
@@ -40,13 +68,11 @@ services:
         - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/readyz', timeout=3).close()"
       interval: 5s
       timeout: 4s
-      retries: 3
-      start_period: 15s
+      retries: 5
+      start_period: 25s
 
   worker:
-    build: *backend-build
-    image: olea-backend:${COMPOSE_PROJECT_NAME}
-    env_file: .env
+    <<: *backend-runtime
     environment:
       <<: *backend-environment
       PROMETHEUS_MULTIPROC_DIR: /var/lib/olea-worker-metrics
@@ -61,20 +87,27 @@ services:
       - -A
       - infrastructure.tasks.worker:celery_app
       - worker
+      - --hostname=worker@%h
       - --pool=prefork
       - --concurrency=2
       - --loglevel=INFO
       - --queues=default,notifications
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
+    networks: [backend]
+    depends_on: *backend-dependencies
+    stop_grace_period: 45s
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -m celery --broker="$$CELERY_BROKER_URL"
+          inspect --destination="worker@$$HOSTNAME" --timeout=4 ping
+      interval: 15s
+      timeout: 8s
+      retries: 4
+      start_period: 30s
 
   beat:
-    build: *backend-build
-    image: olea-backend:${COMPOSE_PROJECT_NAME}
-    env_file: .env
+    <<: *backend-runtime
     environment: *backend-environment
     command:
       - flock
@@ -92,16 +125,33 @@ services:
       - --schedule=/var/lib/olea-beat/celerybeat-schedule
     deploy:
       replicas: 1
+    networks: [backend]
     depends_on:
+      <<: *backend-dependencies
       app:
         condition: service_healthy
-      redis:
+      worker:
         condition: service_healthy
     volumes:
       - beat_schedule:/var/lib/olea-beat
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          from pathlib import Path;
+          args = Path('/proc/1/cmdline').read_bytes().split(b'\0');
+          raise SystemExit(not (b'beat' in args or args[0].startswith(b'celery beat')))
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 20s
 
   postgres:
     image: postgres:17-alpine
+    restart: unless-stopped
+    networks: [backend]
     command:
       - postgres
       - -c
@@ -123,15 +173,58 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+      start_period: 20s
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.25.2-p0
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      AUTH_FILE: /tmp/pgbouncer-users.txt
+      AUTH_TYPE: scram-sha-256
+      DB_USER: olea
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-olea-local}
+    entrypoint: [/bin/sh, -ec, 'umask 077; exec /entrypoint.sh "$$@"', --]
+    command: [/usr/bin/pgbouncer, /etc/pgbouncer/pgbouncer.ini]
+    volumes:
+      - ./observability/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+    tmpfs: [/tmp]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$DB_PASSWORD" psql -w -X -h 127.0.0.1 -U "$$DB_USER"
+          -d olea -Atqc 'SELECT 1' | grep -qx 1
+      interval: 5s
+      timeout: 4s
+      retries: 5
+      start_period: 15s
 
   mailpit:
     image: axllent/mailpit:v1.34.1
+    restart: unless-stopped
+    networks: [backend, monitoring]
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mailpit_data:/data
     ports:
       - "127.0.0.1:${MAILPIT_SMTP_PORT:-1025}:1025"
       - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025"
+    healthcheck:
+      test: [CMD, /mailpit, readyz]
+      interval: 5s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
 
   redis:
     image: redis:8.12.0-alpine
+    restart: unless-stopped
+    networks: [backend]
     command:
       - redis-server
       - --appendonly
@@ -147,17 +240,28 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+      start_period: 10s
 
   redis_exporter:
-    image: oliver006/redis_exporter:v1.80.0
+    image: oliver006/redis_exporter:v1.80.0-alpine
+    restart: unless-stopped
+    networks: [backend, monitoring]
     environment:
       REDIS_ADDR: redis://redis:6379
     depends_on:
       redis:
         condition: service_healthy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:9121/metrics']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   postgres_exporter_init:
     image: postgres:17-alpine
+    restart: 'no'
+    networks: [backend]
     environment:
       PGHOST: postgres
       PGDATABASE: olea
@@ -173,6 +277,8 @@ services:
 
   postgres_exporter:
     image: quay.io/prometheuscommunity/postgres-exporter:v0.18.1
+    restart: unless-stopped
+    networks: [backend, monitoring]
     command: [--config.file=/dev/null, --no-collector.wal]
     environment:
       DATA_SOURCE_URI: postgres:5432/olea?sslmode=disable
@@ -181,9 +287,18 @@ services:
     depends_on:
       postgres_exporter_init:
         condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:9187/metrics']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   celery_exporter:
     image: olea-backend:${COMPOSE_PROJECT_NAME}
+    pull_policy: never
+    restart: unless-stopped
+    networks: [backend, monitoring]
     environment:
       CELERY_BROKER_URL: ${COMPOSE_CELERY_BROKER_URL:-redis://redis:6379/1}
     volumes:
@@ -191,10 +306,22 @@ services:
     command: [python, -m, observability.celery_exporter]
     depends_on:
       worker:
-        condition: service_started
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:9808/metrics', timeout=3).close()"
+      interval: 10s
+      timeout: 4s
+      retries: 5
+      start_period: 10s
 
   prometheus:
     image: prom/prometheus:v3.8.1
+    restart: unless-stopped
+    networks: [monitoring]
     entrypoint: [/bin/sh, /etc/prometheus/start-prometheus.sh]
     environment:
       PROMETHEUS_ENVIRONMENT: ${PROMETHEUS_ENVIRONMENT:-compose}
@@ -213,12 +340,16 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+      start_period: 15s
 
   grafana:
     image: grafana/grafana:12.4.3
+    restart: unless-stopped
+    networks: [monitoring]
+    entrypoint: [/bin/sh, /etc/grafana/start-grafana.sh]
     environment:
       GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?Set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-}
       GF_AUTH_ANONYMOUS_ENABLED: 'false'
       GF_USERS_ALLOW_SIGN_UP: 'false'
       GF_ANALYTICS_REPORTING_ENABLED: 'false'
@@ -234,6 +365,7 @@ services:
       - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
     volumes:
       - grafana_data:/var/lib/grafana
+      - ./observability/start-grafana.sh:/etc/grafana/start-grafana.sh:ro
       - ./grafana/provisioning/alerting:/etc/grafana/provisioning/alerting:ro
       - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
       - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
@@ -242,17 +374,32 @@ services:
       prometheus:
         condition: service_healthy
       mailpit:
-        condition: service_started
+        condition: service_healthy
     healthcheck:
       test: [CMD, wget, -q, -O, /dev/null, 'http://127.0.0.1:3000/api/health']
       interval: 5s
       timeout: 3s
       retries: 5
+      start_period: 30s
+
+networks:
+  backend:
+    name: ${COMPOSE_PROJECT_NAME}_backend
+  monitoring:
+    name: ${COMPOSE_PROJECT_NAME}_monitoring
 
 volumes:
   beat_schedule:
+    name: ${COMPOSE_PROJECT_NAME}_beat_schedule
   postgres_data:
+    name: ${COMPOSE_PROJECT_NAME}_postgres_data
   redis_data:
+    name: ${COMPOSE_PROJECT_NAME}_redis_data
   worker_metrics:
+    name: ${COMPOSE_PROJECT_NAME}_worker_metrics
   prometheus_data:
+    name: ${COMPOSE_PROJECT_NAME}_prometheus_data
   grafana_data:
+    name: ${COMPOSE_PROJECT_NAME}_grafana_data
+  mailpit_data:
+    name: ${COMPOSE_PROJECT_NAME}_mailpit_data

@@ -47,7 +47,8 @@ and `offset=0..10000` (default 0).
 
 ## Journal API
 
-Apply migrations with `uv run alembic upgrade head`. In Swagger (`/docs`),
+Compose runs migrations during startup. For a host-run API, apply migrations
+with `uv run alembic upgrade head`. In Swagger (`/docs`),
 sign in and authorize with the access token. Journal routes use the account
 and IANA time zone from the authenticated profile.
 
@@ -77,22 +78,58 @@ first. Send `next_cursor` as `cursor` on the next request with the same
 filters. A null cursor marks the last page. The default limit is 20 and the
 maximum is 100.
 
-## Local Compose and Redis
+## Local Docker Compose stack
 
-Copy `.env.example` to `.env` if you do not have one, then run:
+With Docker Engine and Docker Compose 2.24 or newer, run from the checkout:
 
 ```sh
-docker compose up --build -d --wait
-docker compose exec redis redis-cli ping
+docker compose up --build --wait
+docker compose ps -a
 curl -i http://127.0.0.1:8000/readyz
 ```
 
-The API container applies Alembic migrations and serves HTTP on loopback
-port 8000 (override with `APP_PORT`). Compose directs the API to its own
-PostgreSQL and Redis services. Redis uses a named AOF volume, a 64 MiB
-`maxmemory` limit and `noeviction` so future quota counters cannot be
-evicted to make room for cache entries. Redis and PostgreSQL have no
-published ports. The Compose database defaults are for local development.
+The defaults work without a local `.env`. To override them, copy `.env.example`
+to `.env` and edit it locally. The API, Mailpit, Prometheus and Grafana ports
+are bound to `127.0.0.1`. Set `APP_PORT`, `MAILPIT_WEB_PORT`,
+`MAILPIT_SMTP_PORT`, `PROMETHEUS_PORT` and `GRAFANA_PORT` to avoid conflicts.
+PostgreSQL, PgBouncer, Redis and the exporters are reachable on Compose networks.
+
+- PostgreSQL must be healthy before PgBouncer, the `migrate` job and the
+  PostgreSQL exporter setup job start. `migrate` runs `alembic upgrade head`
+  directly on PostgreSQL and exits. API, worker and beat wait for its success
+  and for healthy PgBouncer, Redis and Mailpit. Beat also waits for the API and
+  worker. The PostgreSQL exporter waits for its setup job and the Celery
+  exporter waits for the worker to answer `inspect ping`.
+- The `backend` network carries data and task traffic. The `monitoring`
+  network connects Prometheus, Grafana, the API and the exporters. The
+  exporters also join `backend` to read their sources. Mailpit joins both so
+  it can receive application mail and Grafana alerts.
+- The `olea` project prefix scopes the networks, application image and named
+  volumes. PostgreSQL, Redis, beat, worker metrics, Mailpit, Prometheus and
+  Grafana have their own volumes. Redis uses AOF, a 64 MiB `maxmemory` limit
+  and `noeviction`. Use `docker compose -p <project>` for a separate stack or
+  to reuse the volumes of an existing Compose project.
+
+PgBouncer authenticates the `olea` account with SCRAM and uses transaction
+pooling. The pool has 12 regular and 4 reserve PostgreSQL connections for
+the application database and admits up to 100 clients. API and Celery disable
+their asyncpg and SQLAlchemy statement caches. SQLAlchemy still prepares
+statements through the PostgreSQL protocol, which PgBouncer tracks across
+transactions. Use `COMPOSE_DATABASE_URL` for the application connection and
+`COMPOSE_MIGRATION_DATABASE_URL` for a direct migration connection. The default
+credentials are for local development.
+
+```sh
+docker compose logs -f app worker beat
+docker compose logs migrate pgbouncer
+docker compose run --rm migrate
+docker compose down
+```
+
+`docker compose run --rm migrate` is safe to repeat on an upgraded database.
+`docker compose down` preserves the named volumes. To reset a disposable test
+project, run `docker compose -p <project> down --volumes` and
+`docker image rm olea-backend:<project>`.
 
 `GET /healthcheck` returns 200 when the API process is responsive and never
 contacts dependencies. `GET /readyz` runs PostgreSQL `SELECT 1` and Redis
@@ -304,14 +341,15 @@ histogram_quantile(0.95, sum by (handler, le) (rate(olea_http_request_duration_s
 
 ## Grafana dashboards and alerts
 
-Set `GRAFANA_ADMIN_PASSWORD` to a unique password in `.env` before starting
-Compose. Set `GRAFANA_ADMIN_USER` to change the initial login from `admin`.
-Start the stack with:
+Grafana generates a random initial password on a fresh volume when
+`GRAFANA_ADMIN_PASSWORD` is empty. Retrieve it locally with:
 
 ```sh
-docker compose up -d --build --wait
+docker compose exec grafana cat /var/lib/grafana/.initial-admin-password
 ```
 
+Set `GRAFANA_ADMIN_USER` to choose the initial login instead of `admin`.
+Set `GRAFANA_ADMIN_PASSWORD` before the first start to supply your own password.
 Open Grafana at `http://localhost:3001` (or set `GRAFANA_PORT`) and sign in.
 The **Olea** folder contains **Olea Operations** for HTTP, Celery, Postgres and
 Redis, and **Olea Business** for cache, accounts and delivery attempts. Both

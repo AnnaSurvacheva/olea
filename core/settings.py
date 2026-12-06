@@ -22,6 +22,7 @@ class DatabaseSettings(BaseSettings):
     database_url: SecretStr = SecretStr(
         "postgresql+asyncpg://localhost:5432/reflection_db"
     )
+    database_transaction_pooler: bool = False
 
 
 class Settings(BaseSettings):
