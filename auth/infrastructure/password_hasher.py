@@ -1,6 +1,8 @@
-"""Argon2id adapter. Hashing is CPU-heavy, so async callers use to_thread."""
+"""Argon2id adapter with async methods that run outside the event loop."""
 
 import asyncio
+from concurrent.futures import Executor
+from contextvars import copy_context
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerifyMismatchError
@@ -14,7 +16,10 @@ class Argon2PasswordHasher:
         time_cost: int,
         memory_cost: int,
         parallelism: int,
+        *,
+        executor: Executor | None = None,
     ) -> None:
+        self._executor = executor
         self._hasher = PasswordHasher(
             time_cost=time_cost,
             memory_cost=memory_cost,
@@ -38,8 +43,12 @@ class Argon2PasswordHasher:
 
     async def hash_in_thread(self, password: str) -> str:
         """Hash in a worker thread so the event loop stays free."""
-        return await asyncio.to_thread(self.hash, password)
+        return await asyncio.get_running_loop().run_in_executor(
+            self._executor, copy_context().run, self.hash, password
+        )
 
     async def verify_in_thread(self, password: str, hashed_password: str) -> bool:
         """Verify in a worker thread so the event loop stays free."""
-        return await asyncio.to_thread(self.verify, password, hashed_password)
+        return await asyncio.get_running_loop().run_in_executor(
+            self._executor, copy_context().run, self.verify, password, hashed_password
+        )

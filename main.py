@@ -2,12 +2,14 @@ import asyncio
 import logging
 import time
 from collections.abc import AsyncIterator
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sentry_sdk import capture_exception
 
+from auth.infrastructure.password_hasher import Argon2PasswordHasher
 from auth.presentation.error_handler import register_auth_error
 from auth.presentation.router import router as auth_router
 from core.admin import setup_admin
@@ -39,6 +41,15 @@ logger = logging.getLogger(__name__)
 def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or get_settings()
     sentry_client = init_sentry(app_settings)
+    argon2_executor = ThreadPoolExecutor(
+        max_workers=app_settings.argon2_max_concurrency, thread_name_prefix="argon2"
+    )
+    password_hasher = Argon2PasswordHasher(
+        time_cost=app_settings.argon2_time_cost,
+        memory_cost=app_settings.argon2_memory_cost,
+        parallelism=app_settings.argon2_parallelism,
+        executor=argon2_executor,
+    )
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -54,11 +65,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             yield
         finally:
-            await redis.aclose()
-            if sentry_client is not None:
-                await asyncio.to_thread(sentry_client.close)
+            try:
+                await redis.aclose()
+                if sentry_client is not None:
+                    await asyncio.to_thread(sentry_client.close)
+            finally:
+                await asyncio.to_thread(argon2_executor.shutdown, cancel_futures=True)
 
     app = SecureFastAPI(app_settings, lifespan=lifespan, sentry_client=sentry_client)
+    app.state.password_hasher = password_hasher
     app.state.registration_fallback = LocalRegistrationLimiter()
     app.state.task_dispatcher = CeleryTaskDispatcher(
         create_celery_app(app_settings, worker=False)
@@ -80,7 +95,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_auth_error(app)
     register_user_error_handlers(app)
 
-    setup_admin(app=app, settings=app_settings)
+    setup_admin(app=app, settings=app_settings, password_hasher=password_hasher)
 
     @app.middleware("http")
     async def log_requests(request: Request, call_next):
