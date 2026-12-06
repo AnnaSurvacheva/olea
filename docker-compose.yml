@@ -1,3 +1,8 @@
+x-backend-build: &backend-build
+  context: .
+  args:
+    SENTRY_RELEASE: ${SENTRY_RELEASE:-}
+
 x-backend-environment: &backend-environment
   DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql+asyncpg://olea:${POSTGRES_PASSWORD:-olea-local}@postgres:5432/olea}
   REDIS_URL: redis://redis:6379/0
@@ -11,7 +16,7 @@ x-backend-environment: &backend-environment
 
 services:
   app:
-    build: .
+    build: *backend-build
     image: olea-backend:${COMPOSE_PROJECT_NAME}
     env_file: .env
     environment:
@@ -39,7 +44,7 @@ services:
       start_period: 15s
 
   worker:
-    build: .
+    build: *backend-build
     image: olea-backend:${COMPOSE_PROJECT_NAME}
     env_file: .env
     environment:
@@ -67,7 +72,7 @@ services:
         condition: service_healthy
 
   beat:
-    build: .
+    build: *backend-build
     image: olea-backend:${COMPOSE_PROJECT_NAME}
     env_file: .env
     environment: *backend-environment

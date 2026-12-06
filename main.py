@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import time
 from collections.abc import AsyncIterator
@@ -5,6 +6,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sentry_sdk import capture_exception
 
 from auth.presentation.error_handler import register_auth_error
 from auth.presentation.router import router as auth_router
@@ -12,6 +14,7 @@ from core.admin import setup_admin
 from core.cache import CacheAside
 from core.health import router as health_router
 from core.local_rate_limit import LocalRegistrationLimiter
+from core.logging_config import request_id
 from core.middleware import SecureFastAPI
 from core.settings import Settings, get_settings
 from core.task_routes import router as task_router
@@ -24,6 +27,8 @@ from infrastructure.tasks.dispatcher import CeleryTaskDispatcher
 from mood.presentation.router import router as mood_router
 from notifications.router import router as notifications_router
 from observability.http import router as metrics_router
+from observability.sentry import init_sentry
+from observability.sentry_smoke import router as sentry_smoke_router
 from questions.presentation.router import router as question_router
 from users.presentation.error_handlers import register_user_error_handlers
 from users.presentation.router import router as users_router
@@ -33,6 +38,7 @@ logger = logging.getLogger(__name__)
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     app_settings = settings or get_settings()
+    sentry_client = init_sentry(app_settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -49,8 +55,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             yield
         finally:
             await redis.aclose()
+            if sentry_client is not None:
+                await asyncio.to_thread(sentry_client.close)
 
-    app = SecureFastAPI(app_settings, lifespan=lifespan)
+    app = SecureFastAPI(app_settings, lifespan=lifespan, sentry_client=sentry_client)
     app.dependency_overrides[get_settings] = lambda: app_settings
     app.state.registration_fallback = LocalRegistrationLimiter()
     app.state.task_dispatcher = CeleryTaskDispatcher(
@@ -67,6 +75,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(metrics_router)
     if app_settings.environment != "production":
         app.include_router(task_router)
+    if app_settings.sentry_smoke_allowed:
+        app.include_router(sentry_smoke_router)
 
     register_auth_error(app)
     register_user_error_handlers(app)
@@ -82,21 +92,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
         try:
             response = await call_next(request)
-        except Exception:
+        except Exception as exc:
+            if sentry_client is not None:
+                capture_exception(exc)
             logger.error(
-                "Ошибка: %s %s",
+                "Ошибка: %s %s request_id=%s",
                 request.method,
                 path,
+                request_id.get(),
             )
             return JSONResponse({"detail": "Internal server error"}, status_code=500)
 
         duration_ms = (time.perf_counter() - start) * 1000
         logger.info(
-            "%s %s -> %s (%.1f мс)",
+            "%s %s -> %s (%.1f мс) request_id=%s",
             request.method,
             path,
             response.status_code,
             duration_ms,
+            request_id.get(),
         )
         return response
 

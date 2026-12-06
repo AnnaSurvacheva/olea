@@ -11,6 +11,7 @@ from infrastructure.tasks.schedule import (
     SEND_REMINDER,
     periodic_schedule,
 )
+from observability.sentry_smoke import register_smoke_task
 
 SOFT_TIME_LIMIT = 12
 HARD_TIME_LIMIT = 20
@@ -79,4 +80,6 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
         worker_prefetch_multiplier=1,
     )
     app.autodiscover_tasks(["infrastructure.tasks"])
+    if worker and settings.sentry_smoke_allowed:
+        register_smoke_task(app)
     return app

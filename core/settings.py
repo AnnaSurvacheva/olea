@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     )
 
     environment: Literal["development", "test", "production"] = "development"
+    sentry_dsn: SecretStr = SecretStr("")
+    sentry_environment: Literal["local", "staging", "production"] | None = None
+    sentry_release: str | None = None
+    sentry_traces_sample_rate: float | None = Field(default=None, ge=0, le=1)
+    sentry_smoke_enabled: bool = False
+
     argon2_time_cost: int = Field(default=2, gt=0)
     argon2_memory_cost: int = Field(default=65536, ge=8192)
     argon2_parallelism: int = Field(default=1, gt=0)
@@ -98,6 +104,20 @@ class Settings(BaseSettings):
     auth_login_window_seconds: int = Field(default=60, ge=1, le=3600)
     auth_register_limit: int = Field(default=5, ge=1, le=100)
     auth_register_window_seconds: int = Field(default=300, ge=1, le=3600)
+
+    @property
+    def sentry_deployment(self) -> Literal["local", "staging", "production"]:
+        if self.sentry_environment is not None:
+            return self.sentry_environment
+        return "production" if self.environment == "production" else "local"
+
+    @property
+    def sentry_smoke_allowed(self) -> bool:
+        return (
+            self.sentry_smoke_enabled
+            and self.environment != "production"
+            and self.sentry_deployment != "production"
+        )
 
     @field_validator("redis_url", "celery_broker_url", "celery_result_backend")
     @classmethod

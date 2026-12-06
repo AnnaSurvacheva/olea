@@ -326,6 +326,49 @@ five minutes, and unavailable Prometheus scrape targets. Grafana sends these
 notifications through Mailpit to `GRAFANA_ALERT_RECIPIENT`.
 Open Mailpit at `http://localhost:8025` (or set `MAILPIT_WEB_PORT`).
 
+## Sentry
+
+Create a FastAPI project in your Sentry organization and put its client DSN in
+the runtime environment shared by the API, Celery worker, and beat. An empty
+`SENTRY_DSN` disables reporting. Set `SENTRY_ENVIRONMENT` to `local`, `staging`,
+or `production`. The default follows `ENVIRONMENT=production` and is `local`
+otherwise. Trace sampling defaults to 100% in `local` and `staging` and 5% in
+`production`. Set `SENTRY_TRACES_SAMPLE_RATE` to override the sampling rate.
+Error events are independent of trace sampling.
+
+Set the same `SENTRY_RELEASE` for all three services. Compose passes it as a
+build argument and the image retains it as a runtime default.
+
+```sh
+export SENTRY_RELEASE="olea-backend@$(git rev-parse --short HEAD)"
+docker compose up -d --build app worker beat
+```
+
+For a smoke check, set `SENTRY_SMOKE_ENABLED=true` in an isolated local or
+staging deployment and restart the API and worker. The flag defaults to false
+and both production settings disable the checks. Send synthetic requests only.
+
+```sh
+curl -i -X POST http://localhost:8000/_internal/sentry-smoke/api
+curl -i -X POST http://localhost:8000/_internal/sentry-smoke/worker
+```
+
+The API returns `500` and the worker dispatch returns `202`. In Sentry Issues,
+find `SentryApiSmokeError` and `SentryWorkerSmokeError` under the chosen
+environment. The worker reports once after its retry is exhausted. Check the
+file and line number in the stack, the release, and the `service` tag. Match
+each event's `request_id` to the corresponding `X-Request-ID` response header
+and API log. For the worker, open the trace to see the API request and task.
+Request bodies, headers, concrete URLs, task arguments, exception messages,
+and frame locals are excluded. Disable the smoke flag and restart when done.
+
+In Sentry **Monitors → Alerts**, create an issue alert scoped to this project
+and the `production` environment. Select **A new issue is created** and add an
+email notification for the intended member or team. Use a new issue in the
+staging environment with a temporary staging rule to verify mail delivery
+without exposing the smoke checks in production. See the
+[Sentry alert setup](https://docs.sentry.io/product/monitors-and-alerts/alerts/create-alerts/).
+
 ## Checks
 
 Use a separate PostgreSQL database for integration tests: the fixture applies
