@@ -115,7 +115,9 @@ pooling. The pool has 12 regular and 4 reserve PostgreSQL connections for
 the application database and admits up to 100 clients. API and Celery disable
 their asyncpg and SQLAlchemy statement caches. SQLAlchemy still prepares
 statements through the PostgreSQL protocol, which PgBouncer tracks across
-transactions. Use `COMPOSE_DATABASE_URL` for the application connection and
+transactions. Each Gunicorn worker reuses up to eight client connections to
+PgBouncer, with four extra during bursts. Celery opens connections inside each
+task's event loop. Use `COMPOSE_DATABASE_URL` for the application connection and
 `COMPOSE_MIGRATION_DATABASE_URL` for a direct migration connection. The default
 credentials are for local development.
 

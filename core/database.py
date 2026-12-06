@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import AsyncAdaptedQueuePool, NullPool
 
 from core.settings import DatabaseSettings
 
@@ -17,7 +17,16 @@ def create_database_engine(
     if settings.database_transaction_pooler:
         # PgBouncer tracks the protocol-level prepares that SQLAlchemy still sends.
         connect_args = {"prepared_statement_cache_size": 0, "statement_cache_size": 0}
-        use_null_pool = True
+        if not use_null_pool:
+            return create_async_engine(
+                settings.database_url.get_secret_value(),
+                hide_parameters=True,
+                connect_args=connect_args,
+                poolclass=AsyncAdaptedQueuePool,
+                pool_size=8,
+                max_overflow=4,
+                pool_pre_ping=True,
+            )
     return create_async_engine(
         settings.database_url.get_secret_value(),
         hide_parameters=True,

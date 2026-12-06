@@ -5,7 +5,9 @@ import pytest
 from fastapi import Depends, FastAPI
 from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr, ValidationError
+from sqlalchemy.pool import AsyncAdaptedQueuePool, NullPool
 
+from core.database import create_database_engine
 from core.settings import DatabaseSettings, Settings, get_settings
 from main import create_app
 
@@ -16,6 +18,37 @@ def isolated_settings(**kwargs: Any) -> Settings:
 
 def isolated_database_settings(**kwargs: Any) -> DatabaseSettings:
     return DatabaseSettings(**{"_env_file": None, **kwargs})
+
+
+async def test_pgbouncer_reuses_api_connections_and_leaves_task_connections_unpooled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = isolated_database_settings(database_transaction_pooler=True)
+    api = create_database_engine(settings)
+    worker = create_database_engine(settings, use_null_pool=True)
+    captured: dict[str, Any] = {}
+
+    def record_connection(*args: Any, **kwargs: Any) -> None:
+        captured.update(kwargs)
+        raise RuntimeError("captured driver options")
+
+    try:
+        assert isinstance(api.pool, AsyncAdaptedQueuePool)
+        assert api.pool.size() == 8
+        assert isinstance(worker.pool, NullPool)
+        for engine in (api, worker):
+            captured.clear()
+            monkeypatch.setattr(
+                engine.sync_engine.dialect, "connect", record_connection
+            )
+            with pytest.raises(RuntimeError, match="captured driver options"):
+                async with engine.connect():
+                    pytest.fail("The test must not connect to the database")
+            assert captured["statement_cache_size"] == 0
+            assert captured["prepared_statement_cache_size"] == 0
+    finally:
+        await api.dispose()
+        await worker.dispose()
 
 
 def _settings(refresh_token_ttl_days: int = 30) -> Settings:
