@@ -1,12 +1,17 @@
 """Transport limits and response headers, including unhandled error responses."""
 
+from uuid import uuid4
+
 from fastapi import FastAPI
+from sentry_sdk import Client, isolation_scope
 from starlette.datastructures import MutableHeaders
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Lifespan, Message, Receive, Scope, Send
 
-from core.settings import Settings
+from core.logging_config import request_id
+from core.settings import Settings, request_settings
+from observability.http import HttpMetricsMiddleware
 
 
 class RequestBodyLimitMiddleware:
@@ -97,10 +102,41 @@ class SecureFastAPI(FastAPI):
     """Keep protections outside ServerErrorMiddleware and its 500 responses."""
 
     def __init__(
-        self, settings: Settings, *, lifespan: Lifespan[FastAPI] | None = None
+        self,
+        settings: Settings,
+        *,
+        lifespan: Lifespan[FastAPI] | None = None,
+        sentry_client: Client | None = None,
     ) -> None:
         super().__init__(lifespan=lifespan)
         self.security_settings = settings
+        self.sentry_client = sentry_client
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await super().__call__(scope, receive, send)
+            return
+
+        correlation_id = uuid4().hex
+
+        async def send_with_request_id(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message)["X-Request-ID"] = correlation_id
+            await send(message)
+
+        token = request_id.set(correlation_id)
+        settings_token = request_settings.set(self.security_settings)
+        try:
+            if self.sentry_client is None:
+                await super().__call__(scope, receive, send_with_request_id)
+            else:
+                with isolation_scope() as sentry_scope:
+                    sentry_scope.set_client(self.sentry_client)
+                    sentry_scope.set_tag("request_id", correlation_id)
+                    await super().__call__(scope, receive, send_with_request_id)
+        finally:
+            request_settings.reset(settings_token)
+            request_id.reset(token)
 
     def build_middleware_stack(self) -> ASGIApp:
         settings = self.security_settings
@@ -116,4 +152,6 @@ class SecureFastAPI(FastAPI):
             expose_headers=["Retry-After"],
             max_age=600,
         )
-        return SecurityHeadersMiddleware(cors, settings.environment == "production")
+        return HttpMetricsMiddleware(
+            SecurityHeadersMiddleware(cors, settings.environment == "production")
+        )

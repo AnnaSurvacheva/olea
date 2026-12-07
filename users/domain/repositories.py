@@ -59,19 +59,15 @@ class UserRepository(Protocol):
         Return True if the user was deleted, False if not found.
         """
         ...
-    async def get_credentials_by_email(
-    self, email: str
-    ) -> UserCredentials | None:
+
+    async def get_credentials_by_email(self, email: str) -> UserCredentials | None:
         """Return user credentials for the given email address.
 
         Returns ``None`` if no user with the specified email exists.
         """
         ...
 
-
-    async def update_password_hash(
-        self, user_id: int, hashed_password: str
-    ) -> None:
+    async def update_password_hash(self, user_id: int, hashed_password: str) -> None:
         """Update the stored password hash for the specified user.
 
         The provided password must already be securely hashed.

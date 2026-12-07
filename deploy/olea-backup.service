@@ -1,0 +1,14 @@
+[Unit]
+Description=Back up the Olea PostgreSQL database
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=olea
+Group=olea
+WorkingDirectory=/opt/olea
+Environment=BACKUP_DIR=/var/backups/olea
+Environment=BACKUP_RETENTION_DAYS=14
+UMask=0077
+ExecStart=/opt/olea/deploy/backup.sh

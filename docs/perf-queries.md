@@ -120,6 +120,8 @@ Compose загружает `pg_stat_statements` при запуске PostgreSQL
 ```sh
 export POSTGRES_PASSWORD=olea-local POSTGRES_SLOW_QUERY_MS=50
 export COMPOSE_DATABASE_URL='postgresql+asyncpg://olea:olea-local@postgres:5432/olea_perf'
+export COMPOSE_MIGRATION_DATABASE_URL="$COMPOSE_DATABASE_URL"
+export COMPOSE_DATABASE_TRANSACTION_POOLER=false
 docker compose -p olea-perf up -d --wait postgres
 docker compose -p olea-perf exec -T postgres createdb -U olea olea_perf
 docker compose -p olea-perf build app
@@ -132,7 +134,7 @@ docker compose -p olea-perf run --rm --no-deps \
     python -m scripts.bench_perf before
   ' > before.json
 
-docker compose -p olea-perf run --rm --no-deps --entrypoint alembic app upgrade head
+docker compose -p olea-perf run --rm migrate
 docker compose -p olea-perf exec -T postgres psql -U olea -d olea_perf \
   -c 'VACUUM ANALYZE users, entries, mood_logs, refresh_tokens'
 docker compose -p olea-perf run --rm --no-deps \

@@ -206,11 +206,17 @@ def test_beat_uses_aligned_utc_slots_and_expiration(
     monkeypatch.setattr(schedule, "utc_now", lambda: now)
     entries = schedule.periodic_schedule(reminder_settings)
     tick = entries["dispatch-reminders"]
-    tick["schedule"].nowfun = lambda: now
+    timer = tick["schedule"]
+    kwargs = tick["kwargs"]
+    options = tick["options"]
+    assert isinstance(timer, schedule.ReminderSchedule)
+    assert isinstance(kwargs, dict)
+    assert isinstance(options, dict)
+    timer.nowfun = lambda: now
 
     assert len(entries) == 4
     assert entries["process-push-outbox"]["task"] == schedule.PROCESS_PUSH_OUTBOX
-    assert tick["kwargs"]["scheduled_for"]() == TICK.isoformat()
-    assert tick["options"]["expires"] == 60
-    assert tick["schedule"].is_due(TICK - timedelta(seconds=1)) == (True, 40)
-    assert tick["schedule"].is_due(TICK) == (False, 40)
+    assert kwargs["scheduled_for"]() == TICK.isoformat()
+    assert options["expires"] == 60
+    assert timer.is_due(TICK - timedelta(seconds=1)) == (True, 40)
+    assert timer.is_due(TICK) == (False, 40)

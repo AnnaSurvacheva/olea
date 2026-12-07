@@ -68,7 +68,7 @@ async def run_ping(
                 await redis.eval(_RELEASE, 1, key, owner)
 
 
-@shared_task(name=PING_TASK, bind=True, base=ReliableTask)
+@shared_task(name=PING_TASK, bind=True, base=ReliableTask)  # type: ignore[untyped-decorator]
 def ping(
     self: ReliableTask, idempotency_key: str, delay_seconds: int = 0
 ) -> dict[str, str]:

@@ -1,0 +1,14 @@
+{
+	email {$DEPLOY_ACME_EMAIL}
+}
+
+{$DEPLOY_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	@metrics path /metrics /metrics/*
+	respond @metrics 404
+	reverse_proxy app:8000
+}

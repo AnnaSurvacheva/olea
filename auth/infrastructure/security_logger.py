@@ -8,7 +8,7 @@ class LoggingSecurityEventLogger:
 
     def __init__(self) -> None:
         """Select the dedicated authentication security logger."""
-        self._logger = logging.getLogger("security.auth")
+        self._logger = logging.getLogger(__name__)
 
     def log_refresh_token_reuse(
         self,

@@ -11,6 +11,7 @@ from auth.presentation.schemas.register import RegisterRequest
 from core.cache import PREFIX
 from core.rate_limit import RateLimiter, RateLimitUnavailable
 from core.settings import Settings, get_settings
+from observability.metrics import RATE_LIMITED
 
 Scope = Literal["login", "register"]
 
@@ -59,6 +60,7 @@ def rate_limit(
             fallback: RateLimiter = request.app.state.registration_fallback
             retry_after = await fallback.consume(key, limit(settings), window(settings))
         if retry_after:
+            RATE_LIMITED.labels(scope=scope).inc()
             raise HTTPException(
                 status_code=429,
                 detail="Too many requests",

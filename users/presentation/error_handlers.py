@@ -35,5 +35,3 @@ def register_user_error_handlers(app: FastAPI) -> None:
                 ]
             },
         )
-
-   

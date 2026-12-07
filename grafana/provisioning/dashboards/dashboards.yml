@@ -1,0 +1,12 @@
+apiVersion: 1
+
+providers:
+  - name: Olea
+    orgId: 1
+    folder: Olea
+    folderUid: olea
+    type: file
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

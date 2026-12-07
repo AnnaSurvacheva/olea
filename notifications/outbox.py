@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from core.dates import utc_now
 from notifications.domain import PushMessage, PushProvider, PushResult, PushTarget
 from notifications.models import DeviceTokenModel, NotificationEventModel
+from observability.metrics import PUSH_DELIVERIES
 from users.infrastructure.models import UsersModel
 
 logger = logging.getLogger(__name__)
@@ -99,6 +100,7 @@ async def process_event(
                 result = await provider.send(target, message)
         except OSError:
             result = PushResult.TEMPORARY_ERROR
+        PUSH_DELIVERIES.labels(result=result.value).inc()
         if result is PushResult.DELIVERED:
             delivered.add(device.registration_id)
         elif result is PushResult.INVALID_TOKEN:

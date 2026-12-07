@@ -13,6 +13,6 @@ async def drain_outbox() -> int:
         return await process_batch(sessions, get_push_provider(get_settings()))
 
 
-@shared_task(name=PROCESS_PUSH_OUTBOX, base=ReliableTask)
+@shared_task(name=PROCESS_PUSH_OUTBOX, base=ReliableTask)  # type: ignore[untyped-decorator]
 def process_push_outbox() -> int:
     return run_async(drain_outbox())

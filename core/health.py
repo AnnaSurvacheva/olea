@@ -36,7 +36,8 @@ class ReadinessResponse(BaseModel):
 
 async def probe_postgres() -> bool:
     async with engine.connect() as connection:
-        return await connection.scalar(text("SELECT 1")) == 1
+        result: object = await connection.scalar(text("SELECT 1"))
+        return result == 1
 
 
 async def check_dependency(

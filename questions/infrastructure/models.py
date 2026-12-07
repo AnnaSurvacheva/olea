@@ -15,9 +15,7 @@ class QuestionModel(Base):
     """
 
     __tablename__ = "questions"
-    __table_args__ = (
-        UniqueConstraint("for_day", name="uq_questions_for_day"),
-    )
+    __table_args__ = (UniqueConstraint("for_day", name="uq_questions_for_day"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
 

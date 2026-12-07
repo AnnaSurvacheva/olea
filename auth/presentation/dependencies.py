@@ -1,10 +1,10 @@
-from typing import Annotated
+from typing import Annotated, cast
 
-from fastapi import BackgroundTasks, Depends
+from fastapi import BackgroundTasks, Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.domain.ports import PasswordHasher
 from auth.infrastructure.jwt_service import JwtTokenService
-from auth.infrastructure.password_hasher import Argon2PasswordHasher
 from auth.infrastructure.password_reset_token_service import (
     OpaquePasswordResetTokenService,
 )
@@ -52,31 +52,26 @@ def get_email_events(
     return BackgroundEmailEvents(background, TaskEmailEvents(dispatcher))
 
 
+async def get_password_hasher(request: Request) -> PasswordHasher:
+    return cast(PasswordHasher, request.app.state.password_hasher)
+
+
 def get_register_user(
     session: Annotated[AsyncSession, Depends(get_session)],
-    settings: Annotated[Settings, Depends(get_settings)],
     events: Annotated[EmailEvents, Depends(get_email_events)],
+    password_hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
 ) -> RegisterUser:
     repository: UserRepository = SqlAlchemyUserRepository(session)
-    password_hasher = Argon2PasswordHasher(
-        time_cost=settings.argon2_time_cost,
-        memory_cost=settings.argon2_memory_cost,
-        parallelism=settings.argon2_parallelism,
-    )
     return RegisterUser(repository, password_hasher, events)
 
 
 def get_login_user(
     session: Annotated[AsyncSession, Depends(get_session)],
     settings: Annotated[Settings, Depends(get_settings)],
+    password_hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
 ) -> LoginUser:
     repository: UserRepository = SqlAlchemyUserRepository(session)
     refresh_token_repository = SqlAlchemyRefreshTokenRepository(session)
-    password_hasher = Argon2PasswordHasher(
-        time_cost=settings.argon2_time_cost,
-        memory_cost=settings.argon2_memory_cost,
-        parallelism=settings.argon2_parallelism,
-    )
     token_service = JwtTokenService(settings)
     refresh_token_service = OpaqueRefreshTokenService()
     unit_of_work = SqlAlchemyUnitOfWork(session)
@@ -148,16 +143,13 @@ def get_request_password_reset(
 def get_reset_password(
     session: Annotated[AsyncSession, Depends(get_session)],
     settings: Annotated[Settings, Depends(get_settings)],
+    password_hasher: Annotated[PasswordHasher, Depends(get_password_hasher)],
 ) -> ResetPassword:
     return ResetPassword(
         user_repository=SqlAlchemyUserRepository(session),
         token_repository=SqlAlchemyPasswordResetTokenRepository(session),
         token_service=OpaquePasswordResetTokenService(),
-        password_hasher=Argon2PasswordHasher(
-            time_cost=settings.argon2_time_cost,
-            memory_cost=settings.argon2_memory_cost,
-            parallelism=settings.argon2_parallelism,
-        ),
+        password_hasher=password_hasher,
         unit_of_work=SqlAlchemyUnitOfWork(session),
         refresh_token_repository=SqlAlchemyRefreshTokenRepository(session),
     )

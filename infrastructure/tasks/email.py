@@ -112,7 +112,7 @@ async def deliver_welcome(settings: Settings, user_id: int) -> SendResult:
     )
 
 
-@shared_task(name=EMAIL_TASK, base=ReliableTask)
+@shared_task(name=EMAIL_TASK, base=ReliableTask)  # type: ignore[untyped-decorator]
 def email_send(
     kind: Literal["welcome", "password_reset", "reminder"],
     user_id: int,

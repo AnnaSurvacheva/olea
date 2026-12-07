@@ -1,7 +1,7 @@
 from ssl import CERT_REQUIRED
 
 from celery import Celery  # type: ignore[import-untyped]
-from kombu import Queue  # type: ignore[import-untyped]
+from kombu.entity import Queue
 
 from core.email import EMAIL_TASK
 from core.settings import Settings
@@ -11,11 +11,13 @@ from infrastructure.tasks.schedule import (
     SEND_REMINDER,
     periodic_schedule,
 )
+from observability.sentry_smoke import register_smoke_task
 
 SOFT_TIME_LIMIT = 12
 HARD_TIME_LIMIT = 20
 VISIBILITY_TIMEOUT = 60
 PUBLISH_TIMEOUT = 2.0
+TASK_QUEUES = ("default", "notifications")
 
 
 def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
@@ -39,9 +41,9 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
             "infrastructure.tasks.push",
         ),
         beat_schedule=periodic_schedule(settings),
-        task_queues=(
-            Queue("default", routing_key="default"),
-            Queue("notifications", routing_key="notifications"),
+        task_queues=tuple(
+            Queue(name, routing_key=name)  # type: ignore[no-untyped-call]
+            for name in TASK_QUEUES
         ),
         task_default_queue="default",
         task_create_missing_queues=False,
@@ -81,4 +83,6 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
         worker_prefetch_multiplier=1,
     )
     app.autodiscover_tasks(["infrastructure.tasks"])
+    if worker and settings.sentry_smoke_allowed:
+        register_smoke_task(app)
     return app

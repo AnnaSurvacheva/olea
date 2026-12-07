@@ -1,6 +1,10 @@
 """Tests for Argon2id hashing."""
 
-from threading import get_ident
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event, get_ident
+
+import pytest
 
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
 
@@ -96,3 +100,36 @@ async def test_hash_in_thread_runs_outside_the_event_loop(
     assert hashed.startswith("$argon2id$")
     assert worker_thread
     assert worker_thread[0] != event_loop_thread
+
+
+async def test_cancelling_waiter_does_not_allow_a_second_argon2_operation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    hashing = Event()
+    release_hash = Event()
+    verifying = Event()
+
+    def hash_password(password: str) -> str:
+        hashing.set()
+        assert release_hash.wait(5)
+        return "hash"
+
+    def verify_password(password: str, hashed: str) -> bool:
+        verifying.set()
+        return True
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        hasher = Argon2PasswordHasher(1, 8192, 1, executor=executor)
+        monkeypatch.setattr(hasher, "hash", hash_password)
+        monkeypatch.setattr(hasher, "verify", verify_password)
+        first = asyncio.create_task(hasher.hash_in_thread(PASSWORD))
+        try:
+            assert await asyncio.to_thread(hashing.wait, 2)
+            first.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await first
+            second = asyncio.create_task(hasher.verify_in_thread(PASSWORD, "hash"))
+            assert not await asyncio.to_thread(verifying.wait, 0.05)
+        finally:
+            release_hash.set()
+        assert await second

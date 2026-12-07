@@ -1,0 +1,14 @@
+{
+  "start_utc": "2026-12-07T07:37:46Z",
+  "end_utc": "2026-12-07T07:40:09Z",
+  "locust_exit_code": 0,
+  "log_services": [
+    "app",
+    "worker",
+    "beat"
+  ],
+  "log_lines_examined": 23838,
+  "error_or_traceback_lines": 0,
+  "sentry_error_events": 0,
+  "sentry_transport": "local envelope receiver"
+}

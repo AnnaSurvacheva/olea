@@ -11,11 +11,12 @@ from auth.domain.ports import (
     UnitOfWork,
 )
 from auth.domain.repositories import RefreshTokenRepository
+from observability.metrics import LOGINS
 from users.domain.repositories import UserRepository
 
 
 class LoginUser:
-    """Authenticate credentials and persist a new refresh-token family."""
+    """Authenticate credentials and a new refresh-token family."""
 
     def __init__(
         self,
@@ -53,6 +54,7 @@ class LoginUser:
                 password,
                 self.dummy_password_hash,
             )
+            LOGINS.labels(result="invalid_credentials").inc()
             raise InvalidCredentials()
 
         password_is_valid = await self.password_hasher.verify_in_thread(
@@ -61,6 +63,7 @@ class LoginUser:
         )
 
         if not password_is_valid:
+            LOGINS.labels(result="invalid_credentials").inc()
             raise InvalidCredentials()
         if self.password_hasher.needs_rehash(credentials.hashed_password):
             new_password_hash = await self.password_hasher.hash_in_thread(password)
@@ -85,6 +88,7 @@ class LoginUser:
             await self.unit_of_work.rollback()
             raise
 
+        LOGINS.labels(result="success").inc()
         return LoginResult(
             access_token=access_token,
             refresh_token=generated_refresh_token.plain_token,

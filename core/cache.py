@@ -12,6 +12,8 @@ from typing import Literal, Protocol
 
 from pydantic import BaseModel, ValidationError
 
+from observability.metrics import CACHE_LOOKUPS
+
 logger = logging.getLogger(__name__)
 CacheKind = Literal["question", "profile", "mood_aggregate"]
 PREFIX = "olea:v1"
@@ -52,7 +54,9 @@ class CacheAside:
         self.lock_seconds = lock_seconds
         self.counts: Counter[tuple[CacheKind, str]] = Counter()
 
-    def _record(self, kind: CacheKind, event: str) -> None:
+    def _record(self, kind: CacheKind, result: Literal["hit", "miss"]) -> None:
+        CACHE_LOOKUPS.labels(kind=kind, result=result).inc()
+        event = f"cache_{result}"
         self.counts[kind, event] += 1
         logger.info("%s kind=%s count=%d", event, kind, self.counts[kind, event])
 
@@ -79,12 +83,12 @@ class CacheAside:
         try:
             existing = await self._read(key, model) if ttl > 0 else None
         except CacheUnavailable:
-            self._record(kind, "cache_miss")
+            self._record(kind, "miss")
             return await loader()
         if existing is not None:
-            self._record(kind, "cache_hit")
+            self._record(kind, "hit")
             return existing
-        self._record(kind, "cache_miss")
+        self._record(kind, "miss")
         if ttl <= 0:
             return await loader()
 

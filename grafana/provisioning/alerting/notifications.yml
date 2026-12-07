@@ -1,0 +1,19 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Olea Mailpit
+    receivers:
+      - uid: olea-mailpit
+        type: email
+        settings:
+          addresses: $GRAFANA_ALERT_RECIPIENT
+          singleEmail: true
+
+policies:
+  - orgId: 1
+    receiver: Olea Mailpit
+    group_by: [alertname, grafana_folder]
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 4h
