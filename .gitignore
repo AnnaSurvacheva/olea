@@ -38,3 +38,7 @@ coverage.xml
 
 # --- Local, uncurated load-test artifacts ---
 /docs/load-test/runs/
+
+# Production deployment state and database backups
+/deploy/.state/
+/deploy/backups/

@@ -23,7 +23,7 @@ async def cleanup_tokens(retention_days: int) -> int:
         ).execute()
 
 
-@shared_task(name=CLEANUP_TOKENS, base=ReliableTask)
+@shared_task(name=CLEANUP_TOKENS, base=ReliableTask)  # type: ignore[untyped-decorator]
 def cleanup_expired_tokens() -> int:
     deleted = run_async(
         cleanup_tokens(get_settings().revoked_refresh_token_retention_days)

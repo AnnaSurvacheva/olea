@@ -79,7 +79,7 @@ def scrape_registry() -> CollectorRegistry:
     if not os.getenv("PROMETHEUS_MULTIPROC_DIR"):
         return REGISTRY
     registry = CollectorRegistry()
-    MultiProcessCollector(registry)
+    MultiProcessCollector(registry)  # type: ignore[no-untyped-call]
     # Report one stable process for the service, the Gunicorn arbiter.
     ProcessCollector(namespace="olea", pid=lambda: os.getppid(), registry=registry)
     return registry

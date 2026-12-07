@@ -67,3 +67,10 @@ select = [
 
 [tool.ruff.lint.flake8-tidy-imports]
 ban-relative-imports = "all"
+
+[tool.coverage.run]
+branch = true
+source = [
+    "answers", "auth", "core", "entries", "infrastructure", "mood",
+    "notifications", "observability", "questions", "users", "main",
+]

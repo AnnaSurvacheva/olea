@@ -6,8 +6,9 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from sentry_sdk import capture_exception
+from starlette.middleware.base import RequestResponseEndpoint
 
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
 from auth.presentation.error_handler import register_auth_error
@@ -98,7 +99,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     setup_admin(app=app, settings=app_settings, password_hasher=password_hasher)
 
     @app.middleware("http")
-    async def log_requests(request: Request, call_next):
+    async def log_requests(
+        request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
         start = time.perf_counter()
         path = request.url.path
         if path.startswith("/devices/"):

@@ -4,7 +4,7 @@ from contextlib import suppress
 from itertools import batched
 from threading import Event
 
-from kombu.transport.redis import PRIORITY_STEPS, Channel  # type: ignore[import-untyped]
+from kombu.transport.redis import PRIORITY_STEPS, Channel
 from prometheus_client import CollectorRegistry, start_http_server
 from prometheus_client.core import GaugeMetricFamily, Metric
 from prometheus_client.multiprocess import MultiProcessCollector
@@ -28,7 +28,9 @@ _WORKER_FAMILIES = {
 class CeleryCollector:
     def __init__(self, broker: Redis, worker_dir: str) -> None:
         self.broker = broker
-        self.worker_metrics = MultiProcessCollector(None, path=worker_dir)
+        self.worker_metrics = MultiProcessCollector(  # type: ignore[no-untyped-call]
+            None, path=worker_dir
+        )
 
     def collect(self) -> Iterator[Metric]:
         broker_up = GaugeMetricFamily(
@@ -59,11 +61,8 @@ class CeleryCollector:
         # A Celery restart can clear shards between the file listing and read.
         # Redis queue metrics remain available while new shards are created.
         with suppress(FileNotFoundError):
-            yield from (
-                metric
-                for metric in self.worker_metrics.collect()
-                if metric.name in _WORKER_FAMILIES
-            )
+            metrics: Iterator[Metric] = self.worker_metrics.collect()  # type: ignore[no-untyped-call]
+            yield from (metric for metric in metrics if metric.name in _WORKER_FAMILIES)
 
 
 def main() -> None:

@@ -1,7 +1,7 @@
 from ssl import CERT_REQUIRED
 
 from celery import Celery  # type: ignore[import-untyped]
-from kombu import Queue  # type: ignore[import-untyped]
+from kombu.entity import Queue
 
 from core.email import EMAIL_TASK
 from core.settings import Settings
@@ -41,7 +41,10 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
             "infrastructure.tasks.push",
         ),
         beat_schedule=periodic_schedule(settings),
-        task_queues=tuple(Queue(name, routing_key=name) for name in TASK_QUEUES),
+        task_queues=tuple(
+            Queue(name, routing_key=name)  # type: ignore[no-untyped-call]
+            for name in TASK_QUEUES
+        ),
         task_default_queue="default",
         task_create_missing_queues=False,
         task_routes={

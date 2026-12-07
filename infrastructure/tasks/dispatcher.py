@@ -1,7 +1,7 @@
 import asyncio
 
 from celery import Celery  # type: ignore[import-untyped]
-from kombu.exceptions import KombuError  # type: ignore[import-untyped]
+from kombu.exceptions import KombuError
 from pydantic import JsonValue
 from redis.exceptions import RedisError
 

@@ -1,4 +1,5 @@
 import os
+from typing import Protocol
 
 from prometheus_client import multiprocess
 
@@ -15,5 +16,9 @@ def post_fork(server: object, worker: object) -> None:
     setup_logger(write_file=False)
 
 
-def child_exit(server: object, worker) -> None:
-    multiprocess.mark_process_dead(worker.pid)
+class ExitedWorker(Protocol):
+    pid: int
+
+
+def child_exit(server: object, worker: ExitedWorker) -> None:
+    multiprocess.mark_process_dead(worker.pid)  # type: ignore[no-untyped-call]

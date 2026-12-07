@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 
 from celery import Celery, shared_task  # type: ignore[import-untyped]
 from celery.utils.log import get_task_logger  # type: ignore[import-untyped]
-from kombu.exceptions import KombuError  # type: ignore[import-untyped]
+from kombu.exceptions import KombuError
 from redis.exceptions import RedisError
 from sqlalchemy import func, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
@@ -206,7 +206,7 @@ async def deliver_reminder(
     return await deliver_once(settings, user_id, day, row.email, question.question)
 
 
-@shared_task(name=DISPATCH_REMINDERS, bind=True, base=ReliableTask)
+@shared_task(name=DISPATCH_REMINDERS, bind=True, base=ReliableTask)  # type: ignore[untyped-decorator]
 def dispatch_due(
     self: ReliableTask, scheduled_for: str, after_user_id: int = 0
 ) -> None:
@@ -228,7 +228,7 @@ def dispatch_due(
     )
 
 
-@shared_task(name=SEND_REMINDER, bind=True, base=ReliableTask)
+@shared_task(name=SEND_REMINDER, bind=True, base=ReliableTask)  # type: ignore[untyped-decorator]
 def send_one(
     self: ReliableTask, user_id: int, local_date: str, scheduled_for: str
 ) -> None:

@@ -16,7 +16,7 @@ celery_app = create_celery_app(settings)
 connect_worker_metrics()
 
 
-@signals.worker_init.connect
+@signals.worker_init.connect  # type: ignore[untyped-decorator]
 def init_worker_sentry(sender: Any, **kwargs: object) -> None:
     if sender.app is celery_app:
         client = init_sentry(settings, service="worker")
@@ -27,7 +27,7 @@ def init_worker_sentry(sender: Any, **kwargs: object) -> None:
             get_global_scope().set_client(client)
 
 
-@signals.beat_init.connect
+@signals.beat_init.connect  # type: ignore[untyped-decorator]
 def init_beat_sentry(sender: Any, **kwargs: object) -> None:
     if sender.app is celery_app:
         client = init_sentry(settings, service="beat")
@@ -35,7 +35,7 @@ def init_beat_sentry(sender: Any, **kwargs: object) -> None:
             get_global_scope().set_client(client)
 
 
-@signals.task_prerun.connect
+@signals.task_prerun.connect  # type: ignore[untyped-decorator]
 def tag_task_request(sender: Task, **kwargs: object) -> None:
     if sender.app is celery_app and settings.sentry_dsn.get_secret_value():
         headers = sender.request.headers or {}

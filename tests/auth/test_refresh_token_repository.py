@@ -91,14 +91,20 @@ async def test_revoke_token_and_revoke_family(session: AsyncSession) -> None:
 
     assert await repository.revoke(token_to_revoke.token_hash) is True
     assert await repository.revoke(token_to_revoke.token_hash) is False
-    assert await repository.update_replaced_by(
-        token_to_revoke.jti,
-        family_token.jti,
-    ) is True
-    assert await repository.update_replaced_by(
-        token_to_revoke.jti,
-        family_token.jti,
-    ) is False
+    assert (
+        await repository.update_replaced_by(
+            token_to_revoke.jti,
+            family_token.jti,
+        )
+        is True
+    )
+    assert (
+        await repository.update_replaced_by(
+            token_to_revoke.jti,
+            family_token.jti,
+        )
+        is False
+    )
     assert await repository.revoke_family(family_id) == 1
 
     revoked_token = await session.scalar(

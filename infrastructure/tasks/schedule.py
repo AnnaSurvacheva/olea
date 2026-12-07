@@ -18,7 +18,7 @@ def slot_start(timestamp: float, seconds: int) -> int:
     return floor(timestamp / seconds) * seconds
 
 
-class ReminderSchedule(schedule):
+class ReminderSchedule(schedule):  # type: ignore[misc]
     """Keep reminder windows aligned to UTC across scheduler restarts."""
 
     def is_due(self, last_run_at: datetime) -> schedstate:
@@ -38,7 +38,7 @@ def ping_key(seconds: int) -> str:
     return f"beat-{slot_start(utc_now().timestamp(), seconds)}"
 
 
-def periodic_schedule(settings: Settings) -> dict[str, dict]:
+def periodic_schedule(settings: Settings) -> dict[str, dict[str, object]]:
     return {
         "process-push-outbox": {
             "task": PROCESS_PUSH_OUTBOX,

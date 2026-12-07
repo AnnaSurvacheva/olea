@@ -1,0 +1,251 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CI_IMAGE: olea-api:ci-${{ github.sha }}
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --locked ruff check .
+      - run: uv run --locked ruff format --check .
+      - name: Static checks for the repository
+        run: uv run --locked mypy .
+      - name: Strict type checking for runtime code
+        run: >-
+          uv run --locked mypy --strict
+          answers auth core entries infrastructure mood notifications
+          observability questions users main.py
+
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: olea
+          POSTGRES_DB: olea_test
+          POSTGRES_PASSWORD: ci-only-postgres
+        ports: [5432/tcp]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U olea -d olea_test"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      redis:
+        image: redis:8.12.0-alpine
+        ports: [6379/tcp]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+      mailpit:
+        image: axllent/mailpit:v1.34.1
+        ports: [1025/tcp, 8025/tcp]
+        options: >-
+          --health-cmd "/mailpit readyz"
+          --health-interval 5s --health-timeout 3s --health-retries 12
+    env:
+      ENVIRONMENT: test
+      EMAIL_DELIVERY: smtp
+      SMTP_HOST: 127.0.0.1
+      SMTP_STARTTLS: "false"
+      MAIL_FROM: no-reply@olea.example
+      TEST_MAIL_API_URL: http://127.0.0.1:18080
+      APP_LOG_FILE: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Prepare isolated databases and test credentials
+        env:
+          POSTGRES_PORT: ${{ job.services.postgres.ports['5432'] }}
+          REDIS_PORT: ${{ job.services.redis.ports['6379'] }}
+          MAILPIT_SMTP_PORT: ${{ job.services.mailpit.ports['1025'] }}
+          MAILPIT_WEB_PORT: ${{ job.services.mailpit.ports['8025'] }}
+        run: |
+          postgres_url="postgresql+asyncpg://olea:ci-only-postgres@127.0.0.1:$POSTGRES_PORT"
+          redis_url="redis://127.0.0.1:$REDIS_PORT"
+          {
+            echo "DATABASE_URL=$postgres_url/olea_runtime"
+            echo "TEST_DATABASE_URL=$postgres_url/olea_test"
+            echo "REDIS_URL=$redis_url/0"
+            echo "TEST_REDIS_URL=$redis_url/15"
+            echo "CELERY_BROKER_URL=$redis_url/1"
+            echo "CELERY_RESULT_BACKEND=$redis_url/2"
+            echo "SMTP_PORT=$MAILPIT_SMTP_PORT"
+            echo "TEST_MAILPIT_URL=http://127.0.0.1:$MAILPIT_WEB_PORT"
+          } >> "$GITHUB_ENV"
+          TEST_DATABASE_URL="$postgres_url/olea_test" uv run --locked python - <<'PY' >> "$GITHUB_ENV"
+          import asyncio
+          import os
+          import secrets
+
+          import asyncpg
+          from argon2 import PasswordHasher
+
+          async def create_database():
+              dsn = os.environ["TEST_DATABASE_URL"].replace("+asyncpg", "", 1)
+              conn = await asyncpg.connect(dsn)
+              try:
+                  await conn.execute("CREATE DATABASE olea_runtime")
+              finally:
+                  await conn.close()
+
+          asyncio.run(create_database())
+          print(f"JWT_SECRET_KEY={secrets.token_urlsafe(48)}")
+          print(f"DUMMY_PASSWORD_HASH={PasswordHasher(time_cost=2, memory_cost=65536, parallelism=1).hash(secrets.token_urlsafe(32))}")
+          PY
+      - name: Apply migrations and check metadata
+        run: |
+          uv run --locked alembic upgrade head
+          uv run --locked alembic check
+      - name: Test with PostgreSQL, Redis and Mailpit
+        run: |
+          mkdir -p test-results
+          .venv/bin/python -m celery -A infrastructure.tasks.worker:celery_app worker \
+            --pool=solo --queues=default,notifications >test-results/worker.log 2>&1 &
+          worker=$!
+          .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 18080 >test-results/api.log 2>&1 &
+          api=$!
+          trap 'kill "$api" "$worker" 2>/dev/null || true' EXIT
+          curl --retry 30 --retry-connrefused --retry-delay 1 --max-time 5 -fsS "$TEST_MAIL_API_URL/readyz"
+          uv run --locked pytest --cov --cov-fail-under=85 \
+            --cov-report=term-missing --cov-report=xml:test-results/coverage.xml \
+            --junitxml=test-results/pytest.xml
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 14
+
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: Verify the runtime export and audit dependencies
+        run: |
+          mkdir -p scan-results
+          uv export --locked --no-dev --no-emit-project --format requirements-txt --output-file "$RUNNER_TEMP/requirements.txt"
+          diff -u <(tail -n +3 requirements.txt) <(tail -n +3 "$RUNNER_TEMP/requirements.txt")
+          uv run --locked pip-audit --requirement requirements.txt --require-hashes \
+            --disable-pip --format json --output scan-results/pip-audit.json
+      - name: Read image version
+        id: version
+        run: |
+          version=$(uv run --locked python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]
+            version="${GITHUB_REF_NAME#v}"
+          fi
+          printf 'value=%s\n' "$version" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          platforms: linux/amd64
+          load: true
+          pull: true
+          tags: ${{ env.CI_IMAGE }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.value }}
+          build-args: SENTRY_RELEASE=olea-backend@${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start the built image and probe liveness
+        run: |
+          container="$(docker run -d -p 127.0.0.1::8000 -e ENVIRONMENT=test \
+            -e JWT_SECRET_KEY=ci-only-image-liveness-key-2026 \
+            -e DUMMY_PASSWORD_HASH=image-liveness-only "$CI_IMAGE")"
+          trap 'docker logs "$container" >scan-results/image.log 2>&1; docker rm -f "$container" >/dev/null' EXIT
+          address=$(docker port "$container" 8000/tcp)
+          curl --retry 30 --retry-connrefused --retry-delay 1 --max-time 5 -fsS "http://$address/healthcheck"
+      - name: Scan the exact built image for critical vulnerabilities
+        run: |
+          docker save "$CI_IMAGE" -o "$RUNNER_TEMP/olea-api.tar"
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$RUNNER_TEMP/olea-api.tar:/image.tar:ro" \
+            -v "$PWD/scan-results:/results" "$TRIVY_IMAGE" image \
+            --no-progress --cache-dir /tmp/trivy --input /image.tar --scanners vuln --severity CRITICAL \
+            --exit-code 1 --format json --output /results/trivy.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: scan-results
+          path: scan-results/
+          retention-days: 14
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'push'
+        with:
+          name: scanned-image
+          path: ${{ runner.temp }}/olea-api.tar
+          retention-days: 1
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: scanned-image
+      - name: Publish the scanned image to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/olea-api"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          docker load -i olea-api.tar
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            tag=main
+          else
+            tag="$GITHUB_REF_NAME"
+          fi
+          for label in "sha-$GITHUB_SHA" "$tag"; do
+            docker tag "$CI_IMAGE" "$image:$label"
+            docker push "$image:$label"
+            docker buildx imagetools inspect "$image:$label"
+          done

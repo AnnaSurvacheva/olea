@@ -437,3 +437,22 @@ deployment controls and the Swagger verification procedure.
 
 See [the PostgreSQL performance report](docs/perf-queries.md) for query plans,
 benchmark results, and steps to reproduce them in a disposable Compose database.
+
+## CI and release
+
+GitHub Actions runs Ruff, mypy (strict for application and runtime code),
+pytest with an 85% coverage gate, and `alembic check` against PostgreSQL.
+It starts Redis, Mailpit, the API and a Celery worker for integration tests.
+The coverage XML and test results are downloadable from each run.
+
+The image job audits the hashed runtime requirements with `pip-audit`, runs
+the built container, and gates publication on a Trivy critical-vulnerability
+scan. There are currently no vulnerability exceptions. If an exception is
+ever necessary, document the advisory ID, justification, owner and expiry
+next to the audit configuration.
+
+Pushes to `main` publish `main` and `sha-<full commit SHA>`. A version tag
+such as `v0.1.0` publishes that version tag and its SHA tag. GHCR creates the
+package on its first successful publication using GitHub's built-in token.
+The publish job has package-write access, and pull requests only build and scan.
+See [VDS deployment and database backups](deploy/README.md).

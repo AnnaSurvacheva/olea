@@ -37,7 +37,7 @@ async def dispatch_failure(
 
 
 def register_smoke_task(app: Celery) -> None:
-    @app.task(
+    @app.task(  # type: ignore[untyped-decorator]
         name=SMOKE_TASK,
         autoretry_for=(SentryWorkerSmokeError,),
         max_retries=1,
