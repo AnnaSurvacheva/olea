@@ -155,6 +155,7 @@ async def test_production_enables_hsts() -> None:
             password_reset_url="https://app.example/reset",
             email_delivery="smtp",
             smtp_host="smtp.example",
+            smtp_starttls=True,
             smtp_from_email="no-reply@example.com",
         )
     )
