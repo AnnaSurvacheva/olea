@@ -20,9 +20,14 @@ def isolated_database_settings(**kwargs: Any) -> DatabaseSettings:
     return DatabaseSettings(**{"_env_file": None, **kwargs})
 
 
+@pytest.mark.parametrize("pool_size, max_overflow", [(8, 4), (5, 0)])
 async def test_pgbouncer_reuses_api_connections_and_leaves_task_connections_unpooled(
     monkeypatch: pytest.MonkeyPatch,
+    pool_size: int,
+    max_overflow: int,
 ) -> None:
+    monkeypatch.setenv("DATABASE_POOL_SIZE", str(pool_size))
+    monkeypatch.setenv("DATABASE_MAX_OVERFLOW", str(max_overflow))
     settings = isolated_database_settings(database_transaction_pooler=True)
     api = create_database_engine(settings)
     worker = create_database_engine(settings, use_null_pool=True)
@@ -34,7 +39,8 @@ async def test_pgbouncer_reuses_api_connections_and_leaves_task_connections_unpo
 
     try:
         assert isinstance(api.pool, AsyncAdaptedQueuePool)
-        assert api.pool.size() == 8
+        assert api.pool.size() == pool_size
+        assert settings.database_max_overflow == max_overflow
         assert isinstance(worker.pool, NullPool)
         for engine in (api, worker):
             captured.clear()

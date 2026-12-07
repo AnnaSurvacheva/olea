@@ -35,3 +35,6 @@ coverage.xml
 
 # --- macOS ---
 .DS_Store
+
+# --- Local, uncurated load-test artifacts ---
+/docs/load-test/runs/

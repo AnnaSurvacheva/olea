@@ -24,6 +24,8 @@ class DatabaseSettings(BaseSettings):
         "postgresql+asyncpg://localhost:5432/reflection_db"
     )
     database_transaction_pooler: bool = False
+    database_pool_size: int = Field(default=8, ge=1)
+    database_max_overflow: int = Field(default=4, ge=0)
 
 
 class Settings(BaseSettings):
@@ -46,7 +48,7 @@ class Settings(BaseSettings):
     argon2_time_cost: int = Field(default=2, gt=0)
     argon2_memory_cost: int = Field(default=65536, ge=8192)
     argon2_parallelism: int = Field(default=1, gt=0)
-    argon2_max_concurrency: int = Field(default=2, ge=1, le=32)
+    argon2_max_concurrency: int = Field(default=1, ge=1, le=32)
 
     jwt_secret_key: SecretStr
     jwt_issuer: str = "ai-psychologist-backend"

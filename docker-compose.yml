@@ -89,7 +89,7 @@ services:
       - worker
       - --hostname=worker@%h
       - --pool=prefork
-      - --concurrency=2
+      - --concurrency=${CELERY_WORKER_CONCURRENCY:-2}
       - --loglevel=INFO
       - --queues=default,notifications
     networks: [backend]

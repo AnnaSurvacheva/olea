@@ -23,8 +23,8 @@ def create_database_engine(
                 hide_parameters=True,
                 connect_args=connect_args,
                 poolclass=AsyncAdaptedQueuePool,
-                pool_size=8,
-                max_overflow=4,
+                pool_size=settings.database_pool_size,
+                max_overflow=settings.database_max_overflow,
                 pool_pre_ping=True,
             )
     return create_async_engine(
