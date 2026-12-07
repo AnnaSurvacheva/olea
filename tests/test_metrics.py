@@ -1,6 +1,8 @@
 import asyncio
 from unittest.mock import MagicMock
 
+import pytest
+from celery import signals  # type: ignore[import-untyped]
 from httpx import ASGITransport, AsyncClient
 from kombu.transport.redis import Channel  # type: ignore[import-untyped]
 from prometheus_client.parser import text_string_to_metric_families
@@ -8,6 +10,7 @@ from redis.exceptions import ConnectionError as RedisConnectionError
 
 from core.settings import get_settings
 from main import create_app
+from observability import celery_metrics
 from observability.celery_exporter import CeleryCollector
 
 
@@ -102,3 +105,30 @@ def test_celery_exporter_sums_priorities_and_signals_broker_errors(tmp_path) -> 
     pipeline.execute.side_effect = RedisConnectionError
     samples = [sample for metric in collector.collect() for sample in metric.samples]
     assert [(s.name, s.value) for s in samples] == [("olea_celery_broker_up", 0)]
+
+
+def test_celery_metrics_count_attempt_results_and_active_requests(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class MetricsProbeTask:
+        name = "system.test_metrics"
+
+    celery_metrics.connect_worker_metrics()
+    task = MetricsProbeTask()
+    for event, result in (
+        (signals.task_success, "success"),
+        (signals.task_failure, "failed"),
+        (signals.task_retry, "retried"),
+    ):
+        counter = celery_metrics.CELERY_TASKS.labels(task.name, result)
+        before = list(counter.collect())[0].samples[0].value
+        event.send(sender=task)
+        assert list(counter.collect())[0].samples[0].value == before + 1
+
+    active = [object(), object()]
+    monkeypatch.setattr(celery_metrics, "active_requests", active)
+    signals.heartbeat_sent.send(sender=None)
+    assert list(celery_metrics.CELERY_ACTIVE.collect())[0].samples[0].value == 2
+    active.clear()
+    signals.heartbeat_sent.send(sender=None)
+    assert list(celery_metrics.CELERY_ACTIVE.collect())[0].samples[0].value == 0

@@ -1,18 +1,41 @@
 from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
 from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.pool import AsyncAdaptedQueuePool, NullPool
 
 from core.settings import DatabaseSettings
 
-DATABASE_URL = DatabaseSettings().database_url.get_secret_value()
 
-engine = create_async_engine(
-    DATABASE_URL,
-    hide_parameters=True,
-)
+def create_database_engine(
+    settings: DatabaseSettings, *, use_null_pool: bool = False
+) -> AsyncEngine:
+    connect_args = {}
+    if settings.database_transaction_pooler:
+        # PgBouncer tracks the protocol-level prepares that SQLAlchemy still sends.
+        connect_args = {"prepared_statement_cache_size": 0, "statement_cache_size": 0}
+        if not use_null_pool:
+            return create_async_engine(
+                settings.database_url.get_secret_value(),
+                hide_parameters=True,
+                connect_args=connect_args,
+                poolclass=AsyncAdaptedQueuePool,
+                pool_size=8,
+                max_overflow=4,
+                pool_pre_ping=True,
+            )
+    return create_async_engine(
+        settings.database_url.get_secret_value(),
+        hide_parameters=True,
+        connect_args=connect_args,
+        poolclass=NullPool if use_null_pool else None,
+    )
+
+
+engine = create_database_engine(DatabaseSettings())
 
 
 AsyncSessionLocal = async_sessionmaker(

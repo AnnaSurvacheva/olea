@@ -16,7 +16,13 @@ from redis.retry import Retry
 from infrastructure.tasks.celery_app import TASK_QUEUES
 
 WORKER_METRIC_DIR = "/var/lib/olea-worker-metrics"
-_WORKER_FAMILIES = {"olea_email_deliveries", "olea_push_deliveries"}
+_WORKER_FAMILIES = {
+    "olea_celery_tasks",
+    "olea_celery_tasks_active",
+    "olea_celery_worker_heartbeat_timestamp_seconds",
+    "olea_email_deliveries",
+    "olea_push_deliveries",
+}
 
 
 class CeleryCollector:

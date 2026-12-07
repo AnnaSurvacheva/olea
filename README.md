@@ -47,7 +47,8 @@ and `offset=0..10000` (default 0).
 
 ## Journal API
 
-Apply migrations with `uv run alembic upgrade head`. In Swagger (`/docs`),
+Compose runs migrations during startup. For a host-run API, apply migrations
+with `uv run alembic upgrade head`. In Swagger (`/docs`),
 sign in and authorize with the access token. Journal routes use the account
 and IANA time zone from the authenticated profile.
 
@@ -77,22 +78,60 @@ first. Send `next_cursor` as `cursor` on the next request with the same
 filters. A null cursor marks the last page. The default limit is 20 and the
 maximum is 100.
 
-## Local Compose and Redis
+## Local Docker Compose stack
 
-Copy `.env.example` to `.env` if you do not have one, then run:
+With Docker Engine and Docker Compose 2.24 or newer, run from the checkout:
 
 ```sh
-docker compose up --build -d --wait
-docker compose exec redis redis-cli ping
+docker compose up --build --wait
+docker compose ps -a
 curl -i http://127.0.0.1:8000/readyz
 ```
 
-The API container applies Alembic migrations and serves HTTP on loopback
-port 8000 (override with `APP_PORT`). Compose directs the API to its own
-PostgreSQL and Redis services. Redis uses a named AOF volume, a 64 MiB
-`maxmemory` limit and `noeviction` so future quota counters cannot be
-evicted to make room for cache entries. Redis and PostgreSQL have no
-published ports. The Compose database defaults are for local development.
+The defaults work without a local `.env`. To override them, copy `.env.example`
+to `.env` and edit it locally. The API, Mailpit, Prometheus and Grafana ports
+are bound to `127.0.0.1`. Set `APP_PORT`, `MAILPIT_WEB_PORT`,
+`MAILPIT_SMTP_PORT`, `PROMETHEUS_PORT` and `GRAFANA_PORT` to avoid conflicts.
+PostgreSQL, PgBouncer, Redis and the exporters are reachable on Compose networks.
+
+- PostgreSQL must be healthy before PgBouncer, the `migrate` job and the
+  PostgreSQL exporter setup job start. `migrate` runs `alembic upgrade head`
+  directly on PostgreSQL and exits. API, worker and beat wait for its success
+  and for healthy PgBouncer, Redis and Mailpit. Beat also waits for the API and
+  worker. The PostgreSQL exporter waits for its setup job and the Celery
+  exporter waits for the worker to answer `inspect ping`.
+- The `backend` network carries data and task traffic. The `monitoring`
+  network connects Prometheus, Grafana, the API and the exporters. The
+  exporters also join `backend` to read their sources. Mailpit joins both so
+  it can receive application mail and Grafana alerts.
+- The `olea` project prefix scopes the networks, application image and named
+  volumes. PostgreSQL, Redis, beat, worker metrics, Mailpit, Prometheus and
+  Grafana have their own volumes. Redis uses AOF, a 64 MiB `maxmemory` limit
+  and `noeviction`. Use `docker compose -p <project>` for a separate stack or
+  to reuse the volumes of an existing Compose project.
+
+PgBouncer authenticates the `olea` account with SCRAM and uses transaction
+pooling. The pool has 12 regular and 4 reserve PostgreSQL connections for
+the application database and admits up to 100 clients. API and Celery disable
+their asyncpg and SQLAlchemy statement caches. SQLAlchemy still prepares
+statements through the PostgreSQL protocol, which PgBouncer tracks across
+transactions. Each Gunicorn worker reuses up to eight client connections to
+PgBouncer, with four extra during bursts. Celery opens connections inside each
+task's event loop. Use `COMPOSE_DATABASE_URL` for the application connection and
+`COMPOSE_MIGRATION_DATABASE_URL` for a direct migration connection. The default
+credentials are for local development.
+
+```sh
+docker compose logs -f app worker beat
+docker compose logs migrate pgbouncer
+docker compose run --rm migrate
+docker compose down
+```
+
+`docker compose run --rm migrate` is safe to repeat on an upgraded database.
+`docker compose down` preserves the named volumes. To reset a disposable test
+project, run `docker compose -p <project> down --volumes` and
+`docker image rm olea-backend:<project>`.
 
 `GET /healthcheck` returns 200 when the API process is responsive and never
 contacts dependencies. `GET /readyz` runs PostgreSQL `SELECT 1` and Redis
@@ -281,9 +320,10 @@ API metrics endpoint internal at the production ingress.
 The PostgreSQL setup container creates `olea_metrics` and grants
 `pg_read_all_stats`. Set `POSTGRES_EXPORTER_PASSWORD` in `.env`. The Celery
 exporter reports the depth of the `default` and `notifications` Redis queues
-across priority buckets and reads email and push counters from the worker's
-metrics volume. `olea_celery_broker_up` reports broker availability separately
-from exporter availability.
+across priority buckets and reads active tasks, task outcomes, and email and
+push counters from the worker's metrics volume. `olea_celery_broker_up` reports
+broker availability separately from exporter availability. Set
+`PROMETHEUS_ENVIRONMENT` to label the scraped metrics and select them in Grafana.
 
 HTTP metrics use the route template, HTTP method and response status. Unmatched
 requests share `handler="unmatched"`. Readiness, liveness and scrapes are
@@ -300,6 +340,74 @@ sum(rate(olea_http_requests_total[1m]))
 count by (handler) (olea_http_requests_total)
 histogram_quantile(0.95, sum by (handler, le) (rate(olea_http_request_duration_seconds_bucket[5m])))
 ```
+
+## Grafana dashboards and alerts
+
+Grafana generates a random initial password on a fresh volume when
+`GRAFANA_ADMIN_PASSWORD` is empty. Retrieve it locally with:
+
+```sh
+docker compose exec grafana cat /var/lib/grafana/.initial-admin-password
+```
+
+Set `GRAFANA_ADMIN_USER` to choose the initial login instead of `admin`.
+Set `GRAFANA_ADMIN_PASSWORD` before the first start to supply your own password.
+Open Grafana at `http://localhost:3001` (or set `GRAFANA_PORT`) and sign in.
+The **Olea** folder contains **Olea Operations** for HTTP, Celery, Postgres and
+Redis, and **Olea Business** for cache, accounts and delivery attempts. Both
+dashboards use the `Environment` and `Rate interval` selectors. Dashboard JSON
+and alert definitions live in `grafana/` and load from files. The administrator
+credentials initialize the Grafana data volume on first start.
+
+The provisioned rules evaluate every 30 seconds and fire when the condition
+holds for 30 seconds. They cover a 5xx share above 5%, route p95
+above 500 ms, growth of more than ten pending messages in a Celery queue over
+five minutes, and unavailable Prometheus scrape targets. Grafana sends these
+notifications through Mailpit to `GRAFANA_ALERT_RECIPIENT`.
+Open Mailpit at `http://localhost:8025` (or set `MAILPIT_WEB_PORT`).
+
+## Sentry
+
+Create a FastAPI project in your Sentry organization and put its client DSN in
+the runtime environment shared by the API, Celery worker, and beat. An empty
+`SENTRY_DSN` disables reporting. Set `SENTRY_ENVIRONMENT` to `local`, `staging`,
+or `production`. The default follows `ENVIRONMENT=production` and is `local`
+otherwise. Trace sampling defaults to 100% in `local` and `staging` and 5% in
+`production`. Set `SENTRY_TRACES_SAMPLE_RATE` to override the sampling rate.
+Error events are independent of trace sampling.
+
+Set the same `SENTRY_RELEASE` for all three services. Compose passes it as a
+build argument and the image retains it as a runtime default.
+
+```sh
+export SENTRY_RELEASE="olea-backend@$(git rev-parse --short HEAD)"
+docker compose up -d --build app worker beat
+```
+
+For a smoke check, set `SENTRY_SMOKE_ENABLED=true` in an isolated local or
+staging deployment and restart the API and worker. The flag defaults to false
+and both production settings disable the checks. Send synthetic requests only.
+
+```sh
+curl -i -X POST http://localhost:8000/_internal/sentry-smoke/api
+curl -i -X POST http://localhost:8000/_internal/sentry-smoke/worker
+```
+
+The API returns `500` and the worker dispatch returns `202`. In Sentry Issues,
+find `SentryApiSmokeError` and `SentryWorkerSmokeError` under the chosen
+environment. The worker reports once after its retry is exhausted. Check the
+file and line number in the stack, the release, and the `service` tag. Match
+each event's `request_id` to the corresponding `X-Request-ID` response header
+and API log. For the worker, open the trace to see the API request and task.
+Request bodies, headers, concrete URLs, task arguments, exception messages,
+and frame locals are excluded. Disable the smoke flag and restart when done.
+
+In Sentry **Monitors → Alerts**, create an issue alert scoped to this project
+and the `production` environment. Select **A new issue is created** and add an
+email notification for the intended member or team. Use a new issue in the
+staging environment with a temporary staging rule to verify mail delivery
+without exposing the smoke checks in production. See the
+[Sentry alert setup](https://docs.sentry.io/product/monitors-and-alerts/alerts/create-alerts/).
 
 ## Checks
 

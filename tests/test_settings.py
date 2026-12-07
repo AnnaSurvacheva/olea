@@ -1,9 +1,15 @@
-from typing import Any
+import asyncio
+from typing import Annotated, Any
 
 import pytest
+from fastapi import Depends, FastAPI
+from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr, ValidationError
+from sqlalchemy.pool import AsyncAdaptedQueuePool, NullPool
 
-from core.settings import DatabaseSettings, Settings
+from core.database import create_database_engine
+from core.settings import DatabaseSettings, Settings, get_settings
+from main import create_app
 
 
 def isolated_settings(**kwargs: Any) -> Settings:
@@ -14,12 +20,65 @@ def isolated_database_settings(**kwargs: Any) -> DatabaseSettings:
     return DatabaseSettings(**{"_env_file": None, **kwargs})
 
 
+async def test_pgbouncer_reuses_api_connections_and_leaves_task_connections_unpooled(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = isolated_database_settings(database_transaction_pooler=True)
+    api = create_database_engine(settings)
+    worker = create_database_engine(settings, use_null_pool=True)
+    captured: dict[str, Any] = {}
+
+    def record_connection(*args: Any, **kwargs: Any) -> None:
+        captured.update(kwargs)
+        raise RuntimeError("captured driver options")
+
+    try:
+        assert isinstance(api.pool, AsyncAdaptedQueuePool)
+        assert api.pool.size() == 8
+        assert isinstance(worker.pool, NullPool)
+        for engine in (api, worker):
+            captured.clear()
+            monkeypatch.setattr(
+                engine.sync_engine.dialect, "connect", record_connection
+            )
+            with pytest.raises(RuntimeError, match="captured driver options"):
+                async with engine.connect():
+                    pytest.fail("The test must not connect to the database")
+            assert captured["statement_cache_size"] == 0
+            assert captured["prepared_statement_cache_size"] == 0
+    finally:
+        await api.dispose()
+        await worker.dispose()
+
+
 def _settings(refresh_token_ttl_days: int = 30) -> Settings:
     return Settings(
         jwt_secret_key=SecretStr("test-secret-for-unit-tests-32-bytes"),
         dummy_password_hash="dummy-hash",
         refresh_token_ttl_days=refresh_token_ttl_days,
     )
+
+
+async def test_request_settings_are_isolated_without_dependency_overrides() -> None:
+    async def read_settings(app: FastAPI) -> int:
+        @app.get("/settings-test")
+        async def endpoint(settings: Annotated[Settings, Depends(get_settings)]) -> int:
+            await asyncio.sleep(0)
+            assert settings is get_settings()
+            return settings.refresh_token_ttl_days
+
+        async with AsyncClient(
+            transport=ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            return int((await client.get("/settings-test")).json())
+
+    first = create_app(_settings(refresh_token_ttl_days=2))
+    second = create_app(_settings(refresh_token_ttl_days=3))
+    original_ttl = get_settings().refresh_token_ttl_days
+    assert not first.dependency_overrides
+    assert not second.dependency_overrides
+    assert await asyncio.gather(read_settings(first), read_settings(second)) == [2, 3]
+    assert get_settings().refresh_token_ttl_days == original_ttl
 
 
 def test_refresh_token_ttl_defaults_to_30_days() -> None:
