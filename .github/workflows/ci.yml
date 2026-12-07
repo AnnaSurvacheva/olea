@@ -134,7 +134,7 @@ jobs:
           "${mailpit[@]}" .venv/bin/python -m uvicorn main:app --host 127.0.0.1 --port 18080 >test-results/api.log 2>&1 &
           api=$!
           trap 'kill "$api" "$worker" 2>/dev/null || true' EXIT
-          curl --retry 30 --retry-connrefused --retry-delay 1 --max-time 5 -fsS "$TEST_MAIL_API_URL/readyz"
+          curl --retry 30 --retry-all-errors --retry-delay 1 --retry-max-time 40 --max-time 5 -fsS "$TEST_MAIL_API_URL/readyz"
           uv run --locked pytest --cov --cov-fail-under=85 \
             --cov-report=term-missing --cov-report=xml:test-results/coverage.xml \
             --junitxml=test-results/pytest.xml
@@ -197,7 +197,7 @@ jobs:
             -e DUMMY_PASSWORD_HASH=image-liveness-only "$CI_IMAGE")"
           trap 'docker logs "$container" >scan-results/image.log 2>&1; docker rm -f "$container" >/dev/null' EXIT
           address=$(docker port "$container" 8000/tcp)
-          curl --retry 30 --retry-connrefused --retry-delay 1 --max-time 5 -fsS "http://$address/healthcheck"
+          curl --retry 30 --retry-all-errors --retry-delay 1 --retry-max-time 40 --max-time 5 -fsS "http://$address/healthcheck"
       - name: Scan the exact built image for critical vulnerabilities
         run: |
           docker save "$CI_IMAGE" -o "$RUNNER_TEMP/olea-api.tar"
@@ -260,4 +260,4 @@ jobs:
             -e JWT_SECRET_KEY=ci-only-image-liveness-key-2026 \
             -e DUMMY_PASSWORD_HASH=image-liveness-only "$image:$tag")"
           address=$(docker port "$container" 8000/tcp)
-          curl --retry 30 --retry-connrefused --retry-delay 1 --max-time 5 -fsS "http://$address/healthcheck"
+          curl --retry 30 --retry-all-errors --retry-delay 1 --retry-max-time 40 --max-time 5 -fsS "http://$address/healthcheck"
