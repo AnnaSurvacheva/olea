@@ -64,15 +64,17 @@ async def add_event(session: AsyncSession, user: UsersModel) -> NotificationEven
 
 
 @pytest.mark.integration
-async def test_device_upsert_transfers_ownership_and_delete_is_owner_only(
+async def test_device_registration_and_deletion_require_ownership(
     api: AsyncClient,
     session: AsyncSession,
     settings,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     first_user = await create_user(session, "device-owner")
+    first_user_id = first_user.id
     first = await authenticated_headers(session, settings, first_user)
     second_user = await create_user(session, "device-other")
+    second_user_id = second_user.id
     second = await authenticated_headers(session, settings, second_user)
     body = {"token": TOKENS[0].upper(), "platform": "ios", "environment": "sandbox"}
     caplog.set_level(logging.INFO, logger="main")
@@ -98,16 +100,28 @@ async def test_device_upsert_transfers_ownership_and_delete_is_owner_only(
     ).status_code == 204
     assert await session.scalar(select(func.count()).select_from(DeviceTokenModel)) == 1
 
-    moved = await api.post(
+    conflict = await api.post(
         "/devices", headers=second, json={**body, "environment": "production"}
     )
-    assert moved.status_code == 201 and moved.json()["id"] == created.json()["id"]
+    assert conflict.status_code == 409
+    assert conflict.headers["X-Error-Code"] == "conflict"
+    assert await session.scalar(select(DeviceTokenModel.user_id)) == first_user_id
+    assert (
+        await session.scalar(select(DeviceTokenModel.registration_id))
+        == registration_id
+    )
+    updated = await api.post(
+        "/devices", headers=first, json={**body, "environment": "production"}
+    )
+    assert updated.status_code == 201
+    assert updated.json() == {**created.json(), "environment": "production"}
     assert (
         await session.scalar(select(DeviceTokenModel.registration_id))
         != registration_id
     )
     assert (await api.delete(f"/devices/{TOKENS[0]}", headers=first)).status_code == 204
-    assert await session.scalar(select(DeviceTokenModel.user_id)) == second_user.id
+    assert (await api.post("/devices", headers=second, json=body)).status_code == 201
+    assert await session.scalar(select(DeviceTokenModel.user_id)) == second_user_id
     assert (
         await api.delete(f"/devices/{TOKENS[0]}", headers=second)
     ).status_code == 204
