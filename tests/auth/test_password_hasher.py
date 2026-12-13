@@ -6,6 +6,7 @@ from threading import Event, get_ident
 
 import pytest
 
+from auth.domain.exceptions import PasswordServiceBusy
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
 
 PASSWORD = "correct-horse"
@@ -119,7 +120,7 @@ async def test_cancelling_waiter_does_not_allow_a_second_argon2_operation(
         return True
 
     with ThreadPoolExecutor(max_workers=1) as executor:
-        hasher = Argon2PasswordHasher(1, 8192, 1, executor=executor)
+        hasher = Argon2PasswordHasher(1, 8192, 1, executor=executor, max_outstanding=2)
         monkeypatch.setattr(hasher, "hash", hash_password)
         monkeypatch.setattr(hasher, "verify", verify_password)
         first = asyncio.create_task(hasher.hash_in_thread(PASSWORD))
@@ -130,6 +131,8 @@ async def test_cancelling_waiter_does_not_allow_a_second_argon2_operation(
                 await first
             second = asyncio.create_task(hasher.verify_in_thread(PASSWORD, "hash"))
             assert not await asyncio.to_thread(verifying.wait, 0.05)
+            with pytest.raises(PasswordServiceBusy):
+                await hasher.verify_in_thread(PASSWORD, "hash")
         finally:
             release_hash.set()
         assert await second

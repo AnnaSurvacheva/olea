@@ -25,6 +25,7 @@ class FakeUserRepository(UserRepository):
         hashed_password: str,
         timezone: str,
         display_name: str | None = None,
+        locale: str = "en",
     ) -> User:
         async with self._lock:
             if email in self.users:
@@ -35,6 +36,7 @@ class FakeUserRepository(UserRepository):
                 email=email,
                 display_name=display_name,
                 timezone=timezone,
+                locale=locale,
                 created_at=datetime.now(UTC),
             )
             self.users[email] = user
@@ -54,6 +56,9 @@ class FakeUserRepository(UserRepository):
         raise NotImplementedError
 
     async def get_credentials_by_email(self, email: str) -> None:
+        raise NotImplementedError
+
+    async def lock_current_password(self, user_id: int, expected_hash: str) -> bool:
         raise NotImplementedError
 
     async def update_password_hash(
@@ -101,6 +106,14 @@ async def test_register_normalizes_email_hashes_password_and_uses_utc_default() 
     assert password_hasher.passwords_hashed == ["ValidPass1"]
     assert not hasattr(user, "password")
     assert not hasattr(user, "hashed_password")
+
+
+async def test_registration_preserves_selected_locale() -> None:
+    use_case = RegisterUser(FakeUserRepository(), FakePasswordHasher())
+
+    user = await use_case.execute("reader@example.com", "ValidPass1", locale="ru")
+
+    assert user.locale == "ru"
 
 
 async def test_registration_counts_only_created_accounts() -> None:

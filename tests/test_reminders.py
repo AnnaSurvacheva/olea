@@ -62,7 +62,9 @@ def redis_claims(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     redis.__aenter__.return_value = redis
     redis.set = AsyncMock(side_effect=reserve)
     redis.eval = AsyncMock(side_effect=release)
-    monkeypatch.setattr(email_delivery, "create_redis_client", lambda _: redis)
+    monkeypatch.setattr(
+        email_delivery, "create_redis_client", lambda _, **kwargs: redis
+    )
     return redis
 
 
@@ -214,7 +216,11 @@ def test_beat_uses_aligned_utc_slots_and_expiration(
     assert isinstance(options, dict)
     timer.nowfun = lambda: now
 
-    assert len(entries) == 4
+    assert len(entries) == 6
+    assert entries["cleanup-old-metadata"]["task"] == schedule.CLEANUP_METADATA
+    assert (
+        entries["dispatch-password-resets"]["task"] == schedule.DISPATCH_PASSWORD_RESETS
+    )
     assert entries["process-push-outbox"]["task"] == schedule.PROCESS_PUSH_OUTBOX
     assert kwargs["scheduled_for"]() == TICK.isoformat()
     assert options["expires"] == 60

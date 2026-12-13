@@ -1,10 +1,10 @@
 """Reusable fixtures for authentication tests."""
 
 from collections.abc import AsyncIterator, Awaitable, Callable
-from datetime import UTC, datetime, tzinfo
+from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Self
 from unittest.mock import AsyncMock
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import jwt.api_jwt
 import pytest
@@ -13,17 +13,38 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.infrastructure.jwt_service import JwtTokenService
 from auth.infrastructure.password_hasher import Argon2PasswordHasher
+from auth.infrastructure.refresh_token_service import OpaqueRefreshTokenService
+from auth.infrastructure.repositories.refresh_token_repository import (
+    SqlAlchemyRefreshTokenRepository,
+)
 from auth.presentation.rate_limit import get_rate_limiter
 from core.database import get_session
 from core.email import EMAIL_TASK
 from core.settings import Settings
-from infrastructure.tasks.email import issue_password_reset
+from infrastructure.tasks.email import acknowledge_reset_delivery, issue_password_reset
 from main import create_app
 from users.infrastructure.models import UsersModel
 
 TEST_JWT_SECRET = "auth-test-secret-not-used-by-development-or-production-0123456789"
 TEST_PASSWORD = "ValidPass1"
+
+
+async def authenticated_headers(
+    session: AsyncSession, settings: Settings, user: UsersModel
+) -> dict[str, str]:
+    family_id = str(uuid4())
+    await SqlAlchemyRefreshTokenRepository(session).create(
+        user.id,
+        OpaqueRefreshTokenService().generate().token_hash,
+        family_id,
+        str(uuid4()),
+        datetime.now(UTC) + timedelta(days=1),
+    )
+    await session.commit()
+    token = JwtTokenService(settings).issue_access(user.id, family_id)
+    return {"Authorization": f"Bearer {token}"}
 
 
 class RecordingPasswordResetEmailSender:
@@ -68,7 +89,10 @@ def auth_app(
     app.state.task_dispatcher = AsyncMock()
 
     async def override_session() -> AsyncIterator[AsyncSession]:
-        yield session
+        async with AsyncSession(
+            session.bind, expire_on_commit=False
+        ) as request_session:
+            yield request_session
 
     app.dependency_overrides[get_session] = override_session
     app.dependency_overrides[get_rate_limiter] = unlimited_rate_limiter
@@ -104,6 +128,9 @@ async def client(
             assert delivery is not None
             email, context = delivery
             await reset_email_sender.send_password_reset(email, context.url)
+            await acknowledge_reset_delivery(
+                session, int(payload["user_id"]), UUID(str(payload["request_id"]))
+            )
         return "test-task"
 
     auth_app.state.task_dispatcher.dispatch.side_effect = dispatch
@@ -140,7 +167,7 @@ def make_user(
             role="user",
         )
         session.add(user)
-        await session.flush()
+        await session.commit()
         return user
 
     return create_user

@@ -19,6 +19,7 @@ class UserChanges(TypedDict, total=False):
 
     display_name: str | None
     timezone: str
+    locale: str
 
 
 class UserRepository(Protocol):
@@ -34,6 +35,7 @@ class UserRepository(Protocol):
         hashed_password: str,
         timezone: str,
         display_name: str | None = None,
+        locale: str = "en",
     ) -> User:
         """Save a new user and return it."""
         ...
@@ -72,4 +74,8 @@ class UserRepository(Protocol):
 
         The provided password must already be securely hashed.
         """
+        ...
+
+    async def lock_current_password(self, user_id: int, expected_hash: str) -> bool:
+        """Lock the account if its current password still matches the verified hash."""
         ...

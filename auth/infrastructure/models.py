@@ -1,6 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
     DateTime,
     ForeignKey,
     Index,
@@ -85,3 +86,16 @@ class PasswordResetTokenModel(Base):
         nullable=False,
         server_default=func.now(),
     )
+
+
+class TelegramAccountModel(Base):
+    __tablename__ = "telegram_accounts"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_telegram_accounts_user_id"),)
+
+    telegram_user_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=False
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    last_auth_date: Mapped[int | None] = mapped_column(BigInteger)

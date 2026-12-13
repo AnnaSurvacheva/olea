@@ -33,7 +33,6 @@ def _make_use_case(session: AsyncSession) -> RefreshSession:
         security_event_logger=LoggingSecurityEventLogger(),
         unit_of_work=SqlAlchemyUnitOfWork(session),
         access_token_ttl_seconds=settings.access_token_ttl_minutes * 60,
-        refresh_token_ttl_days=settings.refresh_token_ttl_days,
     )
 
 
@@ -104,6 +103,7 @@ async def test_refresh_rotates_token_and_links_replacement(
     assert old_record.revoked_at is not None
     assert new_record is not None
     assert new_record.family_id == family_id
+    assert new_record.expires_at == old_record.expires_at
     assert old_record.replaced_by == new_record.jti
     assert new_record.token_hash != result.refresh_token
 

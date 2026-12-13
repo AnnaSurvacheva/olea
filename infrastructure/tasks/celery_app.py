@@ -7,6 +7,7 @@ from core.email import EMAIL_TASK
 from core.settings import Settings
 from core.task_dispatcher import PING_TASK
 from infrastructure.tasks.schedule import (
+    DISPATCH_PASSWORD_RESETS,
     PROCESS_PUSH_OUTBOX,
     SEND_REMINDER,
     periodic_schedule,
@@ -51,6 +52,7 @@ def create_celery_app(settings: Settings, *, worker: bool = True) -> Celery:
             PING_TASK: {"queue": "default"},
             SEND_REMINDER: {"queue": "notifications"},
             EMAIL_TASK: {"queue": "notifications"},
+            DISPATCH_PASSWORD_RESETS: {"queue": "notifications"},
             PROCESS_PUSH_OUTBOX: {"queue": "notifications"},
             "system.notifications.*": {"queue": "notifications"},
         },

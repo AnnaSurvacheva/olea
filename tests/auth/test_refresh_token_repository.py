@@ -74,6 +74,15 @@ async def test_find_by_hash_locks_row_until_transaction_ends(
             await other_session.scalar(statement)
         await other_session.rollback()
 
+        account_lock = (
+            select(UsersModel.id)
+            .where(UsersModel.id == user_id)
+            .with_for_update(nowait=True, key_share=True)
+        )
+        with pytest.raises(DBAPIError):
+            await other_session.scalar(account_lock)
+        await other_session.rollback()
+
         await session.commit()
         assert await other_session.scalar(statement) is not None
         await other_session.rollback()

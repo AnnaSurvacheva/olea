@@ -14,6 +14,7 @@ from core.task_dispatcher import PING_TASK
 from infrastructure.redis.client import create_redis_client
 from infrastructure.tasks.base import ReliableTask, run_async
 from infrastructure.tasks.database import task_sessions
+from observability.celery_metrics import BEAT_HEARTBEAT
 
 logger = get_task_logger(__name__)
 
@@ -92,6 +93,8 @@ def ping(
         # loss. Retrying lets it reclaim the lease if its old owner died.
         logger.info("ping lease busy task_id=%s attempt=%s", request.id, attempt)
         raise self.retry(exc=PingLeaseBusy(), countdown=LEASE_SECONDS)
+    if result == "pong" and idempotency_key.startswith("beat-"):
+        BEAT_HEARTBEAT.set_to_current_time()
     logger.info(
         "ping finished task_id=%s attempt=%s result=%s", request.id, attempt, result
     )

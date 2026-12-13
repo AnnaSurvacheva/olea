@@ -51,19 +51,45 @@ if [[ ! "$candidate" =~ ^[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]]; then
 fi
 export OLEA_IMAGE="$candidate"
 
-"${compose[@]}" up -d --wait --wait-timeout "$wait_timeout" postgres pgbouncer redis
+"${compose[@]}" up -d --wait --wait-timeout "$wait_timeout" \
+  postgres redis redis-cache redis-security
+"${compose[@]}" exec -T --user postgres postgres psql -X -U olea -d olea \
+  -f /opt/olea/postgres-roles.sql
+"${compose[@]}" exec -T --user postgres postgres psql -X -U olea -d olea \
+  -f /opt/olea/init-postgres-exporter.sql
+"${compose[@]}" up -d --wait --wait-timeout "$wait_timeout" pgbouncer
+
+legacy_journal_schema="$("${compose[@]}" exec -T --user postgres postgres psql \
+  -X -A -t -U olea -d olea -v ON_ERROR_STOP=1 -c "
+    SELECT EXISTS (
+      SELECT FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'entry_idempotency_keys'
+        AND column_name = 'response'
+    )")"
+if [[ "$legacy_journal_schema" == t ]]; then
+  "${compose[@]}" stop caddy app beat worker
+  "$deploy_dir/backup.sh"
+  if [[ -f "$state_file" ]]; then
+    mv -f -- "$state_file" "$deploy_state_dir/pre-journal-privacy-image"
+    previous=""
+  fi
+fi
+
 "${compose[@]}" run --rm --no-deps migrate
+"${compose[@]}" exec -T --user postgres postgres psql -X -U olea -d olea \
+  -v ON_ERROR_STOP=1 -c 'REVOKE ALL ON TABLE public.alembic_version FROM olea_app'
 
 activate() {
   "${compose[@]}" up -d --wait --wait-timeout "$wait_timeout" --no-deps app worker beat &&
     "${compose[@]}" exec -T app python -c \
       "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/readyz', timeout=5).close()" &&
-    "${compose[@]}" up -d --wait --wait-timeout "$wait_timeout" --no-deps caddy prometheus
+    "${compose[@]}" up -d --wait --wait-timeout "$wait_timeout" --no-deps \
+      caddy prometheus celery-exporter redis-exporter postgres-exporter
 }
 
 if ! activate; then
   printf 'Activation failed for %s\n' "$candidate" >&2
-  if [[ -n "$previous" ]]; then
+  if [[ -n "$previous" && "$legacy_journal_schema" != t ]]; then
     export OLEA_IMAGE="$previous"
     if activate; then
       printf 'Restored application services at %s\n' "$previous" >&2
@@ -71,7 +97,10 @@ if ! activate; then
       printf 'Rollback failed for %s\n' "$previous" >&2
     fi
   else
-    "${compose[@]}" stop app worker beat
+    "${compose[@]}" stop caddy app beat worker
+    if [[ "$legacy_journal_schema" == t ]]; then
+      printf 'The journal schema changed. Deploy a compatible release or use the pre-upgrade backup.\n' >&2
+    fi
   fi
   exit 1
 fi

@@ -7,13 +7,19 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from auth.infrastructure.jwt_service import JwtTokenService
+from auth.infrastructure.password_hasher import Argon2PasswordHasher
+from auth.presentation.rate_limit import get_rate_limiter
 from core.cache import CacheAside
 from core.database import get_session
 from core.dates import utc_now
 from core.settings import get_settings
 from main import create_app
 from questions.infrastructure.models import QuestionModel
+from tests.auth.conftest import (
+    TEST_PASSWORD,
+    authenticated_headers,
+    unlimited_rate_limiter,
+)
 from tests.test_cache_aside import BufferStore
 from users.infrastructure.models import UsersModel
 
@@ -22,7 +28,12 @@ NOW = datetime(2040, 6, 4, 23, 50, tzinfo=UTC)
 
 @pytest.fixture
 async def cached_api(session: AsyncSession):
-    owner = UsersModel(email="cache-owner@example.com", role="user")
+    hasher = Argon2PasswordHasher(time_cost=1, memory_cost=8192, parallelism=1)
+    owner = UsersModel(
+        email="cache-owner@example.com",
+        role="user",
+        hashed_password=hasher.hash(TEST_PASSWORD),
+    )
     other = UsersModel(email="cache-other@example.com", role="user")
     session.add_all([owner, other])
     await session.commit()
@@ -31,21 +42,21 @@ async def cached_api(session: AsyncSession):
     cache_store = BufferStore()
     app.state.cache = CacheAside(cache_store, wait_seconds=0.2, lock_seconds=3)
     sessions = async_sessionmaker(session.bind, expire_on_commit=False)
-    tokens = JwtTokenService(settings)
 
     async def db() -> AsyncIterator[AsyncSession]:
         async with sessions() as value:
             yield value
 
-    def auth(user: UsersModel) -> dict[str, str]:
-        return {"Authorization": f"Bearer {tokens.issue_access(user.id)}"}
+    owner_headers = await authenticated_headers(session, settings, owner)
+    other_headers = await authenticated_headers(session, settings, other)
 
     app.dependency_overrides[get_session] = db
+    app.dependency_overrides[get_rate_limiter] = unlimited_rate_limiter
     app.dependency_overrides[utc_now] = lambda: NOW
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as http:
-        yield http, auth(owner), auth(other), cache_store
+        yield http, owner_headers, other_headers, cache_store
 
 
 @pytest.mark.integration
@@ -78,7 +89,11 @@ async def test_profile_revision_after_update_and_deletion_even_if_redis_is_down(
         assert fresh.json()["timezone"] == "Asia/Tokyo"
         assert (await http.get("/users/me", headers=owner)).json() == fresh.json()
         assert len(store.values) == 2
-        assert (await http.delete("/users/me", headers=owner)).status_code == 204
+        assert (
+            await http.request(
+                "DELETE", "/users/me", headers=owner, json={"password": TEST_PASSWORD}
+            )
+        ).status_code == 204
         assert (await http.get("/users/me", headers=owner)).status_code == 401
         assert list(store.values) == [old_key]
     assert "cache_hit kind=profile count=2" in caplog.text

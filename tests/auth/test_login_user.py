@@ -5,6 +5,7 @@ from pydantic import SecretStr
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.domain.entities.access_session import AccessSession
 from auth.domain.entities.login_result import LoginResult
 from auth.domain.entities.refresh_token import GeneratedRefreshToken, RefreshToken
 from auth.domain.entities.user_credentials import UserCredentials
@@ -52,12 +53,20 @@ class FakeUserRepository(UserRepository):
         """Record the new hash requested by a login use case."""
         self.updated_password_hash = (user_id, hashed_password)
 
+    async def lock_current_password(self, user_id: int, expected_hash: str) -> bool:
+        return (
+            self.credentials is not None
+            and self.credentials.user.id == user_id
+            and self.credentials.hashed_password == expected_hash
+        )
+
     async def create(
         self,
         email: str,
         hashed_password: str,
         timezone: str,
         display_name: str | None = None,
+        locale: str = "en",
     ) -> User:
         """Reject unused user creation in login tests."""
         raise NotImplementedError
@@ -113,14 +122,13 @@ class FakeTokenService(TokenService):
         """Track access-token issuance in unit tests."""
         self.issued_user_ids: list[int] = []
 
-    def issue_access(self, user_id: int) -> str:
+    def issue_access(self, user_id: int, family_id: str) -> str:
         """Return a deterministic token for a user."""
         self.issued_user_ids.append(user_id)
         return f"token-for:{user_id}"
 
-    def decode_access(self, token: str) -> int:
-        """Decode a deterministic test token."""
-        return int(token.removeprefix("token-for:"))
+    def decode_access(self, token: str) -> AccessSession:
+        raise NotImplementedError
 
 
 class FakeRefreshTokenRepository(RefreshTokenRepository):
@@ -320,6 +328,29 @@ async def test_login_rehashes_password_when_hash_is_outdated() -> None:
 
 
 @pytest.mark.asyncio
+async def test_login_rejects_credentials_changed_during_verification() -> None:
+    repository = FakeUserRepository(make_credentials())
+
+    class ResetDuringVerification(FakePasswordHasher):
+        async def verify_in_thread(self, password: str, hashed_password: str) -> bool:
+            repository.credentials = make_credentials("replacement-password-hash")
+            return True
+
+    token_service = FakeTokenService()
+    use_case = make_login_use_case(
+        repository,
+        ResetDuringVerification(password_is_valid=True, needs_rehash=True),
+        token_service,
+    )
+
+    with pytest.raises(InvalidCredentials):
+        await use_case.execute("user@example.com", "old-password")
+
+    assert repository.updated_password_hash is None
+    assert token_service.issued_user_ids == []
+
+
+@pytest.mark.asyncio
 async def test_login_route_returns_token_response() -> None:
     """Return the public token response from the login route."""
 
@@ -363,7 +394,8 @@ async def test_login_persists_only_refresh_token_hash(
         role="user",
     )
     session.add(user)
-    await session.flush()
+    await session.commit()
+    user_id = user.id
 
     settings = Settings(
         jwt_secret_key=SecretStr("test-secret-for-unit-tests-32-bytes"),
@@ -384,7 +416,7 @@ async def test_login_persists_only_refresh_token_hash(
 
     result = await use_case.execute("login-refresh@example.com", "password")
     stored_token = await session.scalar(
-        select(RefreshTokenModel).where(RefreshTokenModel.user_id == user.id)
+        select(RefreshTokenModel).where(RefreshTokenModel.user_id == user_id)
     )
 
     assert result.refresh_token

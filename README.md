@@ -2,6 +2,8 @@
 
 Backend API for a self-discovery and daily reflection application built with FastAPI.
 
+The [Olea Telegram Mini App](frontend/README.md) lives in `frontend/` and uses this API.
+
 Refresh tokens are opaque random values; only their SHA-256 hex digests are stored
 in `refresh_tokens.token_hash`. Their lifetime is configured with
 `REFRESH_TOKEN_TTL_DAYS` (default: 30 days).

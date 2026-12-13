@@ -8,8 +8,9 @@ from sqlalchemy import (
     Index,
     String,
     Text,
+    func,
 )
-from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR
+from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from core.database import Base
@@ -45,6 +46,10 @@ class EntryModel(Base):
 
 class EntryRequestModel(Base):
     __tablename__ = "entry_idempotency_keys"
+    __table_args__ = (
+        Index("ix_entry_idempotency_entry", "entry_id"),
+        Index("ix_entry_idempotency_created", "created_at"),
+    )
 
     user_id: Mapped[int] = mapped_column(
         ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
@@ -53,4 +58,9 @@ class EntryRequestModel(Base):
         String(MAX_IDEMPOTENCY_KEY_LENGTH), primary_key=True
     )
     request_hash: Mapped[str] = mapped_column(String(64))
-    response: Mapped[dict[str, str | int] | None] = mapped_column(JSONB)
+    entry_id: Mapped[int | None] = mapped_column(
+        ForeignKey("entries.id", name="fk_entry_idempotency_entry", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )

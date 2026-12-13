@@ -26,6 +26,7 @@ class DatabaseSettings(BaseSettings):
     database_transaction_pooler: bool = False
     database_pool_size: int = Field(default=8, ge=1)
     database_max_overflow: int = Field(default=4, ge=0)
+    database_pool_timeout: float = Field(default=2, gt=0, le=30)
 
 
 class Settings(BaseSettings):
@@ -58,6 +59,9 @@ class Settings(BaseSettings):
     password_reset_token_ttl_minutes: int = Field(default=30, gt=0)
     password_reset_url: str = "http://localhost:3000/reset-password"
 
+    telegram_bot_token: SecretStr | None = None
+    telegram_init_data_max_age_seconds: int = Field(default=300, ge=30, le=900)
+
     dummy_password_hash: str
 
     smtp_host: str | None = None
@@ -79,6 +83,7 @@ class Settings(BaseSettings):
     max_request_body_bytes: int = Field(default=1_048_576, gt=0, le=16_777_216)
 
     redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    redis_security_url: SecretStr | None = None
     celery_broker_url: SecretStr = SecretStr("redis://localhost:6379/1")
     celery_result_backend: SecretStr = SecretStr("redis://localhost:6379/2")
     reminder_tick_seconds: int = Field(default=60, ge=1, le=3600)
@@ -124,9 +129,13 @@ class Settings(BaseSettings):
             and self.sentry_deployment != "production"
         )
 
-    @field_validator("redis_url", "celery_broker_url", "celery_result_backend")
+    @field_validator(
+        "redis_url", "redis_security_url", "celery_broker_url", "celery_result_backend"
+    )
     @classmethod
-    def validate_redis_url(cls, url: SecretStr) -> SecretStr:
+    def validate_redis_url(cls, url: SecretStr | None) -> SecretStr | None:
+        if url is None:
+            return None
         raw = url.get_secret_value()
         message = "Redis URL must use redis:// or rediss:// with host and optional DB"
         try:
@@ -185,6 +194,11 @@ class Settings(BaseSettings):
             ):
                 raise ValueError("Mail web URL must be a trusted web URL")
         if self.environment == "production":
+            if any(
+                urlsplit(origin).scheme != "https"
+                for origin in self.cors_allowed_origins
+            ):
+                raise ValueError("Production CORS origins require HTTPS")
             secret = self.jwt_secret_key.get_secret_value()
             if (
                 len(secret.encode()) < 32

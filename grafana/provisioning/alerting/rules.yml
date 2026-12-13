@@ -120,3 +120,80 @@ groups:
               conditions:
                 - <<: *threshold_condition
                   evaluator: {type: lt, params: [1]}
+
+      - uid: olea-beat-heartbeat-stale
+        title: No completed Celery schedule heartbeat
+        condition: B
+        for: 10m
+        noDataState: Alerting
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: No scheduled heartbeat completed within ten minutes.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: time() - (max(olea_celery_beat_last_completed_timestamp_seconds{job="celery"}) or vector(0))
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [600]}
+
+      - uid: olea-redis-unavailable
+        title: Redis exporter cannot reach a configured instance
+        condition: B
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: Redis failed its instance probe while Prometheus could reach the exporter.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: redis_up{job="redis"}
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: lt, params: [1]}
+
+      - uid: olea-redis-critical-memory
+        title: A durable Redis instance is approaching its memory limit
+        condition: B
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: Redis queue or authentication state exceeds 80% of its configured memory ceiling.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: >-
+                redis_memory_used_bytes{job="redis",instance=~"redis://redis(-security)?:6379"}
+                / clamp_min(redis_memory_max_bytes{job="redis",instance=~"redis://redis(-security)?:6379"}, 1)
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [0.8]}

@@ -10,14 +10,22 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
 from redis.asyncio import Redis
 from redis.exceptions import ConnectionError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.domain.entities.login_result import LoginResult
-from auth.presentation.dependencies import get_login_user, get_register_user
+from auth.infrastructure.password_hasher import Argon2PasswordHasher
+from auth.presentation.dependencies import (
+    get_login_user,
+    get_register_user,
+    get_request_password_reset,
+    get_reset_password,
+)
 from core.settings import Settings
 from infrastructure.redis.cache import RedisCacheStore
 from infrastructure.redis.client import RedisClient, create_redis_client
 from infrastructure.redis.rate_limit import RedisRateLimiter
 from main import create_app
+from users.infrastructure.models import UsersModel
 
 
 def auth_rate_settings() -> Settings:
@@ -135,6 +143,78 @@ async def test_real_redis_counter_is_atomic_under_concurrency(
 
 
 @pytest.mark.integration
+async def test_reset_limits_follow_the_account_and_token_across_ips(
+    live_rate_redis: Redis,
+) -> None:
+    app = create_app(auth_rate_settings())
+    app.state.rate_limiter = RedisRateLimiter(live_rate_redis)
+    request_reset, confirm_reset = AsyncMock(), AsyncMock()
+    app.dependency_overrides[get_request_password_reset] = lambda: request_reset
+    app.dependency_overrides[get_reset_password] = lambda: confirm_reset
+    for index in range(1, 7):
+        async with AsyncClient(
+            transport=ASGITransport(app=app, client=(f"192.0.2.{index}", 8888)),
+            base_url="http://test",
+        ) as client:
+            requested = await client.post(
+                "/auth/password-reset/request",
+                json={"email": "reset@example.com"},
+            )
+            confirmed = await client.post(
+                "/auth/password-reset/confirm",
+                json={"token": "opaque-test-token", "new_password": "TestPassword123"},
+            )
+        assert requested.status_code == (202 if index <= 3 else 429)
+        assert confirmed.status_code == (200 if index <= 5 else 429)
+    assert request_reset.execute.await_count == 3
+    assert confirm_reset.execute.await_count == 5
+
+
+@pytest.mark.integration
+async def test_admin_session_is_revoked_and_has_a_separate_login_limit(
+    live_rate_redis: Redis, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = auth_rate_settings().model_copy(
+        update={"argon2_time_cost": 1, "argon2_memory_cost": 8192}
+    )
+    password = "TestPassword123"
+    hasher = Argon2PasswordHasher(time_cost=1, memory_cost=8192, parallelism=1)
+    email = "admin-integration@example.com"
+    session.add(
+        UsersModel(email=email, role="admin", hashed_password=hasher.hash(password))
+    )
+    await session.commit()
+    monkeypatch.setattr(
+        "core.admin.AsyncSessionLocal",
+        lambda: AsyncSession(session.bind, expire_on_commit=False),
+    )
+    app = create_app(settings)
+    app.state.rate_limiter = RedisRateLimiter(live_rate_redis)
+    app.state.security_redis = RedisClient(live_rate_redis, cooldown_seconds=5)
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app, client=("192.0.2.98", 8888)),
+        base_url="http://test",
+    ) as client:
+        body = {"username": email, "password": password}
+        signed_in = await client.post("/admin/login", data=body)
+        assert signed_in.status_code == 302
+        admin_cookie = client.cookies.get("olea_admin")
+        assert admin_cookie is not None
+        assert (await client.get("/admin/")).status_code == 200
+        assert (await client.get("/admin/logout")).status_code == 302
+        client.cookies.set("olea_admin", admin_cookie, path="/admin")
+        assert (await client.get("/admin/")).status_code == 302
+
+        for _ in range(4):
+            result = await client.post(
+                "/admin/login", data={**body, "password": "IncorrectPassword123"}
+            )
+            assert result.status_code == 400
+        assert (await client.post("/admin/login", data=body)).status_code == 429
+
+
+@pytest.mark.integration
 async def test_real_redis_old_lock_owner_cannot_overwrite_or_delete_successor(
     live_rate_redis: Redis,
 ) -> None:
@@ -184,7 +264,9 @@ async def test_login_fails_closed_before_use_case_when_redis_is_unavailable(
     assert response.status_code == 503
     assert response.json() == {"detail": "Authentication temporarily unavailable"}
     assert response.headers["retry-after"] == "5"
-    assert response.headers["access-control-expose-headers"] == "Retry-After"
+    assert set(
+        response.headers["access-control-expose-headers"].lower().split(", ")
+    ) == {"retry-after", "x-error-code", "x-request-id"}
     use_case.execute.assert_not_awaited()
     assert "secret-sentinel" not in caplog.text + response.text
 

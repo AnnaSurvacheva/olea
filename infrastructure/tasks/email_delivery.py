@@ -49,17 +49,23 @@ async def claim_delivery(
     key: str,
     ttl_seconds: int,
     send: Callable[[], Awaitable[SendResult]],
+    *,
+    release_after_send: bool = False,
 ) -> SendResult:
     owner = uuid4().hex
-    async with create_redis_client(settings) as redis:
+    async with create_redis_client(settings, security=True) as redis:
         try:
             if not await redis.set(key, owner, nx=True, ex=ttl_seconds):
                 return "duplicate"
         except RedisError:
             return "redis_unavailable"
+        release = release_after_send
         try:
             return await send()
         except TemporaryEmailError:
-            with suppress(RedisError):
-                await redis.eval(_RELEASE, 1, key, owner)
+            release = True
             raise
+        finally:
+            if release:
+                with suppress(RedisError):
+                    await redis.eval(_RELEASE, 1, key, owner)

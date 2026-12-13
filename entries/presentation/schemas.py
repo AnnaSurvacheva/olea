@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from core.pagination import MAX_CURSOR_LENGTH, MAX_PAGE_SIZE
 from entries.domain.entry import MAX_ENTRY_LENGTH
@@ -32,6 +32,14 @@ class EntryResponse(BaseModel):
     text: EntryText = Field(repr=False)
     created_at: datetime
     updated_at: datetime
+
+
+class CreateEntryRequest(WriteEntry):
+    expected_question_id: int | None = Field(default=None, ge=1, le=2**31 - 1)
+
+
+class UpdateEntryRequest(WriteEntry):
+    expected_updated_at: AwareDatetime | None = None
 
 
 class EntryPage(BaseModel):

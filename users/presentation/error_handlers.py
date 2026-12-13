@@ -30,7 +30,6 @@ def register_user_error_handlers(app: FastAPI) -> None:
                         "type": "invalid_timezone",
                         "loc": ["body", "timezone"],
                         "msg": str(error),
-                        "input": error.value,
                     }
                 ]
             },

@@ -1,6 +1,16 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import delete, func, literal_column, select, tuple_, update
+from sqlalchemy import (
+    Date,
+    and_,
+    cast,
+    delete,
+    func,
+    literal_column,
+    select,
+    tuple_,
+    update,
+)
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -51,13 +61,27 @@ class SqlAlchemyEntryRepository:
         return to_entry(row) if row is not None else None
 
     async def update(
-        self, user_id: int, entry_id: int, text: str, now: datetime
+        self,
+        user_id: int,
+        entry_id: int,
+        text: str,
+        now: datetime,
+        *,
+        expected_updated_at: datetime | None = None,
     ) -> Entry | None:
+        query = update(EntryModel).where(
+            EntryModel.user_id == user_id, EntryModel.id == entry_id
+        )
+        if expected_updated_at is not None:
+            query = query.where(EntryModel.updated_at == expected_updated_at)
         row = await self.session.scalar(
-            update(EntryModel)
-            .where(EntryModel.user_id == user_id, EntryModel.id == entry_id)
-            .values(text=text, updated_at=now)
-            .returning(EntryModel)
+            query.values(
+                text=text,
+                updated_at=func.greatest(
+                    now,
+                    EntryModel.updated_at + literal_column("INTERVAL '1 microsecond'"),
+                ),
+            ).returning(EntryModel)
         )
         return to_entry(row) if row is not None else None
 
@@ -70,7 +94,15 @@ class SqlAlchemyEntryRepository:
         return deleted_id is not None
 
     async def list(
-        self, user_id: int, limit: int, before: PageKey | None, search: str | None
+        self,
+        user_id: int,
+        limit: int,
+        before: PageKey | None,
+        search: str | None,
+        *,
+        start_at: datetime | None = None,
+        stop_at: datetime | None = None,
+        question_id: int | None = None,
     ) -> list[Entry]:
         query = select(
             EntryModel.id,
@@ -79,6 +111,12 @@ class SqlAlchemyEntryRepository:
             EntryModel.created_at,
             EntryModel.updated_at,
         ).where(EntryModel.user_id == user_id)
+        if start_at is not None:
+            query = query.where(EntryModel.created_at >= start_at)
+        if stop_at is not None:
+            query = query.where(EntryModel.created_at < stop_at)
+        if question_id is not None:
+            query = query.where(EntryModel.question_id == question_id)
         if before is not None:
             query = query.where(tuple_(EntryModel.created_at, EntryModel.id) < before)
         if search is not None:
@@ -103,6 +141,21 @@ class SqlAlchemyEntryRepository:
             for row in rows
         ]
 
+    async def count_days(
+        self, user_id: int, timezone: str, start_at: datetime, stop_at: datetime
+    ) -> dict[date, int]:
+        day = cast(func.timezone(timezone, EntryModel.created_at), Date)
+        rows = await self.session.execute(
+            select(day, func.count())
+            .where(
+                EntryModel.user_id == user_id,
+                EntryModel.created_at >= start_at,
+                EntryModel.created_at < stop_at,
+            )
+            .group_by(day)
+        )
+        return {date_key: count for date_key, count in rows}
+
 
 class SqlAlchemyEntryRequestRepository:
     def __init__(self, session: AsyncSession) -> None:
@@ -112,7 +165,7 @@ class SqlAlchemyEntryRequestRepository:
         self, user_id: int, key: str, request_hash: str
     ) -> StoredEntryRequest | None:
         # A concurrent retry waits for the first transaction. The reservation,
-        # entry and response are committed together, including after a retry.
+        # entry and reference are committed together, including after a retry.
         reserved = await self.session.scalar(
             insert(EntryRequestModel)
             .values(user_id=user_id, key=key, request_hash=request_hash)
@@ -122,33 +175,27 @@ class SqlAlchemyEntryRequestRepository:
         if reserved is not None:
             return None
 
-        row = await self.session.get(EntryRequestModel, (user_id, key))
-        if row is None or row.response is None:
-            raise RuntimeError("Idempotency record is missing its committed response")
-        data = row.response
-        return StoredEntryRequest(
-            request_hash=row.request_hash,
-            entry=Entry(
-                user_id=user_id,
-                id=int(data["id"]),
-                question_id=int(data["question_id"]),
-                text=str(data["text"]),
-                created_at=datetime.fromisoformat(str(data["created_at"])),
-                updated_at=datetime.fromisoformat(str(data["updated_at"])),
-            ),
-        )
+        stored_hash, entry = (
+            await self.session.execute(
+                select(EntryRequestModel.request_hash, EntryModel)
+                .outerjoin(
+                    EntryModel,
+                    and_(
+                        EntryModel.id == EntryRequestModel.entry_id,
+                        EntryModel.user_id == EntryRequestModel.user_id,
+                    ),
+                )
+                .where(
+                    EntryRequestModel.user_id == user_id,
+                    EntryRequestModel.key == key,
+                )
+            )
+        ).one()
+        return StoredEntryRequest(stored_hash, to_entry(entry) if entry else None)
 
-    async def save_response(self, user_id: int, key: str, entry: Entry) -> None:
+    async def attach_entry(self, user_id: int, key: str, entry_id: int) -> None:
         await self.session.execute(
             update(EntryRequestModel)
             .where(EntryRequestModel.user_id == user_id, EntryRequestModel.key == key)
-            .values(
-                response={
-                    "id": entry.id,
-                    "question_id": entry.question_id,
-                    "text": entry.text,
-                    "created_at": entry.created_at.isoformat(),
-                    "updated_at": entry.updated_at.isoformat(),
-                }
-            )
+            .values(entry_id=entry_id)
         )

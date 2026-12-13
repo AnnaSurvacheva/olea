@@ -1,11 +1,12 @@
 from datetime import date, datetime, timedelta
+from math import ceil
 from typing import Literal
 from urllib.parse import urlencode, urlsplit, urlunsplit
 from uuid import UUID
 
 from celery import shared_task  # type: ignore[import-untyped]
 from celery.utils.log import get_task_logger  # type: ignore[import-untyped]
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,6 +30,7 @@ from infrastructure.tasks.base import ReliableTask, run_async
 from infrastructure.tasks.database import task_sessions
 from infrastructure.tasks.email_delivery import SendResult, claim_delivery, send_email
 from infrastructure.tasks.reminders import deliver_reminder
+from infrastructure.tasks.schedule import DISPATCH_PASSWORD_RESETS
 from users.infrastructure.models import UsersModel
 
 logger = get_task_logger(__name__)
@@ -40,8 +42,10 @@ async def issue_password_reset(
 ) -> tuple[str, PasswordResetContext] | None:
     now = utc_now()
     ttl = timedelta(minutes=settings.password_reset_token_ttl_minutes)
-    recipient = await session.scalar(
-        select(UsersModel.email)
+    recipients = await session.execute(
+        select(
+            UsersModel.email, UsersModel.locale, UsersModel.password_reset_requested_at
+        )
         .where(
             UsersModel.id == user_id,
             UsersModel.password_reset_request_id == request_id,
@@ -49,21 +53,38 @@ async def issue_password_reset(
         )
         .with_for_update()
     )
-    if recipient is None:
+    recipient = recipients.one_or_none()
+    if recipient is None or recipient.password_reset_requested_at is None:
         return None
 
-    generated = OpaquePasswordResetTokenService().generate()
+    expires_at = recipient.password_reset_requested_at + ttl
+    generated = OpaquePasswordResetTokenService().for_request(
+        request_id, settings.jwt_secret_key.get_secret_value()
+    )
     await SqlAlchemyPasswordResetTokenRepository(session).create(
-        user_id, generated.token_hash, now + ttl, now
+        user_id, generated.token_hash, expires_at
     )
     await session.commit()
     url = urlsplit(settings.password_reset_url)
     reset_url = urlunsplit(
         url._replace(query=urlencode({"token": generated.plain_token}))
     )
-    return recipient, PasswordResetContext(
-        reset_url, settings.password_reset_token_ttl_minutes
+    return recipient.email, PasswordResetContext(
+        reset_url, ceil((expires_at - now).total_seconds() / 60), recipient.locale
     )
+
+
+async def acknowledge_reset_delivery(
+    session: AsyncSession, user_id: int, request_id: UUID
+) -> None:
+    await session.execute(
+        update(UsersModel)
+        .where(
+            UsersModel.id == user_id, UsersModel.password_reset_request_id == request_id
+        )
+        .values(password_reset_request_id=None, password_reset_requested_at=None)
+    )
+    await session.commit()
 
 
 async def deliver_reset(
@@ -80,21 +101,70 @@ async def deliver_reset(
         if delivery is None:
             return "skipped"
         recipient, context = delivery
-        return await send_email(settings, recipient, render_email(context))
+        result = await send_email(settings, recipient, render_email(context))
+        async with task_sessions() as sessions, sessions() as session:
+            await acknowledge_reset_delivery(session, user_id, request_id)
+        return result
 
-    return await claim_delivery(
+    result = await claim_delivery(
         settings,
         f"olea:email:reset:{request_id}",
-        settings.password_reset_token_ttl_minutes * 60,
+        30,
         send,
+        release_after_send=True,
     )
+    if result == "redis_unavailable":
+        raise TemporaryEmailError("Password reset delivery lease unavailable")
+    return result
+
+
+async def pending_password_resets(
+    session: AsyncSession, settings: Settings
+) -> list[tuple[int, UUID]]:
+    now = utc_now()
+    requests = await session.execute(
+        select(UsersModel.id, UsersModel.password_reset_request_id)
+        .where(
+            UsersModel.password_reset_request_id.is_not(None),
+            UsersModel.password_reset_requested_at
+            > now - timedelta(minutes=settings.password_reset_token_ttl_minutes),
+            UsersModel.password_reset_requested_at <= now - timedelta(seconds=30),
+        )
+        .order_by(UsersModel.password_reset_requested_at, UsersModel.id)
+        .limit(128)
+    )
+    return [(user_id, request_id) for user_id, request_id in requests if request_id]
+
+
+async def load_pending_password_resets(settings: Settings) -> list[tuple[int, UUID]]:
+    async with task_sessions() as sessions, sessions() as session:
+        return await pending_password_resets(session, settings)
+
+
+@shared_task(name=DISPATCH_PASSWORD_RESETS, base=ReliableTask)  # type: ignore[untyped-decorator]
+def dispatch_password_resets() -> int:
+    pending = run_async(load_pending_password_resets(get_settings()))
+    for user_id, request_id in pending:
+        email_send.apply_async(
+            kwargs={
+                "kind": "password_reset",
+                "user_id": user_id,
+                "request_id": str(request_id),
+            },
+            retry=False,
+            expires=60,
+            ignore_result=True,
+        )
+    return len(pending)
 
 
 async def deliver_welcome(settings: Settings, user_id: int) -> SendResult:
     async with task_sessions() as sessions, sessions() as session:
         row = (
             await session.execute(
-                select(UsersModel.email, UsersModel.display_name).where(
+                select(
+                    UsersModel.email, UsersModel.display_name, UsersModel.locale
+                ).where(
                     UsersModel.id == user_id,
                     UsersModel.created_at > utc_now() - timedelta(seconds=WELCOME_TTL),
                 )
@@ -104,7 +174,7 @@ async def deliver_welcome(settings: Settings, user_id: int) -> SendResult:
         return "skipped"
 
     async def send() -> SendResult:
-        context = WelcomeContext(row.display_name, mail_web_url(settings))
+        context = WelcomeContext(row.display_name, mail_web_url(settings), row.locale)
         return await send_email(settings, row.email, render_email(context))
 
     return await claim_delivery(

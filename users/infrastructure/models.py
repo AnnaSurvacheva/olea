@@ -12,6 +12,12 @@ class UsersModel(Base):
 
     __table_args__ = (
         Index("ix_users_email_lower", func.lower(text("email")), unique=True),
+        Index(
+            "ix_users_pending_password_reset",
+            "password_reset_requested_at",
+            "id",
+            postgresql_where=text("password_reset_request_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(
@@ -46,6 +52,7 @@ class UsersModel(Base):
         nullable=False,
         server_default="UTC",
     )
+    locale: Mapped[str] = mapped_column(String(35), nullable=False, server_default="en")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,

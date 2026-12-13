@@ -2,6 +2,7 @@ from auth.domain.email import email_normalization
 from auth.domain.password import validate_password
 from auth.domain.ports import PasswordHasher
 from core.email import EmailEvents, UserRegistered
+from core.localization import DEFAULT_LOCALE
 from observability.metrics import REGISTRATIONS
 from users.domain.entities.user import User
 from users.domain.repositories import UserRepository
@@ -25,6 +26,7 @@ class RegisterUser:
         password: str,
         timezone: str = "UTC",
         display_name: str | None = None,
+        locale: str = DEFAULT_LOCALE,
     ) -> User:
         normalized_email = email_normalization(email)
 
@@ -38,6 +40,7 @@ class RegisterUser:
             hashed_password=hashed_password,
             timezone=timezone,
             display_name=display_name,
+            **({"locale": locale} if locale != DEFAULT_LOCALE else {}),
         )
         REGISTRATIONS.inc()
         if self.email_events is not None:

@@ -1,5 +1,12 @@
 {
 	email {$DEPLOY_ACME_EMAIL}
+	servers {
+		timeouts {
+			read_header 5s
+			read_body 15s
+			idle 60s
+		}
+	}
 }
 
 {$DEPLOY_DOMAIN} {
@@ -8,7 +15,7 @@
 		-Server
 	}
 
-	@metrics path /metrics /metrics/*
-	respond @metrics 404
+	@internal path /metrics /metrics/* /readyz /readyz/* /admin /admin/* /questions/create /questions/create/*
+	respond @internal 404
 	reverse_proxy app:8000
 }

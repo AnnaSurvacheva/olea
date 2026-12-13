@@ -25,7 +25,7 @@ class Entry:
 @dataclass(frozen=True)
 class StoredEntryRequest:
     request_hash: str
-    entry: Entry
+    entry: Entry | None
 
 
 class EntryNotFound(Exception):
@@ -33,4 +33,12 @@ class EntryNotFound(Exception):
 
 
 class EntryRequestConflict(Exception):
+    pass
+
+
+class EntryQuestionChanged(Exception):
+    pass
+
+
+class EntryVersionConflict(Exception):
     pass

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from auth.domain.entities.refresh_token import RefreshToken
 from auth.domain.repositories import RefreshTokenRepository
 from auth.infrastructure.models import RefreshTokenModel
+from users.infrastructure.models import UsersModel
 
 
 class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
@@ -48,7 +49,16 @@ class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
         return self._to_entity(model)
 
     async def get_by_hash_for_update(self, token_hash: str) -> RefreshToken | None:
-        """Find and lock a token row by its stored digest."""
+        """Serialize family changes with password resets and other sessions."""
+        owner = await self.session.scalar(
+            select(UsersModel.id)
+            .join(RefreshTokenModel, RefreshTokenModel.user_id == UsersModel.id)
+            .where(RefreshTokenModel.token_hash == token_hash)
+            .with_for_update(of=UsersModel, key_share=True)
+        )
+        if owner is None:
+            return None
+
         statement = (
             select(RefreshTokenModel)
             .where(RefreshTokenModel.token_hash == token_hash)

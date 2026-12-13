@@ -1,0 +1,576 @@
+{
+  "slug": "relationships",
+  "order": 1,
+  "title": {"en": "Relationships", "ru": "Отношения"},
+  "description": {"en": "Closeness, trust and the space between two people.", "ru": "Близость, доверие и личное пространство в отношениях между людьми."},
+  "sections": [
+    {
+      "slug": "romantic-relationships",
+      "title": {"en": "Romantic Relationships", "ru": "Романтические отношения"},
+      "description": {"en": "Everyday partnership, disagreement and repair.", "ru": "Повседневное партнёрство, разногласия и восстановление близости."},
+      "questions": [
+        {
+          "slug": "why-do-we-fight-about-dishes-when-the-sink-is-almost-empty",
+          "title": {"en": "Why do we fight about dishes when the sink is almost empty?", "ru": "Почему мы ссоримся из-за посуды, даже когда в раковине почти ничего нет?"},
+          "explanation": {"en": "A plate can stand in for a much larger question about whose time matters.", "ru": "За одной тарелкой может стоять гораздо более важный вопрос: чьё время считается ценным."},
+          "causes": {"en": "The same person may notice, remind and check even when both partners do chores.", "ru": "Даже если домашние дела выполняют оба, замечать их, напоминать и проверять может постоянно один человек."},
+          "daily": {"en": "One missed task sets off an argument about the entire week.", "ru": "Одна забытая обязанность превращается в спор обо всей прошедшей неделе."},
+          "action": {"en": "Walk through a task from noticing to completion. Give one person ownership of the whole cycle and review the arrangement together.", "ru": "Разберите одну домашнюю задачу от момента, когда её нужно заметить, до завершения. Договоритесь, кто возьмёт на себя её целиком, а позже обсудите, удобно ли вам так."},
+          "reflection": {"en": "Which part of the work feels unacknowledged?", "ru": "Какую часть моего труда мы обычно не замечаем?"}
+        },
+        {
+          "slug": "how-can-we-ask-for-different-amounts-of-alone-time",
+          "title": {"en": "How can we ask for different amounts of alone time?", "ru": "Как договориться, если нам нужно разное количество времени наедине с собой?"},
+          "explanation": {"en": "Time apart and time together can both sustain intimacy.", "ru": "И время порознь, и время вместе могут поддерживать близость."},
+          "causes": {"en": "One partner may recover through conversation while the other needs quiet first.", "ru": "Одному партнёру помогает прийти в себя разговор, а другому сначала нужна тишина."},
+          "daily": {"en": "Arriving home can feel like rejection on one side and pressure on the other.", "ru": "Когда вы возвращаетесь домой, один может чувствовать себя отвергнутым, а другой — ощущать давление."},
+          "action": {"en": "Agree on a short decompression period and a concrete time to reconnect. Try it and compare how each arrival feels.", "ru": "Договоритесь о короткой паузе после возвращения и о конкретном времени, когда снова побудете вместе. Попробуйте и обсудите, как теперь вы оба чувствуете себя в этот момент."},
+          "reflection": {"en": "What reunion would I look forward to after a pause?", "ru": "Какой встречи после паузы мне хотелось бы ждать с радостью?"}
+        },
+        {
+          "slug": "why-do-i-bring-up-old-arguments-during-new-ones",
+          "title": {"en": "Why do I bring up old arguments during new ones?", "ru": "Почему я выдвигаю старые аргументы во время новых?"},
+          "explanation": {"en": "A new disagreement may reopen an earlier issue that never felt repaired.", "ru": "Новое несогласие может вновь открыть более ранний вопрос, который никогда не чувствовал себя исправленным."},
+          "causes": {"en": "Moving on quickly may have left a promise or apology incomplete.", "ru": "Быстрое продвижение вперед может оставить обещание или извинения неполными."},
+          "daily": {"en": "Both partners can lose track of the problem they meant to solve today.", "ru": "Оба партнера могут потерять счет проблемы, которую они хотели решить сегодня."},
+          "action": {"en": "Name the older issue and arrange a separate time for it. Return to one decision you can make about the present incident.", "ru": "Назовите более старую проблему и укажите для нее отдельное время. Вернитесь к одному решению, которое вы можете принять по поводу данного инцидента."},
+          "reflection": {"en": "Which old request am I still waiting to have answered?", "ru": "Какой старый запрос я всё ещё жду ответа?"}
+        },
+        {
+          "slug": "how-do-i-tell-my-partner-what-affection-means-to-me",
+          "title": {"en": "How do I tell my partner what affection means to me?", "ru": "Как сказать партнеру, что для меня значит любовь?"},
+          "explanation": {"en": "The same gesture can feel caring to one person and barely register for another.", "ru": "Один и тот же жест может чувствовать заботу к одному человеку и едва зарегистрироваться для другого."},
+          "causes": {"en": "You may have grown up with different ways of showing tenderness.", "ru": "Возможно, вы выросли с разными способами проявления нежности."},
+          "daily": {"en": "Frequent practical favors can coexist with feeling untouched or unnoticed.", "ru": "Частые практические услуги могут сосуществовать с ощущением нетронутости или незамеченности."},
+          "action": {"en": "Describe one recent gesture you appreciated and one you would welcome. Invite your partner to do the same.", "ru": "Опишите один из недавних жестов, который вы оценили, и тот, который вы бы приветствовали. Пригласите своего партнера сделать то же самое."},
+          "reflection": {"en": "When did I last feel especially close during an ordinary day?", "ru": "Когда я в последний раз чувствовал себя особенно близко в течение обычного дня?"}
+        },
+        {
+          "slug": "what-if-a-partner-wants-access-to-my-phone",
+          "title": {"en": "What if a partner wants access to my phone?", "ru": "Что делать, если партнер хочет получить доступ к моему телефону?"},
+          "explanation": {"en": "Trust involves choices about privacy as well as openness. Sharing a device should be voluntary.", "ru": "Доверие включает в себя выбор в отношении конфиденциальности, а также открытости. Обмен устройством должен быть добровольным."},
+          "causes": {"en": "A previous betrayal or a pattern of monitoring may shape the request.", "ru": "Предыдущее предательство или модель мониторинга могут сформировать запрос."},
+          "daily": {"en": "You may start editing harmless messages out of fear of a reaction.", "ru": "Вы можете начать редактировать безобидные сообщения из страха реакции."},
+          "action": {"en": "Ask what concern the request is meant to address, if that is safe. If refusing brings threats, seek private support from someone you trust.", "ru": "Спросите, что касается запроса, если это безопасно. Если отказ приносит угрозы, ищите частную поддержку от кого-то, кому вы доверяете."},
+          "reflection": {"en": "Do I feel free to say no without punishment?", "ru": "Смогу ли я сказать «нет» без наказания?"}
+        },
+        {
+          "slug": "how-do-we-talk-about-money-before-moving-in",
+          "title": {"en": "How do we talk about money before moving in?", "ru": "Как мы говорим о деньгах, прежде чем переехать?"},
+          "explanation": {"en": "Money conversations are partly about access, risk and whose needs count as essential.", "ru": "Деньги разговоры частично о доступе, риск и чьи потребности считаются необходимыми."},
+          "causes": {"en": "Differences in income or past financial insecurity may affect what feels fair.", "ru": "Различия в доходах или в прошлом финансовой нестабильности могут повлиять на то, что кажется справедливым."},
+          "daily": {"en": "Splitting every cost in half may leave one partner with little spending freedom.", "ru": "Разделение каждой стоимости пополам может оставить одного партнера с небольшой свободой расходов."},
+          "action": {"en": "Compare fixed expenses and available income. Agree on contributions, personal spending and how to revisit the plan.", "ru": "Сравните фиксированные расходы и доступные доходы. Согласуйте взносы, личные расходы и как пересмотреть план."},
+          "reflection": {"en": "What information would make consent to this arrangement meaningful?", "ru": "Какая информация сделает согласие с этим соглашением значимым?"}
+        },
+        {
+          "slug": "why-is-it-hard-to-resume-a-conversation-after-a-break",
+          "title": {"en": "Why is it hard to resume a conversation after a break?", "ru": "Почему после перерыва трудно возобновить разговор?"},
+          "explanation": {"en": "A pause can feel like abandonment if no one knows when contact will resume.", "ru": "Пауза может показаться отказом, если никто не знает, когда возобновится контакт."},
+          "causes": {"en": "Earlier breaks may have stretched into days of avoidance.", "ru": "Предыдущие перерывы могли растянуться на дни избегания."},
+          "daily": {"en": "The waiting partner may keep sending messages, making rest harder for both.", "ru": "Ожидающий партнер может продолжать отправлять сообщения, что затрудняет отдых для обоих."},
+          "action": {"en": "Before stepping away, name a return time you can keep. At that time, reconnect even if you need to reschedule the discussion.", "ru": "Перед тем, как уйти, назовите время возврата, которое вы можете сохранить. В это время переподключитесь, даже если вам нужно перенести обсуждение."},
+          "reflection": {"en": "What signal tells me the relationship is still available?", "ru": "Какой сигнал говорит мне, что отношения всё ещё доступны?"}
+        },
+        {
+          "slug": "how-do-we-make-decisions-when-both-options-are-reasonable",
+          "title": {"en": "How do we make decisions when both options are reasonable?", "ru": "Как принимать решения, когда оба варианта разумны?"},
+          "explanation": {"en": "Agreement often gets easier once you know what each option protects.", "ru": "Согласие часто становится проще, когда вы знаете, что защищает каждый вариант."},
+          "causes": {"en": "Debating solutions first can hide needs for stability, novelty or convenience.", "ru": "Обсуждая решения, можно скрыть потребности в стабильности, новизне или удобстве."},
+          "daily": {"en": "You may keep presenting evidence after it stops helping.", "ru": "Вы можете продолжать представлять доказательства после того, как они перестанут помогать."},
+          "action": {"en": "Each name one nonnegotiable and one flexible preference. Try a reversible version of a choice where possible.", "ru": "Каждое имя одно необоротное и одно гибкое предпочтение. Попробуйте обратимую версию выбора, где это возможно."},
+          "reflection": {"en": "What would make an imperfect choice acceptable to me?", "ru": "Что может сделать несовершенный выбор приемлемым для меня?"}
+        },
+        {
+          "slug": "what-if-we-spend-dates-talking-only-about-logistics",
+          "title": {"en": "What if we spend dates talking only about logistics?", "ru": "Что, если мы будем проводить даты, говоря только о логистике?"},
+          "explanation": {"en": "Household coordination can occupy whatever time is available. Intimacy sometimes needs a different setting.", "ru": "Координация домашних хозяйств может занимать любое время. Интимная жизнь иногда требует иной обстановки."},
+          "causes": {"en": "Shared calendars and care duties may be genuinely demanding.", "ru": "Общие календари и обязанности по уходу могут быть действительно требовательными."},
+          "daily": {"en": "Dinner together becomes another planning meeting.", "ru": "Ужин становится очередным плановым мероприятием."},
+          "action": {"en": "Reserve ten minutes for logistics and write down anything unfinished. Then ask about something your partner noticed or enjoyed this week.", "ru": "Зарезервируйте десять минут для логистики и запишите все незавершенное. Затем спросите о том, что ваш партнер заметил или наслаждался на этой неделе."},
+          "reflection": {"en": "What do I wonder about that has no task attached?", "ru": "Что мне интересно, что не имеет никакой задачи?"}
+        },
+        {
+          "slug": "why-do-apologies-between-us-fall-flat",
+          "title": {"en": "Why do apologies between us fall flat?", "ru": "Почему между нами возникают проблемы?"},
+          "explanation": {"en": "An apology may describe intent while the listener is still waiting for acknowledgment of impact.", "ru": "Извинение может описывать намерение, пока слушатель всё ещё ждет признания воздействия."},
+          "causes": {"en": "Defensiveness can turn an attempt at repair into an explanation of why the hurt was accidental.", "ru": "Оборонительность может превратить попытку ремонта в объяснение того, почему травма была случайной."},
+          "daily": {"en": "The same exchange repeats with increasing frustration.", "ru": "Тот же самый обмен повторяется с возрастающим разочарованием."},
+          "action": {"en": "Reflect back the specific effect you heard before explaining. Ask what repair would matter and offer a change you can maintain.", "ru": "Отразите назад специфический эффект вы слышали перед объяснять. Спросите что ремонт будет иметь значение и предложите изменение вы можете поддержать."},
+          "reflection": {"en": "What would the other person be able to observe afterward?", "ru": "Что другой человек сможет наблюдать после этого?"}
+        },
+        {
+          "slug": "how-can-we-disagree-about-holidays-with-our-families",
+          "title": {"en": "How can we disagree about holidays with our families?", "ru": "Как мы можем не соглашаться с нашими семьями?"},
+          "explanation": {"en": "A holiday plan allocates travel, rest and belonging as well as time.", "ru": "План отдыха выделяет путешествия, отдых и принадлежность, а также время."},
+          "causes": {"en": "Each family may treat its own traditions as fixed.", "ru": "Каждая семья может относиться к своим традициям как к фиксированным."},
+          "daily": {"en": "Every invitation can feel like a test of loyalty.", "ru": "Любое приглашение может стать испытанием на верность."},
+          "action": {"en": "Compare what each person most wants from the holiday. Agree on a shared plan before answering invitations separately.", "ru": "Сравните, что каждый человек больше всего хочет от праздника. Согласуйте общий план, прежде чем отвечать на приглашения отдельно."},
+          "reflection": {"en": "Which ritual matters more to me than the date?", "ru": "Какой ритуал важнее для меня, чем дата?"}
+        },
+        {
+          "slug": "what-if-one-of-us-enjoys-public-affection-and-the-other-doesnt",
+          "title": {"en": "What if one of us enjoys public affection and the other doesn't?", "ru": "Что, если один из нас любит общество, а другой нет?"},
+          "explanation": {"en": "Comfort with visibility is personal and can change by setting.", "ru": "Комфорт в условиях видимости – это личное чувство, которое может меняться в зависимости от ситуации."},
+          "causes": {"en": "Safety, culture and past attention can influence what feels welcome.", "ru": "Безопасность, культура и внимание в прошлом могут влиять на то, что чувствуется желанным."},
+          "daily": {"en": "A declined handhold may be misunderstood as embarrassment about the relationship.", "ru": "Отказ от рукопожатия может быть неправильно понят как смущение по поводу отношений."},
+          "action": {"en": "Talk privately about specific settings and gestures. Choose ways to signal closeness that both people freely enjoy.", "ru": "Поговорите в частном порядке о конкретных настройках и жестах. Выберите способы сигнализировать о близости, которой свободно наслаждаются оба человека."},
+          "reflection": {"en": "Where do I feel at ease being seen together?", "ru": "Где я чувствую себя комфортно, когда я вижу вместе?"}
+        },
+        {
+          "slug": "how-do-we-share-a-home-office-without-constant-irritation",
+          "title": {"en": "How do we share a home office without constant irritation?", "ru": "Как создать офис без постоянного раздражения?"},
+          "explanation": {"en": "Small interruptions can cost more attention than the interrupter realizes.", "ru": "Небольшие перерывы могут стоить больше внимания, чем может себе представить прерыватель."},
+          "causes": {"en": "Shared rooms may blur work hours and domestic availability.", "ru": "Общие комнаты могут размыть часы работы и доступность в домашних условиях."},
+          "daily": {"en": "A quick question about groceries can derail a difficult task.", "ru": "Быстрый вопрос о продуктах может сорвать сложную задачу."},
+          "action": {"en": "Use a visible signal for focused time and set a shared break for household questions. Revisit the arrangement after a week.", "ru": "Используйте видимый сигнал для сосредоточенного времени и установите общий перерыв для домашних вопросов. Пересмотрите договоренность через неделю."},
+          "reflection": {"en": "Which interruptions are actually urgent?", "ru": "Какие из них на самом деле являются неотложными?"}
+        },
+        {
+          "slug": "why-does-my-partners-good-news-sometimes-make-me-uneasy",
+          "title": {"en": "Why does my partner's good news sometimes make me uneasy?", "ru": "Почему хорошие новости от моего партнера иногда вызывают у меня беспокойство?"},
+          "explanation": {"en": "Being pleased for someone can coexist with uncertainty about how a change affects your life together.", "ru": "Быть довольным за кого-то может сосуществовать с неуверенностью в том, как изменение влияет на вашу совместную жизнь."},
+          "causes": {"en": "A promotion or move may alter schedules, income or where you live.", "ru": "Продвижение или переезд может изменить график, доход или место вашего проживания."},
+          "daily": {"en": "Worry can come out as criticism just when they want celebration.", "ru": "Беспокойство может стать критикой, когда они хотят торжества."},
+          "action": {"en": "First acknowledge what the achievement means to them. Set another time to talk about the practical changes you both face.", "ru": "Сначала признайте, что достижение означает для них. Установите другое время, чтобы поговорить о практических изменениях, с которыми вы оба сталкиваетесь."},
+          "reflection": {"en": "What am I celebrating, and what do I need to plan for?", "ru": "Что я праздную, и что мне нужно планировать?"}
+        },
+        {
+          "slug": "how-can-we-tell-whether-an-agreement-is-working",
+          "title": {"en": "How can we tell whether an agreement is working?", "ru": "Как определить, работает ли соглашение?"},
+          "explanation": {"en": "An agreement is a practice that can be revised when experience reveals a mismatch.", "ru": "Соглашение — это практика, которая может быть пересмотрена, когда опыт показывает несоответствие."},
+          "causes": {"en": "Couples sometimes treat a first attempt as a permanent promise.", "ru": "Иногда пара воспринимает первую попытку как постоянное обещание."},
+          "daily": {"en": "Quiet resentment accumulates until someone abandons the plan.", "ru": "Тихая обида накапливается, пока кто-то не откажется от плана."},
+          "action": {"en": "Schedule a brief check-in when you make the agreement. Each bring one example of what worked and one adjustment.", "ru": "Запланируйте краткую регистрацию при заключении договора. Каждый приведите один пример того, что сработало и одну настройку."},
+          "reflection": {"en": "What evidence would count as an improvement for both of us?", "ru": "Какие доказательства могут быть полезны для нас обоих?"}
+        }
+      ]
+    },
+    {
+      "slug": "friendship",
+      "title": {"en": "Friendship", "ru": "Дружба"},
+      "description": {"en": "Reciprocity, invitations and changing circles of friends.", "ru": "Взаимность, приглашения и перемены в круге друзей."},
+      "questions": [
+        {
+          "slug": "why-am-i-always-the-one-who-makes-plans",
+          "title": {"en": "Why am I always the one who makes plans?", "ru": "Почему я всегда оказываюсь тем, кто планирует?"},
+          "explanation": {"en": "Initiating can be a contribution you enjoy until it starts to feel compulsory.", "ru": "Начало деятельности может быть приятным вкладом, пока оно не начинает ощущаться как обязательство."},
+          "causes": {"en": "Your friend may be accustomed to your invitations or have less room for social planning.", "ru": "Ваш друг может привыкнуть к вашим приглашениям или у него может быть меньше времени или желания планировать социальные мероприятия."},
+          "daily": {"en": "You may count messages instead of enjoying the meeting.", "ru": "Вы можете подсчитывать сообщения, вместо того, чтобы наслаждаться встречей."},
+          "action": {"en": "Say you would love them to choose the next outing. Notice both their answer and what they follow through on.", "ru": "Представьте, что вы хотели бы, чтобы они сами выбрали следующее мероприятие. Обратите внимание как на их ответ, так и на то, что они предпримут."},
+          "reflection": {"en": "What kind of initiative would help me feel wanted?", "ru": "Какая инициатива помогла бы мне чувствовать себя нужным?"}
+        },
+        {
+          "slug": "how-do-i-make-a-friend-beyond-small-talk",
+          "title": {"en": "How do I make a friend beyond small talk?", "ru": "Как завести настоящую дружбу, а не просто общаться на поверхностных темах?"},
+          "explanation": {"en": "Familiarity often grows through repeated, low-pressure contact.", "ru": "Отношения часто развиваются благодаря регулярному, ненавязчивому общению."},
+          "causes": {"en": "A single exciting conversation may lack a natural next occasion.", "ru": "Один захватывающий разговор может не иметь естественного продолжения."},
+          "daily": {"en": "You might keep meeting interesting people without seeing them again.", "ru": "Вы можете встречаться с интересными людьми, не видя их снова."},
+          "action": {"en": "Follow up on a detail they mentioned and suggest one specific, easy-to-decline activity.", "ru": "Проследите за одним из деталей, которые они упомянули, и предложите конкретную, легко отменяемую активность."},
+          "reflection": {"en": "What would I genuinely enjoy doing with this person?", "ru": "Что бы мне действительно нравилось делать с этим человеком?"}
+        },
+        {
+          "slug": "what-if-a-friends-jokes-reveal-my-private-stories",
+          "title": {"en": "What if a friend's jokes reveal my private stories?", "ru": "Что, если шутки друзей раскрывают мои личные истории?"},
+          "explanation": {"en": "A story shared in confidence can feel exposed when retold for an audience.", "ru": "История, которой делятся конфиденциально, может быть раскрыта, когда она пересказана для аудитории."},
+          "causes": {"en": "You may have different assumptions about which details are public.", "ru": "У вас могут быть разные предположения о том, какие детали являются публичными."},
+          "daily": {"en": "You start filtering every conversation even when alone together.", "ru": "Вы начинаете фильтровать каждый разговор, даже когда вы вместе."},
+          "action": {"en": "Name one story and ask them to check before retelling personal details. See whether they respect the request.", "ru": "Назовите одну историю и попросите их проверить, прежде чем пересказывать личные данные. Посмотрите, уважают ли они запрос."},
+          "reflection": {"en": "What would help me trust this listener again?", "ru": "Что поможет мне снова доверять этому слушателю?"}
+        },
+        {
+          "slug": "why-does-a-friend-group-feel-harder-than-one-to-one-time",
+          "title": {"en": "Why does a friend group feel harder than one-to-one time?", "ru": "Почему группа друзей чувствует себя сложнее, чем один на один?"},
+          "explanation": {"en": "Groups distribute attention unevenly and often move faster than a private conversation.", "ru": "Группы распределяют внимание неравномерно и часто двигаются быстрее, чем при личной беседе."},
+          "causes": {"en": "Inside jokes or overlapping speech may make it difficult to join in.", "ru": "Внутренние шутки или перекрывающаяся речь могут затруднить присоединение."},
+          "daily": {"en": "You may return home quiet despite liking everyone there.", "ru": "Вы можете вернуться домой тихим, несмотря на то, что там все любят."},
+          "action": {"en": "Invite one person for a short walk before the gathering or choose smaller settings more often.", "ru": "Пригласите одного человека на короткую прогулку перед собранием или чаще выбирайте небольшие настройки."},
+          "reflection": {"en": "Which setting brings out the version of me I enjoy?", "ru": "Какая из них выдает версию меня, которая мне нравится?"}
+        },
+        {
+          "slug": "how-do-i-decline-an-expensive-outing",
+          "title": {"en": "How do I decline an expensive outing?", "ru": "Как отказаться от дорогостоящего экскурсионного тура?"},
+          "explanation": {"en": "A budget limit can be stated without disclosing your entire financial situation.", "ru": "Бюджетный лимит можно установить, не раскрывая всю финансовую ситуацию."},
+          "causes": {"en": "A group may assume that silence about cost means everyone is comfortable.", "ru": "Группа может предположить, что молчание о стоимости означает, что всем комфортно."},
+          "daily": {"en": "You agree in the moment and worry about the bill for days.", "ru": "Вы согласны в данный момент и беспокоитесь о счете в течение нескольких дней."},
+          "action": {"en": "Set your limit before replying and offer one concrete lower-cost alternative.", "ru": "Установите свой лимит, прежде чем отвечать, и предложите одну конкретную более дешевую альтернативу."},
+          "reflection": {"en": "Which friends make an ordinary afternoon feel sufficient?", "ru": "Какие люди считают обычный день достаточным?"}
+        },
+        {
+          "slug": "what-if-a-friendship-changes-after-someone-has-a-baby",
+          "title": {"en": "What if a friendship changes after someone has a baby?", "ru": "Что делать, если дружба меняется после рождения ребёнка?"},
+          "explanation": {"en": "The old pattern of contact may be unavailable even if affection remains.", "ru": "Старый паттерн контакта может быть недоступен, даже если привязанность остается."},
+          "causes": {"en": "Sleep, care duties and travel can reshape a friend's time in unpredictable ways.", "ru": "Сон, обязанности по уходу и путешествия могут изменить время друга непредсказуемым образом."},
+          "daily": {"en": "Both of you may wait for the other to suggest a workable plan.", "ru": "Вы оба можете подождать, пока другой предложит вам подходящий план."},
+          "action": {"en": "Offer a short visit with an easy exit or ask what kind of contact currently feels manageable.", "ru": "Предложите короткий визит с легким выходом или спросите, какой контакт в настоящее время кажется управляемым."},
+          "reflection": {"en": "Which part of our old routine do I miss most?", "ru": "Какую часть нашей старой рутины я скучаю больше всего?"}
+        },
+        {
+          "slug": "how-do-i-ask-a-friend-to-listen-without-giving-advice",
+          "title": {"en": "How do I ask a friend to listen without giving advice?", "ru": "Как попросить друга послушать, не дав ему совета?"},
+          "explanation": {"en": "Advice and witnessing are different forms of help. Naming what you need can prevent both people from working at cross-purposes.", "ru": "Советы и свидетельства — это разные формы помощи. Называя то, что вам нужно, вы можете помешать обоим людям работать над разными целями."},
+          "causes": {"en": "Your friend might feel useful when offering solutions.", "ru": "Ваш друг может чувствовать себя полезным, предлагая решения."},
+          "daily": {"en": "You end a conversation with several tasks and little sense of relief.", "ru": "Вы заканчиваете разговор несколькими задачами и небольшим чувством облегчения."},
+          "action": {"en": "Ask whether they have ten minutes just to hear the story. Thank them for a specific moment of listening.", "ru": "Спросите, есть ли у них десять минут, чтобы просто услышать историю. Поблагодарите их за конкретный момент прослушивания."},
+          "reflection": {"en": "What response helps me hear my own thoughts?", "ru": "Какой ответ поможет мне услышать мои собственные мысли?"}
+        },
+        {
+          "slug": "why-does-seeing-friends-meet-without-me-hurt",
+          "title": {"en": "Why does seeing friends meet without me hurt?", "ru": "Почему друзья встречаются без меня?"},
+          "explanation": {"en": "A photograph can show an event while leaving its circumstances invisible.", "ru": "Фотография может показать событие, оставляя его невидимым."},
+          "causes": {"en": "Earlier exclusion or uncertainty about your place may fill in the missing context.", "ru": "Неопределенность или исключение из списка могут заполнить недостающий контекст."},
+          "daily": {"en": "You might withdraw before anyone knows you wanted to join.", "ru": "Вы можете уйти, прежде чем кто-то узнает, что вы хотите присоединиться."},
+          "action": {"en": "Separate what you saw from what you inferred. If a pattern matters, talk privately with a friend you trust.", "ru": "Если что-то имеет значение, поговорите наедине с другом, которому вы доверяете."},
+          "reflection": {"en": "What would inclusion look like in practice?", "ru": "Как будет выглядеть интеграция на практике?"}
+        },
+        {
+          "slug": "how-can-i-reconnect-after-losing-touch",
+          "title": {"en": "How can I reconnect after losing touch?", "ru": "Как восстановить связь после потери контакта?"},
+          "explanation": {"en": "An honest, modest opening can be easier to receive than an attempt to explain every missing year.", "ru": "Честный, скромный дебют может быть легче получить, чем пытаться объяснить каждый пропущенный год."},
+          "causes": {"en": "Life transitions often break the routine that sustained contact.", "ru": "Переходы жизни часто нарушают рутину, которая поддерживала контакт."},
+          "daily": {"en": "You may postpone writing until you can compose the perfect message.", "ru": "Вы можете отложить написание до тех пор, пока не сможете составить идеальное сообщение."},
+          "action": {"en": "Mention a specific memory and ask if they would enjoy catching up. Leave room for a different pace or no response.", "ru": "Упомяните конкретное воспоминание и спросите, понравится ли им догонять. Оставьте место для другого темпа или без ответа."},
+          "reflection": {"en": "Am I curious about their life now as well as our past?", "ru": "Интересно ли мне их жизнь сейчас, а также наше прошлое?"}
+        },
+        {
+          "slug": "what-if-a-friend-cancels-at-the-last-minute-repeatedly",
+          "title": {"en": "What if a friend cancels at the last minute repeatedly?", "ru": "Что делать, если друг отменяет в последний момент?"},
+          "explanation": {"en": "Caring about their circumstances can coexist with protecting your time.", "ru": "Забота о своих обстоятельствах может сосуществовать с защитой вашего времени."},
+          "causes": {"en": "Unpredictable health, overcommitment or differing priorities may be involved.", "ru": "Непредсказуемое здоровье, чрезмерная приверженность или различные приоритеты могут быть связаны."},
+          "daily": {"en": "You stop making other plans and spend evenings waiting.", "ru": "Вы перестаете строить другие планы и проводите вечера в ожидании."},
+          "action": {"en": "Describe the effect and suggest confirming earlier or meeting in a setting you enjoy even if they cannot come.", "ru": "Опишите эффект и предложите подтвердить ранее или встречу в обстановке, которая вам нравится, даже если они не могут прийти."},
+          "reflection": {"en": "What arrangement would let me stay generous?", "ru": "Какой договор позволит мне оставаться щедрым?"}
+        },
+        {
+          "slug": "how-do-i-keep-a-long-distance-friendship-ordinary",
+          "title": {"en": "How do I keep a long-distance friendship ordinary?", "ru": "Как сохранить дружбу на расстоянии?"},
+          "explanation": {"en": "Everyday details can sustain closeness better than waiting for dramatic updates.", "ru": "Повседневные детали могут поддерживать близость лучше, чем ждать драматических обновлений."},
+          "causes": {"en": "Time zones and busy calendars can make each call feel like a major occasion.", "ru": "Часовые пояса и насыщенные календари могут сделать каждый звонок важным событием."},
+          "daily": {"en": "Weeks pass because neither person has a full evening free.", "ru": "Проходят недели, потому что ни у кого нет полной ночи."},
+          "action": {"en": "Swap a short voice note about one ordinary moment and agree that immediate replies are optional.", "ru": "Обменяйте короткую голосовую заметку об одном обычном моменте и соглашайтесь, что немедленные ответы являются необязательными."},
+          "reflection": {"en": "What small piece of their daily world would I like to know?", "ru": "Какой маленький кусочек их повседневного мира я хотел бы знать?"}
+        },
+        {
+          "slug": "why-does-lending-money-to-a-friend-feel-complicated",
+          "title": {"en": "Why does lending money to a friend feel complicated?", "ru": "Почему кредитование друга кажется сложным?"},
+          "explanation": {"en": "A loan introduces obligations into a relationship that usually runs on goodwill.", "ru": "Кредит вводит обязательства в отношения, которые обычно работают на доброй воле."},
+          "causes": {"en": "Each person may assume different repayment terms or meanings.", "ru": "Каждый человек может принять различные условия или значения погашения."},
+          "daily": {"en": "Coffee together can become awkward when nobody mentions the debt.", "ru": "Кофе может стать неудобным, когда никто не упоминает о долгах."},
+          "action": {"en": "Decide what you can afford before answering. If you lend, agree explicitly on the amount and timing.", "ru": "Решите, что вы можете себе позволить, прежде чем отвечать. Если вы предоставляете, четко договоритесь о сумме и сроках."},
+          "reflection": {"en": "What outcome could I live with if repayment were delayed?", "ru": "С каким результатом я мог бы жить, если бы погашение было отложено?"}
+        },
+        {
+          "slug": "what-if-our-political-views-pull-us-apart",
+          "title": {"en": "What if our political views pull us apart?", "ru": "Что, если наши политические взгляды будут разделять нас?"},
+          "explanation": {"en": "Disagreement varies in its impact. A debate that feels abstract to one person may concern the other's safety or dignity.", "ru": "Разногласия различаются по своему воздействию. Дебаты, которые кажутся абстрактными для одного человека, могут касаться безопасности или достоинства другого."},
+          "causes": {"en": "Different experiences can make the stakes unequal.", "ru": "Различный опыт может сделать ставки неравными."},
+          "daily": {"en": "A casual gathering may leave one friend repeatedly defending their life.", "ru": "Случайное собрание может оставить одного друга, неоднократно защищающего свою жизнь."},
+          "action": {"en": "Name the specific effect and decide which subjects or settings allow respectful contact. You may choose distance.", "ru": "Назовите конкретный эффект и решите, какие предметы или настройки позволяют уважительный контакт. Вы можете выбрать расстояние."},
+          "reflection": {"en": "Which difference can I discuss freely, and where do I feel diminished?", "ru": "О каких различиях можно говорить свободно, а о каких я чувствую себя подавленным?"}
+        },
+        {
+          "slug": "how-do-i-leave-a-friendship-that-keeps-hurting",
+          "title": {"en": "How do I leave a friendship that keeps hurting?", "ru": "Как мне оставить дружбу, которая продолжает болеть?"},
+          "explanation": {"en": "A friendship can matter historically and still be costly in the present.", "ru": "Дружба может иметь историческое значение и всё ещё дорого стоить в настоящее время."},
+          "causes": {"en": "Repeated breaches of trust may continue despite clear requests.", "ru": "Повторные нарушения доверия могут продолжаться, несмотря на четкие просьбы."},
+          "daily": {"en": "You may dread messages or recover slowly after meetings.", "ru": "Вы можете бояться сообщений или медленно восстанавливаться после встреч."},
+          "action": {"en": "Decide what contact you want and communicate briefly if safe. Arrange other company around occasions you used to share.", "ru": "Решите, какой контакт вы хотите и общаться кратко, если безопасно. Организуйте другие компании вокруг случаев, которые вы использовали, чтобы поделиться."},
+          "reflection": {"en": "What pattern, rather than one bad day, shaped my decision?", "ru": "Какой образ действий, а не один плохой день, сформировал мое решение?"}
+        },
+        {
+          "slug": "how-can-i-be-present-when-a-friend-is-grieving",
+          "title": {"en": "How can I be present when a friend is grieving?", "ru": "Как мне присутствовать, когда друг скорбит?"},
+          "explanation": {"en": "Grief changes shape and often outlasts the first wave of public attention.", "ru": "Горе меняет форму и часто переносит первую волну общественного внимания."},
+          "causes": {"en": "Fear of saying the wrong thing can make friends go quiet.", "ru": "Страх сказать что-то неправильное может заставить друзей замолчать."},
+          "daily": {"en": "Your friend may handle errands alone after initial offers fade.", "ru": "Ваш друг может справиться с поручениями в одиночку после того, как первоначальные предложения исчезнут."},
+          "action": {"en": "Offer a specific, possible favor with an easy refusal. Remember an important date and check in without requiring a reply.", "ru": "Предложите конкретную, возможную услугу с легким отказом. Запомните важную дату и зарегистрируйтесь, не требуя ответа."},
+          "reflection": {"en": "What can I reliably offer again next week?", "ru": "Что я могу предложить на следующей неделе?"}
+        }
+      ]
+    },
+    {
+      "slug": "attachment",
+      "title": {"en": "Attachment", "ru": "Привязанность"},
+      "description": {"en": "Patterns of seeking reassurance, space and dependable connection.", "ru": "Привычные способы искать подтверждение близости, сохранять личное пространство и выстраивать надёжную связь."},
+      "questions": [
+        {
+          "slug": "why-do-delayed-replies-feel-like-bad-news",
+          "title": {"en": "Why do delayed replies feel like bad news?", "ru": "Почему ответы с задержкой кажутся плохой новостью?"},
+          "explanation": {"en": "A gap in information gives your imagination room to supply an ending.", "ru": "Отсутствие информации оставляет простор для вашей фантазии, чтобы придумать свой собственный финал."},
+          "causes": {"en": "Earlier unpredictable contact may make waiting feel especially significant.", "ru": "Раннее, непредсказуемое взаимодействие может сделать ожидание особенно значимым."},
+          "daily": {"en": "You might reread your last message instead of returning to work.", "ru": "Вы можете перечитать ваше последнее сообщение, вместо того, чтобы возвращаться к работе."},
+          "action": {"en": "List what you know about the delay and two ordinary explanations. Discuss reply expectations when neither person is waiting.", "ru": "Перечислите, что вам известно о задержке, а также два распространенных объяснения. Обсудите ожидания ответов, когда ни один из участников не ждет ответа."},
+          "reflection": {"en": "What evidence changes my interpretation of silence?", "ru": "Какие доказательства меняют мое понимание молчания?"}
+        },
+        {
+          "slug": "why-do-i-pull-away-after-a-good-date",
+          "title": {"en": "Why do I pull away after a good date?", "ru": "Почему я отхожу после приятного свидания?"},
+          "explanation": {"en": "Enjoying closeness can also make the possibility of loss more visible.", "ru": "Нахождение в тесном контакте также может сделать возможность потери более очевидной."},
+          "causes": {"en": "Previous vulnerability may have been met with disappointment or pressure.", "ru": "Ранее уязвимость могла вызвать разочарование или давление."},
+          "daily": {"en": "You may become busy precisely when you wanted another meeting.", "ru": "Вы можете стать очень занятым, прямо в тот момент, когда хотели провести еще одну встречу."},
+          "action": {"en": "Ask whether you want distance from this person or a slower pace. Offer a time and setting that fit the pace you choose.", "ru": "Спросите, хотите ли вы дистанцироваться от этого человека или предпочитаете более спокойный темп. Предложите время и место, которые соответствуют выбранному вами темпу."},
+          "reflection": {"en": "What felt good just before I wanted to retreat?", "ru": "Что казалось хорошим, прямо перед тем, как я хотел(а) отступить?"}
+        },
+        {
+          "slug": "how-do-i-ask-for-reassurance-without-apologizing",
+          "title": {"en": "How do I ask for reassurance without apologizing?", "ru": "Как просить прощения без утешения?"},
+          "explanation": {"en": "Reassurance works best when another person can understand the particular uncertainty.", "ru": "Успокоение работает лучше всего, когда другой человек может понять конкретную неопределенность."},
+          "causes": {"en": "You may have learned to hint at needs because direct requests felt risky.", "ru": "Возможно, вы научились намекать на потребности, потому что прямые запросы казались рискованными."},
+          "daily": {"en": "A vague question about the whole relationship can leave both people confused.", "ru": "Смутный вопрос о всех отношениях может оставить обоих людей в замешательстве."},
+          "action": {"en": "Ask one answerable question about a specific plan or interaction. Notice what you can settle yourself afterward.", "ru": "Задайте один ответный вопрос о конкретном плане или взаимодействии. Обратите внимание, что вы можете решить сами после этого."},
+          "reflection": {"en": "What information am I actually missing?", "ru": "Какую информацию я на самом деле упускаю?"}
+        },
+        {
+          "slug": "why-do-i-test-whether-someone-cares",
+          "title": {"en": "Why do I test whether someone cares?", "ru": "Зачем мне проверять, волнует ли кого-то?"},
+          "explanation": {"en": "An unspoken test asks a person to pass an examination they cannot see.", "ru": "Негласный тест требует от человека пройти экзамен, который он не может увидеть."},
+          "causes": {"en": "Directly asking for affection might have felt too exposing in the past.", "ru": "Непосредственно просить о любви, возможно, чувствовал себя слишком разоблачительным в прошлом."},
+          "daily": {"en": "Withholding a message can produce silence that seems to confirm your fear.", "ru": "Утаивание сообщения может вызвать молчание, которое, кажется, подтверждает ваш страх."},
+          "action": {"en": "Replace one test with a clear invitation, then observe how the person responds to a request they understand.", "ru": "Замените один тест четким приглашением, а затем наблюдайте, как человек отвечает на запрос, который он понимает."},
+          "reflection": {"en": "What would I ask for if asking felt welcome?", "ru": "Что бы я попросил, если бы попросил о помощи?"}
+        },
+        {
+          "slug": "why-are-calm-relationships-unfamiliar-to-me",
+          "title": {"en": "Why are calm relationships unfamiliar to me?", "ru": "Почему спокойные отношения мне не знакомы?"},
+          "explanation": {"en": "Predictability can feel quiet when intensity used to signal importance.", "ru": "Предсказуемость может быть спокойной, когда интенсивность используется для сигнала важности."},
+          "causes": {"en": "Previous connections may have alternated between closeness and sudden distance.", "ru": "Предыдущие соединения могли чередоваться между близостью и внезапным расстоянием."},
+          "daily": {"en": "You may search for a problem during an uneventful week.", "ru": "Вы можете найти проблему в течение недели."},
+          "action": {"en": "Track small signs of engagement such as kept plans or shared humor. Notice whether calm leaves room for curiosity.", "ru": "Отслеживайте небольшие признаки вовлеченности, такие как сохраненные планы или общий юмор. Обратите внимание, оставляет ли спокойствие место для любопытства."},
+          "reflection": {"en": "What signs of interest are easy for me to miss?", "ru": "Какие признаки интереса легко пропустить?"}
+        },
+        {
+          "slug": "how-do-i-tell-a-need-for-space-from-a-wish-to-disappear",
+          "title": {"en": "How do I tell a need for space from a wish to disappear?", "ru": "Как отличить потребность в пространстве от желания исчезнуть?"},
+          "explanation": {"en": "Rest usually has something you want to return to. Avoidance may leave the next contact feeling harder.", "ru": "Отдых обычно имеет что-то, что вы хотите вернуться. Избегание может оставить следующий контакт чувствовать себя тяжелее."},
+          "causes": {"en": "Conflict, fatigue or fear of being misunderstood can feel similar at first.", "ru": "Конфликт, усталость или страх быть неправильно понятым могут быть похожими на первый."},
+          "daily": {"en": "A brief pause stretches into days of uncertainty.", "ru": "Короткая пауза перерастает в дни неопределенности."},
+          "action": {"en": "Name the kind of break you want and agree on a moment to check in. Observe what the pause actually does for you.", "ru": "Назовите тип перерыва, который вы хотите, и договоритесь о моменте, чтобы проверить. Наблюдайте, что пауза на самом деле делает для вас."},
+          "reflection": {"en": "After time alone, do I feel more able to choose contact?", "ru": "После того, как я остался один, я чувствую себя более способным выбрать контакт?"}
+        },
+        {
+          "slug": "why-is-receiving-help-uncomfortable",
+          "title": {"en": "Why is receiving help uncomfortable?", "ru": "Почему получение помощи неудобно?"},
+          "explanation": {"en": "Depending on someone for a small thing may feel larger than the task itself.", "ru": "В зависимости от кого-то для маленькой вещи может показаться больше, чем сама задача."},
+          "causes": {"en": "Earlier help may have come with criticism or a future debt.", "ru": "Возможно, что раньше помощь приходила с критикой или будущим долгом."},
+          "daily": {"en": "You may refuse useful support and then feel alone with a burden.", "ru": "Вы можете отказаться от полезной поддержки, а затем чувствовать себя одиноким с бременем."},
+          "action": {"en": "Accept one low-stakes, clearly defined offer from a reliable person. See what happens after the task is over.", "ru": "Примите одно простое и четкое предложение от надежного человека. Посмотрите, что произойдет после завершения задачи."},
+          "reflection": {"en": "What did I expect to owe?", "ru": "Что я ожидала получить?"}
+        },
+        {
+          "slug": "can-i-trust-someone-gradually",
+          "title": {"en": "Can I trust someone gradually?", "ru": "Можно ли доверять человеку постепенно?"},
+          "explanation": {"en": "Trust can be specific to a kind of information or responsibility. You need not make one all-or-nothing decision.", "ru": "Доверие может быть специфичным для определенной информации или ответственности. Вам не нужно принимать одно решение «все или ничего»."},
+          "causes": {"en": "Past breaches may make broad promises less convincing than repeated action.", "ru": "Прошлые нарушения могут сделать широкие обещания менее убедительными, чем повторные действия."},
+          "daily": {"en": "You may alternate between telling everything and sharing nothing.", "ru": "Вы можете поменяться местами, рассказав все и не поделившись ничем."},
+          "action": {"en": "Start with a small confidence and ask that it stay private. Let observed behavior guide the next step.", "ru": "Начните с небольшой уверенности и попросите, чтобы она оставалась частной. Пусть наблюдаемое поведение направляет следующий шаг."},
+          "reflection": {"en": "What kind of reliability have I actually seen?", "ru": "Какую надежность я на самом деле видел?"}
+        },
+        {
+          "slug": "why-do-i-scan-for-signs-that-someone-is-annoyed",
+          "title": {"en": "Why do I scan for signs that someone is annoyed?", "ru": "Почему я сканирую признаки того, что кто-то раздражен?"},
+          "explanation": {"en": "Close attention to tone can be useful but costly when every change becomes your responsibility.", "ru": "Пристальное внимание к тону может быть полезным, но дорогостоящим, когда каждое изменение становится вашей ответственностью."},
+          "causes": {"en": "You may once have needed to anticipate another person's mood to plan your own actions.", "ru": "Возможно, вам когда-то нужно было предвидеть настроение другого человека, чтобы спланировать свои собственные действия."},
+          "daily": {"en": "A tired expression can distract you through dinner.", "ru": "Усталость может отвлечь вас от ужина."},
+          "action": {"en": "Check once in plain language when appropriate, then let their answer stand unless new information appears.", "ru": "Проверяйте один раз на простом языке, когда это уместно, затем оставьте их ответ, если не появится новая информация."},
+          "reflection": {"en": "Which signs are facts and which are guesses?", "ru": "Какие из них являются фактами, а какие ⁇  догадками?"}
+        },
+        {
+          "slug": "what-makes-a-goodbye-feel-manageable",
+          "title": {"en": "What makes a goodbye feel manageable?", "ru": "Что заставляет прощание чувствовать себя управляемым?"},
+          "explanation": {"en": "Separations often feel different when the next point of contact is clear and realistic.", "ru": "Разлуки часто чувствуются по-другому, когда следующая точка контакта ясна и реалистична."},
+          "causes": {"en": "Abrupt endings or vague promises can make a routine goodbye harder.", "ru": "Резкие окончания или неясные обещания могут сделать рутинное прощание более трудным."},
+          "daily": {"en": "A departure may fill the whole last hour of a visit.", "ru": "Выезд может занять весь последний час посещения."},
+          "action": {"en": "Agree on a small farewell ritual and a plausible next contact. Leave room for changes to be communicated.", "ru": "Согласуйте небольшой прощальный ритуал и правдоподобный следующий контакт. Оставьте место для изменений, которые будут сообщены."},
+          "reflection": {"en": "What would make the final minutes feel warm?", "ru": "Что может сделать последние минуты теплыми?"}
+        },
+        {
+          "slug": "why-do-i-confuse-being-needed-with-being-close",
+          "title": {"en": "Why do I confuse being needed with being close?", "ru": "Почему я путаю необходимость с близостью?"},
+          "explanation": {"en": "Being useful gives you a clear role, while being known requires sharing something of yourself.", "ru": "Быть полезным дает вам четкую роль, в то время как быть известным требует поделиться чем-то с собой."},
+          "causes": {"en": "Helpfulness may have been the surest route to attention.", "ru": "Возможно, что помощь была самым верным путем к вниманию."},
+          "daily": {"en": "You may know everyone's problems while nobody knows what you enjoy.", "ru": "Вы можете знать проблемы каждого, пока никто не знает, что вам нравится."},
+          "action": {"en": "In one conversation, share a preference or small piece of news before offering help.", "ru": "В одном разговоре поделитесь предпочтениями или небольшими новостями, прежде чем предлагать помощь."},
+          "reflection": {"en": "Who seeks my company when nothing needs fixing?", "ru": "Кто ищет мою компанию, когда ничего не нужно исправить?"}
+        },
+        {
+          "slug": "how-can-i-ask-for-consistency-early-in-a-relationship",
+          "title": {"en": "How can I ask for consistency early in a relationship?", "ru": "Как мне просить о последовательности в начале отношений?"},
+          "explanation": {"en": "You can express a preference before a relationship has a settled routine.", "ru": "Вы можете выразить предпочтение, прежде чем отношения будут упорядочены."},
+          "causes": {"en": "Fear of seeming demanding may keep expectations entirely unspoken.", "ru": "Страх показаться требовательным может держать ожидания совершенно невысказанными."},
+          "daily": {"en": "Different ideas of regular contact start to feel like character flaws.", "ru": "Различные идеи регулярного контакта начинают ощущаться как недостатки характера."},
+          "action": {"en": "Describe a rhythm you enjoy and ask what fits the other person's week. Look for workable overlap.", "ru": "Опишите ритм, который вам нравится, и спросите, что подходит для недели другого человека. Ищите работоспособное перекрытие."},
+          "reflection": {"en": "Which part is a preference and which is important to my well-being?", "ru": "Какая часть является предпочтением, а какая важна для моего благополучия?"}
+        },
+        {
+          "slug": "why-do-changes-of-plan-upset-me-so-quickly",
+          "title": {"en": "Why do changes of plan upset me so quickly?", "ru": "Почему изменения в плане так быстро меня расстраивают?"},
+          "explanation": {"en": "A changed plan can upset the sense that someone will show up for you, even if the change is reasonable.", "ru": "Изменение плана может подорвать ощущение, что кто-то придет за вами, даже если это изменение является разумным."},
+          "causes": {"en": "Repeated cancellations elsewhere may lend this one extra weight.", "ru": "Повторяющиеся отмены в другом месте могут придать этому дополнительный вес."},
+          "daily": {"en": "You may answer sharply before hearing about an alternative.", "ru": "Вы можете ответить резко, прежде чем услышать об альтернативе."},
+          "action": {"en": "Ask for the concrete next plan if one is available. Later, distinguish an isolated change from a recurring pattern.", "ru": "Попросите конкретный следующий план, если он доступен. Позже, отличить изолированное изменение от повторяющегося шаблона."},
+          "reflection": {"en": "Would this feel different with a person who usually follows through?", "ru": "Будет ли это отличаться от человека, который обычно следует за вами?"}
+        },
+        {
+          "slug": "do-i-need-an-attachment-label-to-understand-a-pattern",
+          "title": {"en": "Do I need an attachment label to understand a pattern?", "ru": "Нужна ли мне этикетка для понимания шаблона?"},
+          "explanation": {"en": "A description of what happens can be more actionable than a fixed label. People behave differently across relationships.", "ru": "Описание того, что происходит, может быть более действенным, чем фиксированный ярлык. Люди ведут себя по-разному в отношениях."},
+          "causes": {"en": "Popular categories can make varied experiences sound permanent.", "ru": "Популярные категории могут сделать различные впечатления постоянными."},
+          "daily": {"en": "You might dismiss a workable relationship because a label predicts trouble.", "ru": "Вы можете отказаться от реальных отношений, потому что ярлык предсказывает проблемы."},
+          "action": {"en": "Describe one sequence in plain verbs: what happened, what you assumed and what you did next. Change one step you control.", "ru": "Опишите одну последовательность простыми глаголами: что произошло, что вы предполагали и что вы сделали дальше."},
+          "reflection": {"en": "In which relationship does the same situation unfold differently?", "ru": "В каких отношениях ситуация развивается по-разному?"}
+        },
+        {
+          "slug": "how-do-i-recognize-repair-after-a-rupture",
+          "title": {"en": "How do I recognize repair after a rupture?", "ru": "Как распознать ремонт после разрыва?"},
+          "explanation": {"en": "Repair includes what happens after the conversation as well as what is said in it.", "ru": "Ремонт включает в себя то, что происходит после разговора, а также то, что в нем сказано."},
+          "causes": {"en": "A warm reunion can temporarily hide an unresolved breach.", "ru": "Теплое воссоединение может временно скрыть неразрешенное нарушение."},
+          "daily": {"en": "You may feel relieved one day and guarded again the next.", "ru": "Вы можете почувствовать облегчение в один день и снова быть настороже."},
+          "action": {"en": "Name one behavior that would restore predictability. Watch for it across ordinary situations without forcing yourself to trust on schedule.", "ru": "Назовите одно поведение, которое восстановило бы предсказуемость. Следите за ним в обычных ситуациях, не заставляя себя доверять по расписанию."},
+          "reflection": {"en": "What has actually changed since we spoke?", "ru": "Что изменилось с тех пор, как мы говорили?"}
+        }
+      ]
+    },
+    {
+      "slug": "breakups",
+      "title": {"en": "Breakups", "ru": "Расставания"},
+      "description": {"en": "Endings, reminders and building a life after a separation.", "ru": "Конец отношений, напоминания о прошлом и жизнь после расставания."},
+      "questions": [
+        {
+          "slug": "why-do-i-miss-someone-i-chose-to-leave",
+          "title": {"en": "Why do I miss someone I chose to leave?", "ru": "Почему я скучаю по тому, кого я решил(а) оставить?"},
+          "explanation": {"en": "Ending a relationship addresses a decision about the future. It does not erase routines or affection from the past.", "ru": "Завершение отношений – это решение относительно будущего. Это не стирает привычки и чувства из прошлого."},
+          "causes": {"en": "Familiar company and shared plans may disappear at the same time.", "ru": "Привычное общение и общие планы могут исчезнуть одновременно."},
+          "daily": {"en": "A lonely evening can feel like evidence that the decision was wrong.", "ru": "Одинокий вечер может казаться доказательством того, что принятое решение было неправильным."},
+          "action": {"en": "List what you miss separately from the reasons you left. Look for a way to meet one present need without reopening contact.", "ru": "Перечислите то, что вам не хватает, отдельно от причин, по которым вы ушли. Постарайтесь найти способ удовлетворить одно текущее желание, не возобновляя контакт."},
+          "reflection": {"en": "What exactly am I missing tonight?", "ru": "Что именно мне не хватает сегодня вечером?"}
+        },
+        {
+          "slug": "what-can-i-do-with-old-photographs",
+          "title": {"en": "What can I do with old photographs?", "ru": "Что я могу сделать со старыми фотографиями?"},
+          "explanation": {"en": "You can postpone a permanent decision while reducing unexpected reminders.", "ru": "Вы можете отложить окончательное решение, одновременно уменьшая количество неожиданных напоминаний."},
+          "causes": {"en": "Automated memories and shared albums may keep presenting images uninvited.", "ru": "Автоматические воспоминания и общие альбомы могут непрерывно показывать изображения без вашего разрешения."},
+          "daily": {"en": "A routine glance at your phone can interrupt an otherwise steady day.", "ru": "Обычный взгляд в телефон может прервать даже спокойный день."},
+          "action": {"en": "Move images to a private archive and adjust memory notifications. Set a later date to decide what you want to keep.", "ru": "Переместите изображения в личный архив и настройте уведомления об использовании памяти. Установите более позднюю дату, чтобы решить, какие изображения вы хотите сохранить."},
+          "reflection": {"en": "Would I like access to this memory on my own terms?", "ru": "Я хотел(а) бы иметь доступ к этой памяти на моих собственных условиях?"}
+        },
+        {
+          "slug": "why-am-i-checking-my-exs-social-media",
+          "title": {"en": "Why am I checking my ex's social media?", "ru": "Почему я проверяю социальные сети своего бывшего?"},
+          "explanation": {"en": "Checking can promise certainty but often supplies fragments that need further interpretation.", "ru": "Проверка может сулить определенность, но часто дает фрагменты, которые нуждаются в дальнейшей интерпретации."},
+          "causes": {"en": "Sudden loss of ordinary updates can leave a strong information gap.", "ru": "Внезапная потеря обычных обновлений может оставить сильный информационный пробел."},
+          "daily": {"en": "A quick look becomes an hour of comparing dates or comments.", "ru": "Быстрый взгляд становится часом сравнения дат или комментариев."},
+          "action": {"en": "Mute a source for a time you choose. When the impulse returns, write the question you hoped the feed would answer.", "ru": "Отключить источник на время, которое вы выберете. Когда импульс вернется, напишите вопрос, на который вы надеялись, что ответит канал."},
+          "reflection": {"en": "Could any post really answer that question?", "ru": "Может ли какая-либо статья ответить на этот вопрос?"}
+        },
+        {
+          "slug": "how-do-we-return-each-others-belongings",
+          "title": {"en": "How do we return each other's belongings?", "ru": "Как вернуть вещи друг друга?"},
+          "explanation": {"en": "Returning things is a practical exchange that can carry emotional expectations.", "ru": "Возвращение вещей — это практический обмен, который может нести эмоциональные ожидания."},
+          "causes": {"en": "One person may see a handoff as a chance to reopen the conversation.", "ru": "Один человек может рассматривать передачу как возможность возобновить разговор."},
+          "daily": {"en": "A simple errand can occupy days of planning.", "ru": "Простое поручение может занять дни планирования."},
+          "action": {"en": "Make a list and agree on a time and method. Use a trusted intermediary if meeting is unwanted or unsafe.", "ru": "Составьте список и договоритесь о времени и методе. Используйте доверенного посредника, если встреча нежелательна или небезопасна."},
+          "reflection": {"en": "What would make the exchange feel complete?", "ru": "Что может сделать обмен полным?"}
+        },
+        {
+          "slug": "what-if-mutual-friends-invite-us-both",
+          "title": {"en": "What if mutual friends invite us both?", "ru": "А если нас обоих пригласят друзья?"},
+          "explanation": {"en": "Shared friendships can continue while you choose how much overlap feels manageable.", "ru": "Общая дружба может продолжаться, пока вы выбираете, насколько перекрытие кажется управляемым."},
+          "causes": {"en": "Hosts may not know which situations are difficult for either person.", "ru": "Хозяева могут не знать, какие ситуации являются сложными для любого человека."},
+          "daily": {"en": "You might stop seeing everyone to avoid a single encounter.", "ru": "Вы можете перестать видеться со всеми, чтобы избежать одной встречи."},
+          "action": {"en": "Ask privately who will attend and arrange your own way home. Suggest a separate meeting if you decline.", "ru": "Спросите в частном порядке, кто будет присутствовать и организовать свой собственный путь домой. Предложите отдельную встречу, если вы отказываетесь."},
+          "reflection": {"en": "Which friendship do I want to care for independently?", "ru": "О какой дружбе я хочу заботиться самостоятельно?"}
+        },
+        {
+          "slug": "how-do-i-handle-an-anniversary-after-a-breakup",
+          "title": {"en": "How do I handle an anniversary after a breakup?", "ru": "Как я справляюсь с годовщиной после разрыва?"},
+          "explanation": {"en": "The calendar can bring back anticipation learned over several years.", "ru": "Календарь может вернуть предвидение, полученное за несколько лет."},
+          "causes": {"en": "Rituals or planned trips may have marked this date strongly.", "ru": "Ритуалы или запланированные поездки могли сильно отметить эту дату."},
+          "daily": {"en": "You may feel unsettled before realizing what week it is.", "ru": "Вы можете чувствовать себя неуверенно, прежде чем поймете, какая это неделя."},
+          "action": {"en": "Arrange an activity with a beginning and end, plus some unplanned time. Check what you need that day rather than prescribing an emotion.", "ru": "Организуйте действие с началом и концом, а также незапланированное время. Проверьте, что вам нужно в этот день, а не прописывайте эмоции."},
+          "reflection": {"en": "What would I like this date to contain this year?", "ru": "Что бы я хотел, чтобы эта дата была в этом году?"}
+        },
+        {
+          "slug": "why-do-i-rehearse-the-final-conversation",
+          "title": {"en": "Why do I rehearse the final conversation?", "ru": "Почему я репетирую последний разговор?"},
+          "explanation": {"en": "Replaying an ending can be an attempt to find a controllable turning point.", "ru": "Воспроизведение концовки может быть попыткой найти управляемый поворотный момент."},
+          "causes": {"en": "The conversation may have ended abruptly or left questions unanswered.", "ru": "Разговор мог закончиться внезапно или оставить вопросы без ответа."},
+          "daily": {"en": "You lose sleep drafting a better last sentence.", "ru": "Ты теряешь сон, когда пишешь последнюю фразу."},
+          "action": {"en": "Write the unsent version once. Mark what you can learn for future conversations and what would require another person's cooperation.", "ru": "Напишите неотправленную версию один раз. Отметьте, что вы можете узнать для будущих разговоров и что потребует сотрудничества другого человека."},
+          "reflection": {"en": "Which question can I answer from my own experience?", "ru": "На какой вопрос я могу ответить из собственного опыта?"}
+        },
+        {
+          "slug": "how-do-i-tell-colleagues-we-separated",
+          "title": {"en": "How do I tell colleagues we separated?", "ru": "Как сказать коллегам, что мы расстались?"},
+          "explanation": {"en": "You can update people on a practical fact without opening the relationship to public discussion.", "ru": "Вы можете информировать людей о практическом факте, не открывая отношения к публичному обсуждению."},
+          "causes": {"en": "Shared social circles may assume explanations are part of the news.", "ru": "Общительные социальные круги могут предположить, что объяснения являются частью новостей."},
+          "daily": {"en": "Ordinary invitations become awkward when people use both names.", "ru": "Обычные приглашения становятся неудобными, когда люди используют оба имени."},
+          "action": {"en": "Prepare a short statement and a sentence about privacy. Give logistical details only to people who need them.", "ru": "Подготовьте короткое заявление и предложение о конфиденциальности. Дайте логистические детали только тем, кто в них нуждается."},
+          "reflection": {"en": "Who needs to know, and how much?", "ru": "Кто должен знать и сколько?"}
+        },
+        {
+          "slug": "what-if-i-feel-relieved-before-i-feel-sad",
+          "title": {"en": "What if I feel relieved before I feel sad?", "ru": "Что, если я чувствую облегчение, прежде чем я буду чувствовать себя грустным?"},
+          "explanation": {"en": "Relief can register the end of ongoing strain. It does not measure how much the relationship mattered.", "ru": "Облегчение может зарегистрировать конец продолжающегося напряжения. Он не измеряет, насколько важны отношения."},
+          "causes": {"en": "Planning, conflict or uncertainty may have used a great deal of attention.", "ru": "Планирование, конфликт или неопределенность, возможно, потребовали много внимания."},
+          "daily": {"en": "A good afternoon can trigger guilt.", "ru": "Хороший вечер может вызвать чувство вины."},
+          "action": {"en": "Notice what is easier now, such as making a plan alone. Let other feelings arrive at their own pace.", "ru": "Заметьте, что сейчас легче, например, составить план в одиночку. Пусть другие чувства приходят в своём темпе."},
+          "reflection": {"en": "What burden am I no longer carrying?", "ru": "Какое бремя я больше не несу?"}
+        },
+        {
+          "slug": "how-can-i-rebuild-a-weekend-routine",
+          "title": {"en": "How can I rebuild a weekend routine?", "ru": "Как восстановить рутину на выходные?"},
+          "explanation": {"en": "A blank stretch of time can magnify the loss of shared structure.", "ru": "Пустой отрезок времени может увеличить потерю общей структуры."},
+          "causes": {"en": "Meals, errands and leisure may all have been organized around the relationship.", "ru": "Питание, поручения и досуг, возможно, были организованы вокруг отношений."},
+          "daily": {"en": "Saturday morning can feel harder than a busy workday.", "ru": "В субботу утром может быть сложнее, чем в напряженный рабочий день."},
+          "action": {"en": "Give the day one social anchor and one small task. Leave the rest flexible enough to discover your own preferences.", "ru": "Дайте день один социальный якорь и одну небольшую задачу. Оставьте остальное достаточно гибким, чтобы узнать свои собственные предпочтения."},
+          "reflection": {"en": "Which activity did I stop doing when we were together?", "ru": "Чем я перестал заниматься, когда мы были вместе?"}
+        },
+        {
+          "slug": "should-i-reply-to-a-late-night-message-from-my-ex",
+          "title": {"en": "Should I reply to a late-night message from my ex?", "ru": "Должен ли я ответить на ночное сообщение от моего бывшего?"},
+          "explanation": {"en": "A message creates an opportunity to respond, not an obligation to decide immediately.", "ru": "Сообщение создает возможность для ответа, а не обязательство принять решение немедленно."},
+          "causes": {"en": "Loneliness or urgency can make nighttime contact feel especially significant.", "ru": "Одиночество или срочность могут сделать ночной контакт особенно значимым."},
+          "daily": {"en": "You may agree to things you view differently in daylight.", "ru": "Вы можете согласиться с тем, что вы видите по-разному при дневном свете."},
+          "action": {"en": "Wait until your chosen time if you can. Read the message against the contact boundaries you previously set.", "ru": "Подождите, пока выберете время. Прочитайте сообщение о границах контактов, которые вы ранее установили."},
+          "reflection": {"en": "What outcome am I hoping my reply will produce?", "ru": "Каков будет результат моего ответа?"}
+        },
+        {
+          "slug": "how-do-i-separate-practical-contact-from-emotional-contact",
+          "title": {"en": "How do I separate practical contact from emotional contact?", "ru": "Как отделить практический контакт от эмоционального?"},
+          "explanation": {"en": "Shared bills or care responsibilities can require communication after emotional intimacy ends.", "ru": "Общие счета или обязанности по уходу могут потребовать общения после окончания эмоциональной близости."},
+          "causes": {"en": "Old channels may mix logistics with personal updates.", "ru": "Старые каналы могут смешивать логистику с персональными обновлениями."},
+          "daily": {"en": "A message about rent leads into an argument about the past.", "ru": "Сообщение о ренте приводит к спору о прошлом."},
+          "action": {"en": "Use one channel and a short agenda for practical matters. Respond to the actionable point when other topics appear.", "ru": "Используйте один канал и короткую повестку дня для практических вопросов. Отвечайте на актуальные вопросы, когда появляются другие темы."},
+          "reflection": {"en": "What information actually needs an answer today?", "ru": "Какая информация сегодня нуждается в ответе?"}
+        },
+        {
+          "slug": "why-does-dating-again-feel-like-disloyalty",
+          "title": {"en": "Why does dating again feel like disloyalty?", "ru": "Почему знакомство снова кажется нелояльностью?"},
+          "explanation": {"en": "Moving toward something new can make the ending feel more real.", "ru": "Движение к чему-то новому может сделать конец более реальным."},
+          "causes": {"en": "Shared plans may still occupy part of your imagined future.", "ru": "Общие планы могут по-прежнему занимать часть вашего воображаемого будущего."},
+          "daily": {"en": "You might cancel a date you were curious about after remembering an old promise.", "ru": "Вы можете отменить свидание, которое вам было интересно, после того, как вы вспомнили старое обещание."},
+          "action": {"en": "Ask whether you want this particular meeting today. Give yourself permission to choose curiosity, a slower pace or a pause.", "ru": "Спросите себя, хотите ли вы эту встречу сегодня. Дайте себе разрешение выбрать любопытство, более медленный темп или паузу."},
+          "reflection": {"en": "Whose permission do I feel I am waiting for?", "ru": "Какого разрешения я, кажется, жду?"}
+        },
+        {
+          "slug": "how-do-i-grieve-a-future-that-never-happened",
+          "title": {"en": "How do I grieve a future that never happened?", "ru": "Как можно огорчить будущее, которого никогда не было?"},
+          "explanation": {"en": "Loss can include places you expected to live and roles you expected to inhabit.", "ru": "Потеря может включать в себя места, где вы ожидали жить, и роли, которые вы ожидали жить."},
+          "causes": {"en": "Repeated plans may have made an imagined future feel almost tangible.", "ru": "Повторяющиеся планы, возможно, сделали воображаемое будущее почти ощутимым."},
+          "daily": {"en": "A wedding invitation or new apartment listing can unexpectedly hurt.", "ru": "Свадебное приглашение или новый список квартир может неожиданно повредить."},
+          "action": {"en": "Name one lost plan and the underlying wish it held. Consider other ways that wish might eventually have a place.", "ru": "Назовите один потерянный план и лежащее в его основе желание. Подумайте о других способах, которые могут в конечном итоге иметь место."},
+          "reflection": {"en": "Which part of that future belonged to me before the relationship?", "ru": "Какая часть этого будущего принадлежала мне до отношений?"}
+        },
+        {
+          "slug": "how-do-i-talk-about-an-ex-with-a-new-partner",
+          "title": {"en": "How do I talk about an ex with a new partner?", "ru": "Как говорить о бывшем партнере?"},
+          "explanation": {"en": "Honest context can help someone understand you without making the new relationship a comparison.", "ru": "Честный контекст может помочь кому-то понять вас, не делая новые отношения сравнением."},
+          "causes": {"en": "Past hurt may shape a present preference for clarity or pacing.", "ru": "Прошлые раны могут формировать настоящее предпочтение ясности или темпа."},
+          "daily": {"en": "You may offer a long history when what you need is a simple agreement.", "ru": "Вы можете предложить долгую историю, когда вам нужно простое соглашение."},
+          "action": {"en": "Describe the current need first. Share enough history to make it understandable and check whether you want to go further.", "ru": "Опишите текущую потребность в первую очередь. Поделитесь достаточно историей, чтобы сделать ее понятной и проверить, хотите ли вы пойти дальше."},
+          "reflection": {"en": "What do I want this person to understand about being with me now?", "ru": "Что я хочу, чтобы этот человек понял, что он со мной сейчас?"}
+        }
+      ]
+    }
+  ]
+}

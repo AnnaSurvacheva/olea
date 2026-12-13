@@ -20,8 +20,10 @@ _WORKER_FAMILIES = {
     "olea_celery_tasks",
     "olea_celery_tasks_active",
     "olea_celery_worker_heartbeat_timestamp_seconds",
+    "olea_celery_beat_last_completed_timestamp_seconds",
     "olea_email_deliveries",
     "olea_push_deliveries",
+    "olea_retained_records_removed",
 }
 
 

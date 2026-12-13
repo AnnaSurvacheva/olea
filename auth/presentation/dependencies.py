@@ -101,7 +101,6 @@ def get_refresh_session(
         security_event_logger=LoggingSecurityEventLogger(),
         unit_of_work=SqlAlchemyUnitOfWork(session),
         access_token_ttl_seconds=settings.access_token_ttl_minutes * 60,
-        refresh_token_ttl_days=settings.refresh_token_ttl_days,
     )
 
 

@@ -1,0 +1,30 @@
+{
+  "searchMatches": {
+    "en": { "one": "{count} question matching “{query}”", "other": "{count} questions matching “{query}”" },
+    "ru": { "one": "По запросу «{query}» найден {count} вопрос", "few": "По запросу «{query}» найдено {count} вопроса", "many": "По запросу «{query}» найдено {count} вопросов", "other": "По запросу «{query}» найдено вопросов: {count}" }
+  },
+  "questions": {
+    "en": { "one": "{count} question", "other": "{count} questions" },
+    "ru": { "one": "{count} вопрос", "few": "{count} вопроса", "many": "{count} вопросов", "other": "{count} вопроса" }
+  },
+  "collections": {
+    "en": { "one": "{count} collection", "other": "{count} collections" },
+    "ru": { "one": "{count} подборка", "few": "{count} подборки", "many": "{count} подборок", "other": "{count} подборки" }
+  },
+  "reflections": {
+    "en": { "one": "{count} reflection", "other": "{count} reflections" },
+    "ru": { "one": "{count} запись", "few": "{count} записи", "many": "{count} записей", "other": "{count} записи" }
+  },
+  "checkIns": {
+    "en": { "one": "{count} check-in", "other": "{count} check-ins" },
+    "ru": { "one": "{count} отметка", "few": "{count} отметки", "many": "{count} отметок", "other": "{count} отметки" }
+  },
+  "days": {
+    "en": { "one": "{count} day", "other": "{count} days" },
+    "ru": { "one": "{count} день", "few": "{count} дня", "many": "{count} дней", "other": "{count} дня" }
+  },
+  "daysThisWeek": {
+    "en": { "one": "{count} day with a reflection this week", "other": "{count} days with a reflection this week" },
+    "ru": { "other": "Дней с записями на этой неделе: {count}" }
+  }
+}

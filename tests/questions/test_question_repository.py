@@ -34,3 +34,18 @@ async def test_create_rolls_back_and_reports_duplicate_schedule_date() -> None:
 
     assert error.value.for_day == selected_day
     assert session.rollback_count == 1
+
+
+@pytest.mark.integration
+async def test_scheduled_question_keeps_source_and_translations(session) -> None:
+    repository = SqlAlchemyQuestionRepository(session)
+    day = date(2026, 12, 11)
+    source = "What mattered today?"
+    russian = "Что сегодня было важным?"
+    await repository.create(source, day, {"ru": russian})
+
+    question = await repository.get_for_day(day)
+    assert question is not None
+    assert question.question == source
+    assert question.text_for("en") == source
+    assert question.text_for("ru") == russian

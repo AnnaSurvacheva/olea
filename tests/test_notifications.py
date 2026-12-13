@@ -8,7 +8,6 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from auth.infrastructure.jwt_service import JwtTokenService
 from core.database import get_session
 from core.settings import get_settings
 from infrastructure.tasks.reminders import user_page
@@ -18,6 +17,7 @@ from notifications.models import DeviceTokenModel, NotificationEventModel
 from notifications.outbox import MAX_ATTEMPTS, process_batch
 from notifications.provider import get_push_provider
 from notifications.repository import SqlAlchemyDeviceRepository
+from tests.auth.conftest import authenticated_headers
 from users.infrastructure.models import UsersModel
 
 NOW = datetime(2026, 12, 5, 14, 22, tzinfo=UTC)
@@ -51,12 +51,6 @@ async def create_user(session: AsyncSession, name: str, **options) -> UsersModel
     return user
 
 
-def headers(settings, user: UsersModel) -> dict[str, str]:
-    return {
-        "Authorization": f"Bearer {JwtTokenService(settings).issue_access(user.id)}"
-    }
-
-
 async def add_event(session: AsyncSession, user: UsersModel) -> NotificationEventModel:
     row = NotificationEventModel(
         user_id=user.id,
@@ -76,9 +70,10 @@ async def test_device_upsert_transfers_ownership_and_delete_is_owner_only(
     settings,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
-    first = headers(settings, await create_user(session, "device-owner"))
+    first_user = await create_user(session, "device-owner")
+    first = await authenticated_headers(session, settings, first_user)
     second_user = await create_user(session, "device-other")
-    second = headers(settings, second_user)
+    second = await authenticated_headers(session, settings, second_user)
     body = {"token": TOKENS[0].upper(), "platform": "ios", "environment": "sandbox"}
     caplog.set_level(logging.INFO, logger="main")
 
@@ -147,7 +142,7 @@ async def test_preferences_filter_tick_deduplicate_and_cancel_pending_events(
         timezone="Asia/Kathmandu",
         reminder_time=time(20, 8),
     )
-    auth = headers(settings, due)
+    auth = await authenticated_headers(session, settings, due)
     default = await api.get(SETTINGS_PATH, headers=auth)
     assert default.json() == {
         "enabled": True,

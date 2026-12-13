@@ -20,10 +20,15 @@ class SqlAlchemyQuestionRepository:
             question=model.question,
             created_at=model.created_at,
             for_day=model.for_day,
+            translations=model.translations,
         )
 
-    async def create(self, question: str, for_day: date) -> Question:
-        db_question = QuestionModel(question=question, for_day=for_day)
+    async def create(
+        self, question: str, for_day: date, translations: dict[str, str] | None = None
+    ) -> Question:
+        db_question = QuestionModel(
+            question=question, for_day=for_day, translations=translations or {}
+        )
         self.session.add(db_question)
 
         try:

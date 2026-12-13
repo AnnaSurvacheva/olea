@@ -52,6 +52,7 @@ async def test_pgbouncer_reuses_api_connections_and_leaves_task_connections_unpo
                     pytest.fail("The test must not connect to the database")
             assert captured["statement_cache_size"] == 0
             assert captured["prepared_statement_cache_size"] == 0
+            assert captured["timeout"] == 4
     finally:
         await api.dispose()
         await worker.dispose()

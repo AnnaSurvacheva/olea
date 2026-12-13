@@ -2,6 +2,7 @@
 
 from typing import Protocol
 
+from auth.domain.entities.access_session import AccessSession
 from auth.domain.entities.password_reset_token import GeneratedPasswordResetToken
 from auth.domain.entities.refresh_token import GeneratedRefreshToken
 
@@ -33,12 +34,12 @@ class PasswordHasher(Protocol):
 class TokenService(Protocol):
     """Issues and validates access tokens."""
 
-    def issue_access(self, user_id: int) -> str:
+    def issue_access(self, user_id: int, family_id: str) -> str:
         """Create an access token for a user."""
         ...
 
-    def decode_access(self, token: str) -> int:
-        """Validate a token and return its user id.
+    def decode_access(self, token: str) -> AccessSession:
+        """Validate a token and return its user and session.
 
         Raises InvalidToken if the token is invalid or expired.
         """

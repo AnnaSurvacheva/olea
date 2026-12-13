@@ -1,0 +1,860 @@
+{
+  "slug": "family",
+  "order": 0,
+  "title": {"en": "Family", "ru": "Семья"},
+  "description": {"en": "The people, roles and histories that shape a family.", "ru": "Люди, роли и истории, из которых складывается семья."},
+  "sections": [
+    {
+      "slug": "father",
+      "title": {"en": "Father", "ru": "Отец"},
+      "description": {"en": "Approval, distance and finding your own voice.", "ru": "Одобрение, дистанция и поиск собственного голоса."},
+      "questions": [
+        {
+          "slug": "why-do-conversations-with-my-father-stay-on-the-surface",
+          "title": {"en": "Why do conversations with my father stay on the surface?", "ru": "Почему наши разговоры с отцом остаются поверхностными?"},
+          "explanation": {"en": "You may know his routines intimately and still have little idea what he feels. Familiar topics can keep a visit comfortable while leaving you lonely afterward.", "ru": "Вы можете знать его распорядок до мелочей и почти ничего не знать о его чувствах. С привычными темами встреча проходит спокойно, а после неё всё равно остаётся чувство одиночества."},
+          "causes": {"en": "Talking about work or repairs may be his practiced way of showing interest. Past attempts at deeper conversation may also have felt unsafe for you.", "ru": "Возможно, через разговоры о работе или ремонте он привык проявлять участие. Или прошлые попытки поговорить глубже оставили у вас ощущение, что открываться небезопасно."},
+          "daily": {"en": "You might rehearse a personal story on the way over and spend the visit discussing the car.", "ru": "По дороге вы репетируете личную историю, а в гостях весь вечер обсуждаете машину."},
+          "action": {"en": "If it feels welcome, ask about one specific experience, such as his first day at a job. Notice whether he asks anything about you in return.", "ru": "Если момент располагает, спросите о чём-то конкретном из его жизни, например о первом рабочем дне. Заметьте, захочет ли он спросить что-то о вас."},
+          "reflection": {"en": "Which conversation with him has stayed with me, and what made it different?", "ru": "Какой разговор с отцом я помню до сих пор и чем он отличался от остальных?"}
+        },
+        {
+          "slug": "what-if-my-father-was-emotionally-unavailable",
+          "title": {"en": "What if my father was emotionally unavailable?", "ru": "Как быть, если отец был эмоционально недоступен?"},
+          "explanation": {"en": "Having someone physically present does not guarantee that comfort was available when you needed it. You can acknowledge what he provided and still grieve what was missing.", "ru": "Даже если отец был рядом, в нужный момент от него могло не быть поддержки. Можно ценить то, что он вам дал, и горевать о том, чего не хватило."},
+          "causes": {"en": "A parent might lack the language for distress, be preoccupied, or repeatedly choose to disengage. You need not settle the reason to take your experience seriously.", "ru": "Родитель мог не уметь говорить о трудном, быть поглощён своими делами или раз за разом отстраняться. Ваш опыт заслуживает серьёзного отношения, даже если причина до сих пор неизвестна."},
+          "daily": {"en": "Good news or pain may stay private because expecting a response feels risky.", "ru": "О радостных новостях и о боли вы привыкли молчать, потому что неизвестно, как на них отреагируют."},
+          "action": {"en": "Recall one moment when you needed someone beside you. Name the response you wished for, then consider who can offer some of that companionship now.", "ru": "Вспомните один момент, когда вам нужно было чьё-то присутствие. Назовите отклик, которого ждали, и подумайте, кто сегодня мог бы побыть с вами по-настоящему рядом."},
+          "reflection": {"en": "When I imagine being comforted, what does the other person actually do?", "ru": "Как, по моим представлениям, человек может утешить меня своим поведением?"}
+        },
+        {
+          "slug": "why-am-i-still-waiting-for-my-fathers-approval",
+          "title": {"en": "Why am I still waiting for my father's approval?", "ru": "Почему я всё ещё жду одобрения моего отца?"},
+          "explanation": {"en": "An achievement can feel unfinished when the person you once looked to for recognition has yet to acknowledge it. His verdict may have become part of your decision-making routine.", "ru": "Достижение может показаться незаконченным, когда человек, которого вы когда-то искали, еще не признал его. Его вердикт, возможно, стал частью вашей рутины принятия решений."},
+          "causes": {"en": "Praise may have arrived mainly for performance, or his attention may have been unpredictable.", "ru": "Возможно, похвала пришла в основном за исполнение, или его внимание могло быть непредсказуемым."},
+          "daily": {"en": "You might share a promotion before you have decided whether you even want the job.", "ru": "Вы можете поделиться продвижением, прежде чем решите, хотите ли вы работу."},
+          "action": {"en": "Before telling him about one decision, record your own criteria and how the choice meets them. Read that note again after hearing his view.", "ru": "Прежде чем рассказать ему об одном решении, запишите свои собственные критерии и то, как выбор соответствует им. Прочитайте эту заметку снова, услышав его мнение."},
+          "reflection": {"en": "If he were pleased with either choice, which would I make?", "ru": "Если бы он был доволен любым выбором, что бы я сделал?"}
+        },
+        {
+          "slug": "why-does-a-small-criticism-from-him-linger",
+          "title": {"en": "Why does a small criticism from him linger?", "ru": "Почему же он подвергся небольшой критике?"},
+          "explanation": {"en": "A comment today can carry the weight of earlier remarks. The reaction may be about the accumulated pattern as well as the words you just heard.", "ru": "Сегодняшний комментарий может нести в себе вес предыдущих замечаний. Реакция может быть связана с накопленным шаблоном, а также со словами, которые вы только что услышали."},
+          "causes": {"en": "Mistakes may once have attracted attention that effort rarely received.", "ru": "Ошибки, возможно, когда-то привлекали внимание, что усилия редко получали."},
+          "daily": {"en": "A remark about dinner can become an evening spent reviewing everything you did wrong.", "ru": "Замечание об ужине может стать вечер, проведенный с обзором всего, что вы сделали неправильно."},
+          "action": {"en": "Write the literal comment beside the conclusion you drew about yourself. Decide whether any specific feedback is worth using and what belongs to the old pattern.", "ru": "Напишите буквальный комментарий рядом с выводом, который вы сделали о себе. Решите, стоит ли использовать какую-либо конкретную обратную связь и что относится к старому шаблону."},
+          "reflection": {"en": "What would I conclude if a colleague had made the same remark?", "ru": "Что бы я сделал, если бы коллега сделал то же самое замечание?"}
+        },
+        {
+          "slug": "how-do-i-deal-with-resentment-toward-my-father",
+          "title": {"en": "How do I deal with resentment toward my father?", "ru": "Как мне справиться с обидой на отца?"},
+          "explanation": {"en": "Resentment can contain a very precise memory of unfairness. Naming what was lost gives you more choices than trying to force warmth.", "ru": "Обида может содержать очень точную память о несправедливости. Именование того, что было потеряно, дает вам больше выбора, чем попытка заставить тепло."},
+          "causes": {"en": "You may have carried responsibilities he declined or watched others receive support you needed.", "ru": "Возможно, вы несла ответственность, которую он отказался или наблюдали, как другие получают необходимую вам поддержку."},
+          "daily": {"en": "A small favor he requests now may feel enormous because it joins a long list.", "ru": "Небольшая услуга, которую он просит сейчас, может показаться огромной, потому что она присоединяется к длинному списку."},
+          "action": {"en": "Separate an old loss from a current request. You might decline the favor today and write privately about the loss without asking him to agree.", "ru": "Отделите старый проигрыш от текущего запроса. Вы можете отказаться от услуги сегодня и написать в частном порядке о проигрыше, не спрашивая его о согласии."},
+          "reflection": {"en": "What would feel fair in the present, even if the past cannot change?", "ru": "Что было бы справедливо в настоящем, даже если прошлое не может измениться?"}
+        },
+        {
+          "slug": "how-can-i-set-a-boundary-during-his-visits",
+          "title": {"en": "How can I set a boundary during his visits?", "ru": "Как определить границы во время его посещения?"},
+          "explanation": {"en": "A useful boundary specifies what you will do when a familiar line is crossed. It can be modest and still change the shape of a visit.", "ru": "Полезная граница указывает, что вы будете делать, когда знакомая линия пересечена. Она может быть скромной и все же изменить форму посещения."},
+          "causes": {"en": "Family routines can make it seem as if a parent always gets the final say in your home.", "ru": "Семейные процедуры могут создать впечатление, что родитель всегда получает последнее слово в вашем доме."},
+          "daily": {"en": "You may dread hosting and feel guilty for wanting the evening to end.", "ru": "Вы можете бояться хостинга и чувствовать себя виноватым за то, что хотите, чтобы вечер закончился."},
+          "action": {"en": "Choose a manageable limit before the visit. For example, say that you can host until seven and start saying goodbye at that time.", "ru": "Выберите допустимый предел перед посещением. Например, скажите, что вы можете провести до семи и начните прощаться в это время."},
+          "reflection": {"en": "Which limit can I follow through on without needing his permission?", "ru": "Какой лимит я могу выполнить без его разрешения?"}
+        },
+        {
+          "slug": "can-closeness-grow-after-years-of-distance",
+          "title": {"en": "Can closeness grow after years of distance?", "ru": "Может ли близость расти после многих лет расстояния?"},
+          "explanation": {"en": "Reconnection can begin with small experiences of reliability. A single intense conversation rarely tells you what regular contact would be like.", "ru": "Воссоединение может начаться с небольшого опыта надежности. Один интенсивный разговор редко говорит вам, что будет регулярным контактом."},
+          "causes": {"en": "Physical distance, past conflict or different expectations may have narrowed your contact over time.", "ru": "Физическое расстояние, прошлые конфликты или другие ожидания могут сузить ваш контакт с течением времени."},
+          "daily": {"en": "Each unanswered message can start to feel like a verdict on the whole relationship.", "ru": "Каждое неотвеченное сообщение может начать ощущаться как вердикт по поводу всех отношений."},
+          "action": {"en": "If contact feels safe and wanted, suggest one low-pressure activity. Look for follow-through and respect over several encounters before sharing more.", "ru": "Если контакт чувствует себя в безопасности и хочет, предложить один низкий давление деятельности. Ищите последующая и уважение на несколько встреч, прежде чем делиться больше."},
+          "reflection": {"en": "What signs would tell me to move closer, slow down or step back?", "ru": "Какие признаки подскажут мне, чтобы я подошёл ближе, притормозил или отошёл назад?"}
+        },
+        {
+          "slug": "what-if-practical-help-is-his-only-way-of-showing-care",
+          "title": {"en": "What if practical help is his only way of showing care?", "ru": "Что, если практическая помощь — это единственный способ проявить заботу?"},
+          "explanation": {"en": "Help with a task can be generous and still leave an emotional need unmet. You can appreciate the gesture while asking for a different kind of company.", "ru": "Помощь с задачей может быть щедрой и все же оставить эмоциональную потребность неудовлетворенной. Вы можете оценить жест, прося другой тип компании."},
+          "causes": {"en": "He may feel competent with tools or logistics and uncertain when someone is upset.", "ru": "Он может чувствовать себя компетентным с инструментами или логистикой и неуверенным, когда кто-то расстроен."},
+          "daily": {"en": "Describing a bad day may produce a list of fixes when you wanted to be heard.", "ru": "Описывая плохой день, вы можете получить список исправлений, когда вы хотели быть услышанными."},
+          "action": {"en": "Try a concrete request before telling the story. Ask if he can listen for five minutes and let you decide about solutions afterward.", "ru": "Попробуйте конкретный запрос, прежде чем рассказывать историю. Спросите, может ли он слушать в течение пяти минут, и пусть вы решите, как это сделать."},
+          "reflection": {"en": "When does his help feel like company, and when does it feel like an interruption?", "ru": "Когда его помощь ощущается как компания, а когда как перерыв?"}
+        },
+        {
+          "slug": "why-do-i-feel-small-when-he-raises-his-voice",
+          "title": {"en": "Why do I feel small when he raises his voice?", "ru": "Почему я чувствую себя маленьким, когда он повышает голос?"},
+          "explanation": {"en": "Your options as an adult may be wider than they feel in that moment. An old imbalance of power can become vivid very quickly.", "ru": "Ваши возможности как взрослого могут быть шире, чем они чувствуют в тот момент. Старый дисбаланс власти может стать ярким очень быстро."},
+          "causes": {"en": "As a child, leaving the room or disagreeing may have had consequences.", "ru": "В детстве, выход из комнаты или несогласие могли иметь последствия."},
+          "daily": {"en": "You might agree immediately and only remember your own opinion on the journey home.", "ru": "Вы можете сразу же согласиться и вспомнить только своё мнение о поездке домой."},
+          "action": {"en": "If leaving is safe, give yourself an exit such as ending the call. You can return to the subject in writing or choose to leave it there.", "ru": "Если вы в безопасности, дайте себе выход, например, закончив звонок. Вы можете вернуться к теме в письменной форме или оставить ее там."},
+          "reflection": {"en": "What makes it easier for me to recognize that I have a choice now?", "ru": "Что помогает мне понять, что у меня есть выбор?"}
+        },
+        {
+          "slug": "how-do-i-face-fathers-day-with-mixed-feelings",
+          "title": {"en": "How do I face Father's Day with mixed feelings?", "ru": "Как встретить День отца со смешанными чувствами?"},
+          "explanation": {"en": "A public celebration can flatten a complicated relationship into one expected emotion. You have room to mark the day in a way that fits your experience.", "ru": "Публичное празднование может сгладить сложные отношения в одну ожидаемую эмоцию. У вас есть место, чтобы отметить день таким образом, который соответствует вашему опыту."},
+          "causes": {"en": "Advertising, family messages or bereavement may bring different parts of the relationship into focus at once.", "ru": "Реклама, семейные сообщения или утрата могут привести к тому, что различные части отношений сразу же будут в центре внимания."},
+          "daily": {"en": "You may spend more energy choosing a card than you expected.", "ru": "Вы можете потратить больше энергии на выбор карты, чем ожидали."},
+          "action": {"en": "Decide in advance whether to call, send a simple message or reserve the day for yourself. Arrange one ordinary activity afterward.", "ru": "Заранее решите, стоит ли звонить, отправлять простое сообщение или зарезервировать день для себя. После этого устройте себе обычную деятельность."},
+          "reflection": {"en": "What would an honest amount of contact look like this year?", "ru": "Как будет выглядеть честный контакт в этом году?"}
+        },
+        {
+          "slug": "what-if-i-admire-parts-of-him-i-do-not-want-to-copy",
+          "title": {"en": "What if I admire parts of him I do not want to copy?", "ru": "Что если я восхищаюсь определенными аспектами его личности, но не хочу их копировать?"},
+          "explanation": {"en": "A role model can offer both a skill worth keeping and a pattern you want to interrupt. Inheritance leaves room for editing.", "ru": "Образец для подражания может предложить как навык, который стоит сохранить, так и шаблон, который вы хотите прервать. Наследование оставляет место для редактирования."},
+          "causes": {"en": "Strength and harshness may have been demonstrated together so often that they seem inseparable.", "ru": "Сила и жесткость, возможно, проявлялись вместе так часто, что они кажутся неразлучными."},
+          "daily": {"en": "You may avoid being assertive for fear of sounding like him.", "ru": "Вы можете избежать напористости из-за страха звучать как он."},
+          "action": {"en": "Describe two observable actions, one you value and one you would change. Practice the valued action using words that sound like you.", "ru": "Опишите два наблюдаемых действия, одно из которых вы цените, а другое вы бы изменили. Практикуйте ценное действие, используя слова, которые звучат как вы."},
+          "reflection": {"en": "What does firmness sound like when it also includes kindness?", "ru": "Как звучит твердость, когда она включает в себя доброту?"}
+        },
+        {
+          "slug": "why-does-his-silence-after-an-argument-feel-so-final",
+          "title": {"en": "Why does his silence after an argument feel so final?", "ru": "Почему его молчание после ссоры кажется таким окончательным?"},
+          "explanation": {"en": "Silence leaves you to supply its meaning. It can be especially painful when you do not know whether the conversation will resume.", "ru": "Молчание оставляет вас, чтобы дать его смысл. Это может быть особенно болезненно, когда вы не знаете, возобновится ли разговор."},
+          "causes": {"en": "Earlier disagreements may have ended in withdrawal with no explanation or repair.", "ru": "Предыдущие разногласия могли закончиться отменой без объяснения или исправления."},
+          "daily": {"en": "You might apologize for things you believe just to reopen contact.", "ru": "Вы можете извиниться за то, во что верите, просто чтобы возобновить контакт."},
+          "action": {"en": "If appropriate, send one clear invitation to revisit the issue at a named time. Decide how you will spend the evening if he does not reply.", "ru": "Если необходимо, отправьте одно четкое приглашение, чтобы вернуться к вопросу в назначенное время. Решите, как вы проведете вечер, если он не ответит."},
+          "reflection": {"en": "What am I genuinely sorry for, and what am I saying to end the waiting?", "ru": "Чего я искренне сожалею, и что я говорю, чтобы закончить ожидание?"}
+        },
+        {
+          "slug": "how-do-i-relate-to-my-father-as-he-ages",
+          "title": {"en": "How do I relate to my father as he ages?", "ru": "Как я отношусь к своему отцу, когда он стареет?"},
+          "explanation": {"en": "New care needs can sit beside an old desire to be cared for by him. Both experiences deserve attention when you decide what help you can offer.", "ru": "Новые потребности в уходе могут находиться рядом со старым желанием, чтобы о нем заботились. Оба опыта заслуживают внимания, когда вы решаете, какую помощь вы можете предложить."},
+          "causes": {"en": "Illness, retirement or changes in mobility may alter a long-standing balance.", "ru": "Болезнь, выход на пенсию или изменения в мобильности могут изменить долговременный баланс."},
+          "daily": {"en": "A short appointment can leave you unexpectedly tired or impatient.", "ru": "Короткий визит может оставить вас неожиданно уставшим или нетерпеливым."},
+          "action": {"en": "List one task you can reliably do, one to share and one that needs outside support. Check with him about the help he actually wants.", "ru": "Перечислите одну задачу, которую вы можете надежно выполнить, одну, которой нужно поделиться, и ту, которая нуждается в внешней поддержке. Проверьте с ним о помощи, которую он действительно хочет."},
+          "reflection": {"en": "Where am I offering care freely and where am I assuming a duty alone?", "ru": "Где я могу свободно выполнять свои обязанности, а где я беру на себя обязанности?"}
+        },
+        {
+          "slug": "can-i-find-peace-without-an-apology-from-him",
+          "title": {"en": "Can I find peace without an apology from him?", "ru": "Смогу ли я найти покой без его извинений?"},
+          "explanation": {"en": "An apology might matter deeply while remaining outside your control. Its absence need not dictate every decision about your present life.", "ru": "Извинение может иметь большое значение, оставаясь за пределами вашего контроля. Его отсутствие не должно определять каждое решение относительно вашей текущей жизни."},
+          "causes": {"en": "He may remember events differently, avoid responsibility or be unavailable for a conversation.", "ru": "Он может помнить события по-разному, избегать ответственности или быть недоступным для разговора."},
+          "daily": {"en": "You might mentally present new evidence long after a visit is over.", "ru": "Вы можете мысленно представить новые доказательства еще долго после того, как визит закончится."},
+          "action": {"en": "Write what you would want an apology to acknowledge. Look for one consequence you can address now, such as changing the setting of future meetings.", "ru": "Напишите, что вы хотели бы, чтобы извинения признали. Ищите одно следствие, которое вы можете решить сейчас, например, изменение настройки будущих встреч."},
+          "reflection": {"en": "Which part of the acknowledgment can I give my younger self?", "ru": "Какую часть признания я могу дать себе младшему?"}
+        },
+        {
+          "slug": "how-can-i-talk-about-a-father-i-barely-knew",
+          "title": {"en": "How can I talk about a father I barely knew?", "ru": "Как мне говорить об отце, которого едва знал?"},
+          "explanation": {"en": "Having few memories can itself be a significant part of your story. Curiosity, indifference and grief can all belong there.", "ru": "Мало воспоминаний может быть важной частью вашей истории. Любопытство, безразличие и горе могут принадлежать всем."},
+          "causes": {"en": "Separation, death, migration or family secrecy can leave gaps no single relative can fill.", "ru": "Разлучение, смерть, миграция или семейная тайна могут оставить пробелы, которые не может заполнить ни один родственник."},
+          "daily": {"en": "Forms, introductions or family stories may pressure you to provide a simple explanation.", "ru": "Формы, представления или семейные истории могут заставить вас дать простое объяснение."},
+          "action": {"en": "Keep separate lists of what you know, what others remember and what remains open. Ask for stories only when you want them.", "ru": "Держите отдельные списки того, что вы знаете, что другие помнят и что остается открытым. Спросите истории только тогда, когда вы хотите их."},
+          "reflection": {"en": "What would I like to understand for myself, apart from what others expect me to feel?", "ru": "Что я хотел бы понять для себя, кроме того, что другие ожидают от меня?"}
+        }
+      ]
+    },
+    {
+      "slug": "mother",
+      "title": {"en": "Mother", "ru": "Мать"},
+      "description": {"en": "Care, expectations and room to be a separate person.", "ru": "Забота, ожидания и право оставаться собой."},
+      "questions": [
+        {
+          "slug": "why-do-i-feel-guilty-when-i-miss-my-mothers-call",
+          "title": {"en": "Why do I feel guilty when I miss my mother's call?", "ru": "Почему я чувствую вину, когда пропускаю звонок мамы?"},
+          "explanation": {"en": "A missed call can feel like a broken promise even when you never agreed to be available.", "ru": "Пропущенный звонок может ощущаться как невыполненное обещание, даже если вы никогда не соглашались быть доступным."},
+          "causes": {"en": "Quick replies may once have kept the household calm.", "ru": "Быстрые ответы когда-то помогали поддерживать спокойствие в доме."},
+          "daily": {"en": "You interrupt meals or work before checking whether anything is urgent.", "ru": "Вы прерываете прием пищи или работу, не убедившись, что нет никаких срочных дел."},
+          "action": {"en": "Agree on a regular time to talk and a separate way to flag something urgent. Try returning one ordinary call at that time.", "ru": "Договоритесь о регулярном времени для общения и о отдельном способе для обозначения срочных вопросов. Попробуйте совершить один обычный звонок в это время."},
+          "reflection": {"en": "What do I imagine will happen in the hour before I call back?", "ru": "Что я представляю, что произойдет за час до того, как я перезвоню?"}
+        },
+        {
+          "slug": "how-do-i-respond-when-my-mother-comments-on-my-body",
+          "title": {"en": "How do I respond when my mother comments on my body?", "ru": "Как мне реагировать, когда моя мама комментирует о моем теле?"},
+          "explanation": {"en": "Familiarity does not make personal remarks comfortable. Your body can be outside the scope of family conversation.", "ru": "Отношения не делают личные комментарии комфортными. Ваше тело может быть вне сферы семейного разговора."},
+          "causes": {"en": "Comments may be passed down as advice or treated as ordinary table talk.", "ru": "Комментарии могут передаваться как советы или использоваться как обычная беседа."},
+          "daily": {"en": "Getting dressed for a visit becomes an exercise in anticipating judgment.", "ru": "Подготовка к посещению превращается в упражнение, связанное с предвидением осуждения."},
+          "action": {"en": "Prepare a brief line about wanting to enjoy the meal together without discussing appearance. Change seats or end the exchange if needed.", "ru": "Предложите короткое замечание о том, чтобы насладиться едой вместе, не обсуждая внешность. Если необходимо, предложите сменить места или прекратить разговор."},
+          "reflection": {"en": "What would I like our meals to be about?", "ru": "Что бы я хотела, чтобы наши приемы были о чем-то?"}
+        },
+        {
+          "slug": "why-do-i-tell-her-good-news-last",
+          "title": {"en": "Why do I tell her good news last?", "ru": "Почему я должен сказать ей хорошие новости в последнюю очередь?"},
+          "explanation": {"en": "Delaying the news may protect the brief period when it feels entirely yours.", "ru": "Задержка новостей может защитить короткий период, когда он полностью ваш."},
+          "causes": {"en": "Earlier announcements might have brought warnings, comparisons or immediate plans.", "ru": "Предыдущие объявления могли принести предупреждения, сравнения или немедленные планы."},
+          "daily": {"en": "You can feel secretive about choices you are actually proud of.", "ru": "Вы можете быть скрытны в выборе, которым вы действительно гордитесь."},
+          "action": {"en": "Celebrate first with someone who can share your excitement. Tell her when you feel ready, with a clear request if you want listening only.", "ru": "Празднуйте сначала с кем-то, кто может поделиться вашим волнением. Скажите ей, когда вы чувствуете себя готовым, с четкой просьбой, если вы хотите только слушать."},
+          "reflection": {"en": "What do I want to remember about this moment before hearing anyone's opinion?", "ru": "Что я хочу вспомнить об этом моменте, прежде чем услышать чье-либо мнение?"}
+        },
+        {
+          "slug": "what-if-my-mother-confides-in-me-about-her-marriage",
+          "title": {"en": "What if my mother confides in me about her marriage?", "ru": "Что, если моя мать поверит мне в свой брак?"},
+          "explanation": {"en": "Being trusted and being placed in the middle can feel strikingly similar. You can care about her without serving as her adviser on your other parent.", "ru": "Доверие и расположение в середине может быть поразительно похожим. Вы можете заботиться о ней, не выступая в качестве ее советника на вашем другом родителе."},
+          "causes": {"en": "A shortage of adult confidants may have made you the easiest listener.", "ru": "Недостаток взрослых доверенных лиц, возможно, сделал вас самым легким слушателем."},
+          "daily": {"en": "Ordinary visits become a balancing act around information you wish you did not know.", "ru": "Обычные визиты становятся балансировкой информации, которую вы не знаете."},
+          "action": {"en": "Identify the subjects you can hear comfortably. Redirect intimate details toward a friend or professional she chooses.", "ru": "Определите темы, которые вы можете услышать комфортно. Перенаправить интимные детали к другу или профессионалу, которого она выбирает."},
+          "reflection": {"en": "Which conversations change how free I feel around the rest of the family?", "ru": "Какие разговоры меняют то, насколько свободно я чувствую себя в кругу семьи?"}
+        },
+        {
+          "slug": "how-do-i-handle-gifts-with-strings-attached",
+          "title": {"en": "How do I handle gifts with strings attached?", "ru": "Как обращаться с подарками с прикрепленными нитями?"},
+          "explanation": {"en": "A gift can carry an unspoken expectation of access or agreement. Clarifying the terms protects both the relationship and your ability to choose.", "ru": "Подарок может нести невысказанное ожидание доступа или согласия. Уточнение условий защищает как отношения, так и вашу способность выбирать."},
+          "causes": {"en": "Money or favors may be her customary way to express concern or influence.", "ru": "Деньги или услуги могут быть ее обычным способом выразить беспокойство или влияние."},
+          "daily": {"en": "You may accept help and then feel unable to say no to a visit.", "ru": "Вы можете принять помощь, а затем не сможете сказать «нет» визиту."},
+          "action": {"en": "Before accepting, ask what she has in mind afterward. Take time to decide whether you could comfortably decline those expectations.", "ru": "Прежде чем принять, спросите, что она имеет в виду после. Потратьте время, чтобы решить, можете ли вы с комфортом отказаться от этих ожиданий."},
+          "reflection": {"en": "What help would still feel helpful a month from now?", "ru": "Какая помощь будет полезна через месяц?"}
+        },
+        {
+          "slug": "why-am-i-impatient-when-she-gives-instructions",
+          "title": {"en": "Why am I impatient when she gives instructions?", "ru": "Почему я нетерпелив, когда она дает указания?"},
+          "explanation": {"en": "Advice may land as a reminder of who used to be in charge. Your response can concern status as much as the task itself.", "ru": "Совет может стать напоминанием о том, кто был ответственным. Ваш ответ может касаться статуса, а также самой задачи."},
+          "causes": {"en": "She may still teach by habit even when you have years of experience.", "ru": "Она может преподавать по привычке, даже если у вас есть многолетний опыт."},
+          "daily": {"en": "A simple recipe turns into an argument about competence.", "ru": "Простой рецепт превращается в спор о компетентности."},
+          "action": {"en": "Pick a calm moment to distinguish activities you enjoy learning together from decisions you want to make yourself.", "ru": "Выберите спокойный момент, чтобы отличить действия, которые вам нравятся, от решений, которые вы хотите сделать сами."},
+          "reflection": {"en": "When do her instructions feel like connection?", "ru": "Когда ваши инструкции чувствуют связь?"}
+        },
+        {
+          "slug": "how-do-i-grieve-the-mothering-i-wanted",
+          "title": {"en": "How do I grieve the mothering I wanted?", "ru": "Как мне огорчить мать, которую я хотел?"},
+          "explanation": {"en": "Missing a kind of care is possible even when your mother is present. Grief can coexist with gratitude for things she did provide.", "ru": "Отсутствие заботы возможно даже тогда, когда присутствует ваша мать. Горе может сосуществовать с благодарностью за то, что она предоставила."},
+          "causes": {"en": "Your temperament or needs may have differed from what she understood or could offer.", "ru": "Ваш темперамент или потребности могут отличаться от того, что она понимала или могла предложить."},
+          "daily": {"en": "Another family's easy affection may unexpectedly sting.", "ru": "Легкая привязанность другой семьи может неожиданно ужалить."},
+          "action": {"en": "Name one concrete thing you missed, such as being asked how school felt. Consider where that kind of attention is available today.", "ru": "Назовите одну конкретную вещь, которую вы пропустили, например, когда вас спросили, каково это, и подумайте, где сегодня можно получить такое внимание."},
+          "reflection": {"en": "What small gesture makes me feel looked after now?", "ru": "Какой маленький жест заставляет меня чувствовать себя заботливым?"}
+        },
+        {
+          "slug": "what-if-our-ideas-of-success-are-very-different",
+          "title": {"en": "What if our ideas of success are very different?", "ru": "Что, если наши представления об успехе сильно отличаются?"},
+          "explanation": {"en": "Two people can want a good life for you and picture quite different lives.", "ru": "Два человека могут хотеть хорошей жизни для вас и представлять себе совершенно разные жизни."},
+          "causes": {"en": "Her history with money, education or migration may shape what she considers secure.", "ru": "Ее история с деньгами, образованием или миграцией может сформировать то, что она считает безопасным."},
+          "daily": {"en": "You might describe your work in terms she values and omit what you love about it.", "ru": "Вы можете описать свою работу в терминах, которые она ценит, и пропустить то, что вам нравится в ней."},
+          "action": {"en": "Explain one decision through the value behind it. You can hear her concern without promising a different choice.", "ru": "Объясните одно решение через ценность, стоящую за ним. Вы можете услышать ее беспокойство, не обещая другого выбора."},
+          "reflection": {"en": "What definition of enough would I keep even without her approval?", "ru": "Какое определение я бы сохранил без ее одобрения?"}
+        },
+        {
+          "slug": "why-do-i-become-the-organizer-at-every-family-gathering",
+          "title": {"en": "Why do I become the organizer at every family gathering?", "ru": "Почему я должен быть организатором на каждой встрече?"},
+          "explanation": {"en": "Working beside your mother may once have been a way to belong. An old role can persist after it stops feeling voluntary.", "ru": "Работать рядом с матерью, возможно, когда-то было способом принадлежать. Старая роль может сохраняться после того, как она перестает чувствовать себя добровольной."},
+          "causes": {"en": "Other relatives may have come to rely on a capable pair of hosts.", "ru": "Другие родственники, возможно, стали полагаться на способную пару хозяев."},
+          "daily": {"en": "You finish the day knowing what everyone ate but little about their lives.", "ru": "Вы заканчиваете день, зная, что все ели, но мало о своей жизни."},
+          "action": {"en": "Before the next gathering, offer one named task and ask others to claim the rest. Leave time to sit with a guest.", "ru": "Перед следующим собранием предложите одно из названных заданий и попросите других потребовать остальное. Оставьте время, чтобы посидеть с гостем."},
+          "reflection": {"en": "Which part of hosting do I actually enjoy?", "ru": "Какой частью хостинга я действительно наслаждаюсь?"}
+        },
+        {
+          "slug": "how-can-i-share-less-without-feeling-dishonest",
+          "title": {"en": "How can I share less without feeling dishonest?", "ru": "Как я могу делиться меньше, не чувствуя себя нечестным?"},
+          "explanation": {"en": "Privacy gives an experience time to take shape. It is possible to be truthful while choosing how much detail to share.", "ru": "Конфиденциальность дает время для обретения формы. Можно быть правдивым, выбирая, сколько деталей нужно поделиться."},
+          "causes": {"en": "A close relationship may have rewarded reporting every event immediately.", "ru": "Близкие отношения могли бы вознаградить за немедленное сообщение о каждом событии."},
+          "daily": {"en": "You may disclose an unfinished decision and spend days managing feedback.", "ru": "Вы можете раскрыть незавершенное решение и потратить несколько дней на управление обратной связью."},
+          "action": {"en": "Try a complete but brief answer about one low-stakes subject. Notice whether you can let a pause stand.", "ru": "Попробуйте дать полный, но краткий ответ на одну неважную тему. Обратите внимание, можете ли вы позволить паузе оставаться незаполненной."},
+          "reflection": {"en": "What do I want to understand privately before speaking about it?", "ru": "Что я хочу знать лично, прежде чем говорить об этом?"}
+        },
+        {
+          "slug": "what-if-she-remembers-my-childhood-differently",
+          "title": {"en": "What if she remembers my childhood differently?", "ru": "А если бы она вспомнила мое детство по-другому?"},
+          "explanation": {"en": "Memories may diverge, and you can describe an experience without securing a joint account of every detail.", "ru": "Воспоминания могут расходиться, и вы можете описать опыт, не обеспечивая совместного учета каждой детали."},
+          "causes": {"en": "Adults and children often noticed different parts of the same event.", "ru": "Взрослые и дети часто замечали разные части одного и того же события."},
+          "daily": {"en": "Conversations can turn into an exhausting search for proof.", "ru": "Разговоры могут превратиться в изнурительный поиск доказательств."},
+          "action": {"en": "Say what you remember and what it meant to you. If debate takes over, choose whether continuing serves your purpose.", "ru": "Скажите, что вы помните и что это значило для вас. Если дебаты берут верх, выберите, служит ли продолжение вашей цели."},
+          "reflection": {"en": "What understanding do I want from this conversation?", "ru": "Какое понимание я хочу получить от этого разговора?"}
+        },
+        {
+          "slug": "why-do-i-compare-myself-to-my-mother-as-a-parent",
+          "title": {"en": "Why do I compare myself to my mother as a parent?", "ru": "Почему я сравниваю себя с матерью?"},
+          "explanation": {"en": "Familiar phrases and gestures can surface before you have chosen what to do. Hearing an echo gives you a chance to pause.", "ru": "Знакомые фразы и жесты могут появиться, даже если вы еще не решили, что делать. Слыша эхо, вы получаете возможность остановиться."},
+          "causes": {"en": "She may have provided the model you observed most often.", "ru": "Возможно, она предоставила модель, которую вы наблюдали чаще всего."},
+          "daily": {"en": "A tired evening can leave you worried that one sharp reply defines your parenting.", "ru": "Усталый вечер может заставить вас беспокоиться о том, что один резкий ответ определяет ваше воспитание."},
+          "action": {"en": "Pick one recurring moment, such as bedtime. Plan a response you value and a simple repair for times you miss it.", "ru": "Выберите один повторяющийся момент, например, время сна. Планируйте ответ, который вы цените, и простой ремонт на время, когда вы его пропустите."},
+          "reflection": {"en": "What did I appreciate as a child that I want to pass on deliberately?", "ru": "Что я ценил в детстве, что я хочу передать намеренно?"}
+        },
+        {
+          "slug": "how-do-i-ask-for-comfort-when-she-tends-to-worry",
+          "title": {"en": "How do I ask for comfort when she tends to worry?", "ru": "Как мне попросить утешения, когда она имеет тенденцию беспокоиться?"},
+          "explanation": {"en": "Sharing distress can create extra work if you end up reassuring the listener.", "ru": "Обмен стрессом может создать дополнительную работу, если вы в конечном итоге успокоите слушателя."},
+          "causes": {"en": "Worry may be her familiar expression of care and your familiar cue to take charge.", "ru": "Беспокойство может быть ее знакомым выражением заботы и вашим знакомым сигналом взять на себя ответственность."},
+          "daily": {"en": "You might minimize bad news or avoid calling on difficult days.", "ru": "Вы можете свести к минимуму плохие новости или избежать звонков в трудные дни."},
+          "action": {"en": "Lead with the kind of support you want, such as a quiet walk. Choose another listener if you need more room than she can offer.", "ru": "Ведите с видом поддержки вы хотите, как тихая прогулка. Выберите другого слушателя если вам нужно больше места чем она может предложить."},
+          "reflection": {"en": "How can I tell that a conversation has left space for me?", "ru": "Как мне сказать, что разговор оставил место для меня?"}
+        },
+        {
+          "slug": "how-do-i-adjust-after-moving-away-from-her",
+          "title": {"en": "How do I adjust after moving away from her?", "ru": "Как я могу приспособиться после того, как я отойду от нее?"},
+          "explanation": {"en": "Distance changes the small rituals that once carried the relationship. Missing them does not mean the move was wrong.", "ru": "Расстояние меняет небольшие ритуалы, которые когда-то несли отношения. Отсутствие их не означает, что движение было неправильным."},
+          "causes": {"en": "A shared errand or weekly meal may have provided contact without planning.", "ru": "Общая поездка или еженедельный прием пищи могли обеспечить контакт без планирования."},
+          "daily": {"en": "A free Sunday can feel strangely disloyal.", "ru": "Свободное воскресенье может показаться странным."},
+          "action": {"en": "Keep one ritual in a form that travels, such as swapping a photo from the market, and create one ritual local to your new home.", "ru": "Сохраните один ритуал в форме, которая путешествует, например, обмен фотографиями с рынка, и создайте один ритуал в вашем новом доме."},
+          "reflection": {"en": "Which routine do I miss for its own sake?", "ru": "Какой же из этих ритуалов я упускаю ради самого себя?"}
+        },
+        {
+          "slug": "can-i-love-my-mother-and-need-fewer-visits",
+          "title": {"en": "Can I love my mother and need fewer visits?", "ru": "Могу ли я любить свою маму и меньше посещать ее?"},
+          "explanation": {"en": "Affection and capacity answer different questions. A shorter visit can let you show up with more attention.", "ru": "Любовь и способность отвечать на разные вопросы. Более короткий визит может позволить вам проявить больше внимания."},
+          "causes": {"en": "Long visits may include caregiving, travel or old roles that tire you.", "ru": "Длительные визиты могут включать в себя уход, путешествия или старые роли, которые утомляют вас."},
+          "daily": {"en": "You may postpone calling because you fear committing to an entire weekend.", "ru": "Вы можете отложить звонок, потому что боитесь провести целый уик-энд."},
+          "action": {"en": "Suggest a specific activity with a clear ending. Afterward, notice how much recovery time you needed.", "ru": "Предложите конкретное мероприятие с четким окончанием. После этого обратите внимание, сколько времени вам нужно для восстановления."},
+          "reflection": {"en": "What pace of contact makes warmth easier?", "ru": "Какой темп общения облегчает тепло?"}
+        }
+      ]
+    },
+    {
+      "slug": "grandmother",
+      "title": {"en": "Grandmother", "ru": "Бабушка"},
+      "description": {"en": "The rituals, stories and expectations passed between generations.", "ru": "Ритуалы, истории и ожидания, которые передаются из поколения в поколение."},
+      "questions": [
+        {
+          "slug": "why-does-my-grandmothers-kitchen-feel-like-home",
+          "title": {"en": "Why does my grandmother's kitchen feel like home?", "ru": "Почему кухня моей бабушки вызывает у меня ощущение дома?"},
+          "explanation": {"en": "A room can hold a whole sequence of being welcomed. The feeling may belong as much to the person waiting there as to the food.", "ru": "Комната может вместить целый ряд приветствий. Это чувство может принадлежать не только тому, кто ждет, но и той еде."},
+          "causes": {"en": "Familiar smells and repeated greetings can become cues for rest.", "ru": "Знакомые запахи и повторные приветствия могут стать сигналами для отдыха."},
+          "daily": {"en": "A similar kitchen elsewhere may make you unexpectedly homesick.", "ru": "Подобная кухня в другом месте может неожиданно вызвать у вас чувство ностальгии."},
+          "action": {"en": "Write down the order of one ordinary visit. Borrow a gesture you can repeat in your own home.", "ru": "Запишите последовательность обычного посещения. Возьмите за образец жест, который вы сможете повторить у себя дома."},
+          "reflection": {"en": "Was it the meal, the pace or the welcome that let me relax?", "ru": "Было ли это еда, темп или приветствие, что позволило мне расслабиться?"}
+        },
+        {
+          "slug": "how-do-i-ask-her-to-teach-me-a-recipe-she-never-measures",
+          "title": {"en": "How do I ask her to teach me a recipe she never measures?", "ru": "Как мне спросить у неё, научиться готовить рецепт, который она никогда не измеряет?"},
+          "explanation": {"en": "Learning by watching can preserve more than a list of ingredients.", "ru": "Обучение путем наблюдения может сохранить не просто список ингредиентов."},
+          "causes": {"en": "She may recognize a texture with her hands more readily than she can name a quantity.", "ru": "Она может лучше распознавать текстуру прикосновением, чем точно назвать количество."},
+          "daily": {"en": "Asking for exact measures can leave both of you frustrated.", "ru": "Просьба об указании точных размеров может привести к разочарованию у обоих."},
+          "action": {"en": "Cook together and ask what she looks or listens for at one step. With permission, photograph that stage.", "ru": "Приготовьте вместе, и спросите у неё, на каком этапе она смотрит или слушает. С разрешения, сделайте фотографию этого этапа."},
+          "reflection": {"en": "What does she know that a written recipe leaves out?", "ru": "Что она знает, чего не упоминает в письменном рецепте?"}
+        },
+        {
+          "slug": "what-if-her-advice-about-marriage-feels-dated",
+          "title": {"en": "What if her advice about marriage feels dated?", "ru": "Что, если ее советы о браке кажутся устаревшими?"},
+          "explanation": {"en": "Advice can reveal what once helped her get by without fitting the conditions of your life.", "ru": "Советы могут раскрыть то, что когда-то помогло ей обойтись без соответствия условиям вашей жизни."},
+          "causes": {"en": "Her generation may have had different options for earning money or living alone.", "ru": "У ее поколения, возможно, были разные варианты заработка или жизни в одиночестве."},
+          "daily": {"en": "A family lunch turns into a defense of your choices.", "ru": "Семейный обед становится защитой вашего выбора."},
+          "action": {"en": "Ask what options she remembers having, then state one way your circumstances differ. End the subject if it becomes hurtful.", "ru": "Спросите, какие варианты она помнит, а затем указать один из ваших обстоятельств отличается. Конец темы, если это становится обидным."},
+          "reflection": {"en": "Which value behind her advice do I share, if any?", "ru": "Какую ценность имеет ее совет, если таковой имеется?"}
+        },
+        {
+          "slug": "why-did-she-seem-gentler-with-me-than-with-my-parent",
+          "title": {"en": "Why did she seem gentler with me than with my parent?", "ru": "Почему она была более нежной со мной, чем с моими родителями?"},
+          "explanation": {"en": "A grandparent and a child can hold different, genuine experiences of the same woman.", "ru": "Бабушка и дедушка могут иметь разные, подлинные переживания одной и той же женщины."},
+          "causes": {"en": "Age, time, responsibilities and household pressures may have changed.", "ru": "Возраст, время, обязанности и давление на семью, возможно, изменились."},
+          "daily": {"en": "Praising her in front of your parent may bring an unexpected silence.", "ru": "Восхваление ее перед родителем может принести неожиданное молчание."},
+          "action": {"en": "Describe your experience in the first person. Leave your parent room to say theirs was different.", "ru": "Опишите свой опыт от первого лица. Оставьте свою родительскую комнату, чтобы сказать, что она была другой."},
+          "reflection": {"en": "Can I treasure my memory without making it the family verdict?", "ru": "Можно ли сохранить память, не сделав ее семейным вердиктом?"}
+        },
+        {
+          "slug": "how-do-i-ask-about-a-family-story-she-avoids",
+          "title": {"en": "How do I ask about a family story she avoids?", "ru": "Как мне спросить о семейной истории, которую она избегает?"},
+          "explanation": {"en": "Curiosity does not give anyone an obligation to revisit painful history.", "ru": "Любопытство не обязывает никого пересматривать болезненную историю."},
+          "causes": {"en": "The story may involve loss, privacy or a promise to someone else.", "ru": "История может включать в себя потерю, конфиденциальность или обещание кому-то еще."},
+          "daily": {"en": "You may keep circling a question during otherwise pleasant visits.", "ru": "Вы можете продолжать задавать вопросы во время приятных визитов."},
+          "action": {"en": "Ask whether she wants to discuss that period at all. Offer a gentler alternative such as describing an ordinary day from that time.", "ru": "Спросите, хочет ли она обсудить этот период вообще. Предложите более мягкую альтернативу, такую как описание обычного дня с того времени."},
+          "reflection": {"en": "What would I like to know, and what can I accept leaving unknown?", "ru": "Что я хотел бы знать, и что я могу принять, оставляя неизвестное?"}
+        },
+        {
+          "slug": "how-can-i-stay-close-when-hearing-each-other-is-difficult",
+          "title": {"en": "How can I stay close when hearing each other is difficult?", "ru": "Как я могу оставаться рядом, когда мне трудно слышать друг друга?"},
+          "explanation": {"en": "Good company does not always depend on a long conversation.", "ru": "Хорошая компания не всегда зависит от длинного разговора."},
+          "causes": {"en": "Background noise, tiring calls or different languages can make exchanges effortful.", "ru": "Фоновый шум, утомительные звонки или разные языки могут сделать обмены напряженными."},
+          "daily": {"en": "Both of you may smile through things you missed.", "ru": "Вы оба можете улыбаться через то, что вы пропустили."},
+          "action": {"en": "Ask what helps her. Try a quiet table, a written phrase or looking at photographs side by side.", "ru": "Спросите, что ей помогает. Попробуйте тихий стол, письменную фразу или глядя на фотографии рядом."},
+          "reflection": {"en": "When do we understand each other most easily?", "ru": "Когда мы понимаем друг друга легче всего?"}
+        },
+        {
+          "slug": "why-do-i-feel-responsible-for-keeping-her-traditions-alive",
+          "title": {"en": "Why do I feel responsible for keeping her traditions alive?", "ru": "Почему я чувствую ответственность за сохранение своих традиций?"},
+          "explanation": {"en": "A tradition can feel like a gift and an assignment at once.", "ru": "Традиция может ощущаться как подарок и как задание одновременно."},
+          "causes": {"en": "You may be the only relative who learned a particular song or holiday dish.", "ru": "Вы можете быть единственным родственником, который выучил определенную песню или праздничное блюдо."},
+          "daily": {"en": "A celebration starts to feel like a test of loyalty.", "ru": "Праздник начинает ощущаться как испытание верности."},
+          "action": {"en": "Choose one detail worth repeating and one you are willing to adapt. Invite someone else to learn alongside you.", "ru": "Выберите одну деталь, которую стоит повторить, и ту, которую вы готовы адаптировать. Пригласите кого-то другого, чтобы узнать вместе с вами."},
+          "reflection": {"en": "Which part would I miss even if nobody noticed?", "ru": "Какую часть я бы пропустил, даже если бы никто не заметил?"}
+        },
+        {
+          "slug": "what-if-my-grandmother-favors-another-grandchild",
+          "title": {"en": "What if my grandmother favors another grandchild?", "ru": "А если бабушка любит другого внука?"},
+          "explanation": {"en": "Unequal attention can hurt even when you are no longer a child competing for it.", "ru": "Неравное внимание может навредить, даже если вы больше не ребёнок, конкурирующий за него."},
+          "causes": {"en": "Proximity, shared interests or family roles may influence whom she turns to.", "ru": "Близость, общие интересы или семейные роли могут повлиять на то, к кому она обращается."},
+          "daily": {"en": "You may skip gatherings to avoid watching the comparison unfold.", "ru": "Вы можете пропустить встречи, чтобы не наблюдать за тем, как происходит сравнение."},
+          "action": {"en": "Name the specific contact you would enjoy, such as a walk together, without asking her to rank anyone.", "ru": "Назовите конкретный контакт, который вам понравится, например, прогулка вместе, не спрашивая ее о ранжировании."},
+          "reflection": {"en": "What kind of connection would matter even without equal treatment?", "ru": "Какая связь будет иметь значение даже без равного обращения?"}
+        },
+        {
+          "slug": "how-can-i-visit-when-i-have-little-news-to-share",
+          "title": {"en": "How can I visit when I have little news to share?", "ru": "Как мне посетить, когда у меня есть мало новостей?"},
+          "explanation": {"en": "Your presence can be the substance of a visit. A performance of interesting news is optional.", "ru": "Ваше присутствие может стать сутью посещения. Предоставление интересной информации – это опция."},
+          "causes": {"en": "Long gaps between visits can raise expectations for a big update.", "ru": "Длительные промежутки между посещениями могут вызвать ожидания большого обновления."},
+          "daily": {"en": "You may delay dropping in until something noteworthy happens.", "ru": "Вы можете отложить падение, пока не произойдет что-то примечательное."},
+          "action": {"en": "Bring an ordinary object, a newspaper clipping or a piece of fruit to share. Let that start the conversation.", "ru": "Принесите обычный предмет, газетную вырезку или фрукт. Пусть это начнет разговор."},
+          "reflection": {"en": "Which quiet moment together do I remember most clearly?", "ru": "Какое спокойное время я помню наиболее отчетливо?"}
+        },
+        {
+          "slug": "why-is-sorting-her-belongings-so-hard",
+          "title": {"en": "Why is sorting her belongings so hard?", "ru": "Почему так сложно сортировать ее вещи?"},
+          "explanation": {"en": "Everyday objects may feel like the last witnesses to small moments together.", "ru": "Повседневные предметы могут чувствовать себя последними свидетелями маленьких моментов вместе."},
+          "causes": {"en": "Losing access to her home can make choices feel final.", "ru": "Потеря доступа к ее дому может сделать выбор, который кажется окончательным."},
+          "daily": {"en": "A chipped cup may be harder to release than something valuable.", "ru": "Скошенный стакан может быть сложнее освободить, чем что-то ценное."},
+          "action": {"en": "Photograph an item and write the story it carries before deciding. Set aside disputed items for a later family conversation.", "ru": "Фотографируйте предмет и напишите историю, которую он несет, прежде чем принимать решение. Отложите спорные предметы для последующего семейного разговора."},
+          "reflection": {"en": "Which object tells a story I want someone else to hear?", "ru": "Какой предмет рассказывает историю, которую я хочу услышать?"}
+        },
+        {
+          "slug": "how-do-i-honor-her-when-i-missed-the-funeral",
+          "title": {"en": "How do I honor her when I missed the funeral?", "ru": "Как я могу ее уважать, если я пропустил похороны?"},
+          "explanation": {"en": "Farewell can take place outside a formal ceremony. Your relationship has its own places and rhythms.", "ru": "Прощание может проходить вне официальной церемонии. Ваши отношения имеют свои места и ритмы."},
+          "causes": {"en": "Distance, cost or family circumstances may have kept you away.", "ru": "Расстояние, стоимость или семейные обстоятельства могут вас отпугнуть."},
+          "daily": {"en": "Others may return to daily life while you still feel you have not marked the loss.", "ru": "Другие могут вернуться к повседневной жизни, пока вы всё ещё чувствуете, что не отметили потерю."},
+          "action": {"en": "Arrange a small private ritual around something you shared. Invite one person who can listen afterward if you wish.", "ru": "Организуйте небольшой частный ритуал вокруг чего-то, чем вы поделились. Пригласите одного человека, который может слушать позже, если вы хотите."},
+          "reflection": {"en": "What would have felt most recognizably hers?", "ru": "Что наиболее узнаваемо чувствовала бы она?"}
+        },
+        {
+          "slug": "can-i-decline-her-comments-about-having-children",
+          "title": {"en": "Can I decline her comments about having children?", "ru": "Могу ли я отказаться от своих комментариев о том, что у меня есть дети?"},
+          "explanation": {"en": "A grandmother's curiosity can touch decisions or losses you prefer to keep private.", "ru": "Любопытство бабушки может повлиять на решения или потери, которые вы предпочитаете держать в тайне."},
+          "causes": {"en": "She may see descendants as continuity and assume questions are welcome.", "ru": "Она может видеть потомков как преемственность и предполагать, что вопросы приветствуются."},
+          "daily": {"en": "You may brace yourself before family celebrations.", "ru": "Вы можете подготовиться к семейным праздникам."},
+          "action": {"en": "Prepare a kind closing line and a new subject you genuinely enjoy with her. Repeat the line if she returns to it.", "ru": "Подготовьте добрую заключительную линию и новую тему, которая вам действительно нравится. Повторите линию, если она вернется к ней."},
+          "reflection": {"en": "What part of my future belongs in this conversation?", "ru": "Какая часть моего будущего принадлежит этому разговору?"}
+        },
+        {
+          "slug": "what-if-i-know-her-only-through-other-peoples-stories",
+          "title": {"en": "What if I know her only through other people's stories?", "ru": "Что, если я знаю ее только по рассказам других людей?"},
+          "explanation": {"en": "Stories can offer connection while leaving real gaps in your picture of her.", "ru": "Истории могут предложить связь, оставляя реальные пробелы в вашей картине."},
+          "causes": {"en": "Migration or an early death may have limited direct memories.", "ru": "Миграция или ранняя смерть могут иметь ограниченную прямую память."},
+          "daily": {"en": "You may feel expected to miss a person you barely knew.", "ru": "Вы можете чувствовать, что скучаете по человеку, которого вы едва знали."},
+          "action": {"en": "Ask two relatives for one ordinary detail each. Keep their voices distinct rather than building a single official portrait.", "ru": "Спросите двух родственников об одной обычной детали. Держите их голоса разными, а не создавайте один официальный портрет."},
+          "reflection": {"en": "Which detail makes her feel like a person to me?", "ru": "Какая деталь заставляет ее чувствовать себя человеком?"}
+        },
+        {
+          "slug": "how-do-i-keep-her-language-in-my-life",
+          "title": {"en": "How do I keep her language in my life?", "ru": "Как сохранить свой язык в жизни?"},
+          "explanation": {"en": "A phrase can carry affection even when your vocabulary is limited.", "ru": "Фраза может нести в себе привязанность, даже когда ваш словарный запас ограничен."},
+          "causes": {"en": "Schooling or relocation may have interrupted everyday practice.", "ru": "Обучение или переезд могут прервать повседневную практику."},
+          "daily": {"en": "You may stay silent to avoid getting a word wrong.", "ru": "Вы можете молчать, чтобы не ошибиться."},
+          "action": {"en": "Ask about one greeting or nickname and when she uses it. Practice it in the setting where it belongs.", "ru": "Спросите об одном приветствии или никнейме и когда она его использует. Практикуйте его в настройках, где он должен быть."},
+          "reflection": {"en": "Which expression feels different when I hear it in her voice?", "ru": "Какое выражение чувствуется другим, когда я слышу его в ее голосе?"}
+        },
+        {
+          "slug": "how-can-i-help-without-taking-over-her-day",
+          "title": {"en": "How can I help without taking over her day?", "ru": "Как я могу помочь, не взяв на себя ее день?"},
+          "explanation": {"en": "Offering support works best when it preserves her preferences about time and routine.", "ru": "Предоставляя поддержку работает лучше всего, когда она сохраняет свои предпочтения о времени и рутине."},
+          "causes": {"en": "Concern about her energy may tempt you to decide what is easiest for her.", "ru": "Беспокойство о ее энергии может соблазнить вас решить, что для нее легче всего."},
+          "daily": {"en": "An efficient visit can leave little room for the things she enjoys doing herself.", "ru": "Эффективный визит может оставить мало места для вещей, которые она любит делать сама."},
+          "action": {"en": "Offer two concrete kinds of help and leave space for neither. Let her lead a task she wants to keep.", "ru": "Предложите два конкретных вида помощи и оставьте место для ни для одного. Пусть она возглавит задачу, которую она хочет сохранить."},
+          "reflection": {"en": "What does independence mean to her in this particular activity?", "ru": "Что означает для неё независимость в этой конкретной ситуации?"}
+        }
+      ]
+    },
+    {
+      "slug": "grandfather",
+      "title": {"en": "Grandfather", "ru": "Дедушка"},
+      "description": {"en": "Shared skills, changing roles and the details you remember.", "ru": "Общие занятия, перемены в ролях и детали, которые запомнились."},
+      "questions": [
+        {
+          "slug": "why-did-we-talk-more-easily-while-doing-things",
+          "title": {"en": "Why did we talk more easily while doing things?", "ru": "Почему нам было легче разговаривать, когда мы чем-то занимались?"},
+          "explanation": {"en": "Side-by-side attention can make company possible without constant eye contact or conversation.", "ru": "Сосредоточение, при котором люди смотрят друг на друга, может обеспечить взаимодействие без постоянного зрительного контакта и разговора."},
+          "causes": {"en": "Fishing, gardening or fixing things may have supplied the rhythm of your visits.", "ru": "Рыбалка, садоводство или ремонт – эти занятия могли определять регулярность ваших посещений."},
+          "daily": {"en": "Sitting across a table now can feel oddly formal.", "ru": "Сидеть напротив друг друга сейчас может казаться довольно формальным."},
+          "action": {"en": "Bring a small shared task that fits his energy, even sorting seeds or choosing photographs.", "ru": "Предложите небольшое, совместное занятие, которое соответствует его уровню активности, например, сортировку семян или выбор фотографий."},
+          "reflection": {"en": "What did our hands do while the important words arrived?", "ru": "Что делали наши руки, когда пришло важное слово?"}
+        },
+        {
+          "slug": "how-can-i-ask-about-his-working-life",
+          "title": {"en": "How can I ask about his working life?", "ru": "Как мне спросить о его рабочей жизни?"},
+          "explanation": {"en": "A job title leaves out the people, skills and compromises that filled his days.", "ru": "Должность не отражает людей, навыки и компромиссы, которые составляли его повседневную работу."},
+          "causes": {"en": "Work stories may have been told as achievements rather than lived experiences.", "ru": "Истории о работе могли быть представлены как достижения, а не как личный опыт."},
+          "daily": {"en": "You may know his final role but nothing about his first morning.", "ru": "Вы, возможно, знаете его последнюю роль, но ничего о его первом утре."},
+          "action": {"en": "Ask what he carried to work or who showed him the ropes. Follow one detail instead of interviewing him in order.", "ru": "Спросите, что он возит с собой на работу, или кого он научил. Вместо того, чтобы допрашивать его, сосредоточьтесь на одном конкретном моменте."},
+          "reflection": {"en": "What might his favorite detail tell me about his values?", "ru": "Что может рассказать мне его любимый элемент о его ценностях?"}
+        },
+        {
+          "slug": "why-did-his-rare-praise-matter-so-much",
+          "title": {"en": "Why did his rare praise matter so much?", "ru": "Почему его редкое восхваление так важно?"},
+          "explanation": {"en": "Scarce recognition can become vivid enough to organize later choices around it.", "ru": "Недостаточное признание может стать достаточно ярким, чтобы организовать более поздний выбор вокруг него."},
+          "causes": {"en": "He may have shown approval by entrusting a tool or task rather than giving compliments.", "ru": "Он, возможно, проявил одобрение, доверив инструмент или задачу, а не делая комплименты."},
+          "daily": {"en": "You may work past your limits hoping someone will notice silently.", "ru": "Вы можете работать за пределами своих границ, надеясь, что кто-то заметит это молча."},
+          "action": {"en": "Write down the moment of recognition and the skill you brought to it. Give yourself credit for that part directly.", "ru": "Запишите момент признания и навык, который вы привнесли в него. Отдайте себе должное за эту часть напрямую."},
+          "reflection": {"en": "What would I still enjoy doing without an audience?", "ru": "Что я бы всё ещё получал удовольствие от того, чем занимаюсь, когда нет зрителей?"}
+        },
+        {
+          "slug": "what-if-his-jokes-make-me-uncomfortable",
+          "title": {"en": "What if his jokes make me uncomfortable?", "ru": "Что, если его шутки доставят мне неудобство?"},
+          "explanation": {"en": "Humor can be part of your bond and still cross a line.", "ru": "Юмор может быть частью вашей связи и всё ещё пересекать черту."},
+          "causes": {"en": "Familiar teasing may continue long after its effect changes.", "ru": "Знакомые дразнил может продолжаться долго после его эффект меняется."},
+          "daily": {"en": "You might laugh at dinner and feel uneasy afterward.", "ru": "Вы можете смеяться за ужином и чувствовать себя неловко."},
+          "action": {"en": "Name the particular joke and ask him to leave it out around you. You can step away without debating his intent.", "ru": "Назовите конкретную шутку и попросите его оставить ее вокруг себя. Вы можете отойти, не обсуждая его намерения."},
+          "reflection": {"en": "Which kinds of humor make me feel included?", "ru": "Какой юмор заставляет меня чувствовать себя причастным?"}
+        },
+        {
+          "slug": "how-do-i-handle-the-stories-he-repeats",
+          "title": {"en": "How do I handle the stories he repeats?", "ru": "Как я могу справиться с историями, которые он повторяет?"},
+          "explanation": {"en": "A repeated story may be an invitation to revisit a moment that still matters. Listening does not require unlimited energy.", "ru": "Повторяющаяся история может быть приглашением вернуться к моменту, который всё ещё имеет значение."},
+          "causes": {"en": "A familiar memory may be especially accessible or rewarding to tell.", "ru": "Знакомое воспоминание может быть особенно доступным или полезным для рассказа."},
+          "daily": {"en": "You might interrupt with the ending and then regret it.", "ru": "Вы можете прерваться и потом пожалеть об этом."},
+          "action": {"en": "When you have capacity, ask about a side character. When tired, acknowledge the memory and suggest a shorter visit.", "ru": "Когда у вас есть возможности, спросите о боковом символе. Когда вы устали, подтвердите память и предложите более короткий визит."},
+          "reflection": {"en": "Which detail changes when I listen again?", "ru": "Какие изменения происходят, когда мы снова слышим?"}
+        },
+        {
+          "slug": "why-do-i-miss-the-place-we-visited-together",
+          "title": {"en": "Why do I miss the place we visited together?", "ru": "Почему я скучаю по месту, которое мы посетили вместе?"},
+          "explanation": {"en": "A familiar route can hold the pace and attention of time spent with him.", "ru": "Знакомый маршрут может удерживать темп и внимание времени, проведенного с ним."},
+          "causes": {"en": "Repeated walks may have been your most reliable time alone together.", "ru": "Повторяющиеся прогулки, возможно, были вашим самым надежным временем в одиночестве."},
+          "daily": {"en": "Passing the turnoff can bring a sharper feeling than looking at a portrait.", "ru": "Прохождение поворота может принести более острое чувство, чем взгляд на портрет."},
+          "action": {"en": "Walk a small part of the route if that feels right. Note one thing you would have pointed out to him.", "ru": "Пройдите небольшую часть маршрута, если это кажется правильным. Заметьте одну вещь, которую вы бы указали ему."},
+          "reflection": {"en": "What did he teach me to notice there?", "ru": "Что он научил меня замечать там?"}
+        },
+        {
+          "slug": "how-can-i-talk-about-a-war-or-displacement-he-lived-through",
+          "title": {"en": "How can I talk about a war or displacement he lived through?", "ru": "Как можно говорить о войне или переселении, которое он пережил?"},
+          "explanation": {"en": "Interest in his history can include respect for his choice to keep parts private.", "ru": "Интерес к его истории может включать уважение к его выбору сохранить частную жизнь."},
+          "causes": {"en": "Some memories are painful or tied to people whose stories are also involved.", "ru": "Некоторые воспоминания болезненны или связаны с людьми, чьи истории также вовлечены."},
+          "daily": {"en": "Broad questions may lead to an abrupt change of subject.", "ru": "Широкие вопросы могут привести к резкой смене темы."},
+          "action": {"en": "Ask permission and start with an ordinary detail he chooses. Accept a refusal without trying a different route to the same story.", "ru": "Спросите разрешения и начните с обычной детали он выбирает. Примите отказ, не пытаясь другой путь к той же истории."},
+          "reflection": {"en": "What would listening on his terms look like?", "ru": "Как будет выглядеть прослушивание на его условиях?"}
+        },
+        {
+          "slug": "what-if-my-memories-conflict-with-his-reputation",
+          "title": {"en": "What if my memories conflict with his reputation?", "ru": "Что, если мои воспоминания противоречат его репутации?"},
+          "explanation": {"en": "A public reputation captures only some of a person's behavior. Your experiences deserve their own account.", "ru": "Общественная репутация фиксирует только некоторые из поведения человека. Ваш опыт заслуживает их собственного счета."},
+          "causes": {"en": "People in different roles may have seen strikingly different sides of him.", "ru": "Люди в разных ролях могли видеть поразительно разные стороны его."},
+          "daily": {"en": "Speeches at family events may leave you feeling invisible.", "ru": "Выступления на семейных мероприятиях могут заставить вас чувствовать себя невидимым."},
+          "action": {"en": "Write privately about one concrete interaction. Choose a trustworthy listener rather than trying to correct everyone at once.", "ru": "Напишите лично об одном конкретном взаимодействии. Выберите надежного слушателя, а не пытаться исправить всех сразу."},
+          "reflection": {"en": "Whose account helps me hold complexity?", "ru": "Чья учетная запись помогает мне держать сложность?"}
+        },
+        {
+          "slug": "how-do-i-adapt-a-hobby-he-can-no-longer-do",
+          "title": {"en": "How do I adapt a hobby he can no longer do?", "ru": "Как адаптировать хобби, которым он больше не может заниматься?"},
+          "explanation": {"en": "A shared skill includes judgment and taste as well as physical movement.", "ru": "Общий навык включает в себя суждение и вкус, а также физическое движение."},
+          "causes": {"en": "Strength, balance or access to a workshop may change.", "ru": "Сила, баланс или доступ к мастерской могут измениться."},
+          "daily": {"en": "You may stop inviting him because the old version of the activity is difficult.", "ru": "Вы можете перестать приглашать его, потому что старая версия деятельности трудна."},
+          "action": {"en": "Ask whether he would like to choose materials, guide one step or simply watch. Let him decline without making the visit a loss.", "ru": "Спросите, хотел бы он выбрать материалы, руководство один шаг или просто смотреть. Пусть он откажется, не делая визит потери."},
+          "reflection": {"en": "Which part of the hobby belongs especially to him?", "ru": "Какая часть хобби принадлежит именно ему?"}
+        },
+        {
+          "slug": "why-am-i-protective-of-his-tools",
+          "title": {"en": "Why am I protective of his tools?", "ru": "Почему я защищаю свои инструменты?"},
+          "explanation": {"en": "A tool can feel like a record of who used it and how carefully they worked.", "ru": "Инструмент может быть похож на запись о том, кто его использовал и насколько тщательно он работал."},
+          "causes": {"en": "Marks of use may connect it to lessons you still remember.", "ru": "Знаки использования могут связывать его с уроками, которые вы всё ещё помните."},
+          "daily": {"en": "Lending it may feel unexpectedly intimate.", "ru": "Кредитование может показаться неожиданно интимным."},
+          "action": {"en": "Decide which items are for use and which you want to keep as keepsakes. Tell borrowers which distinction matters.", "ru": "Решите, какие предметы предназначены для использования, а какие вы хотите сохранить в качестве сувениров. Расскажите заемщикам, какое различие имеет значение."},
+          "reflection": {"en": "What lesson travels with this object?", "ru": "Какой урок проходит с этим объектом?"}
+        },
+        {
+          "slug": "how-do-i-ask-him-about-a-decision-i-disagree-with",
+          "title": {"en": "How do I ask him about a decision I disagree with?", "ru": "Как мне спросить его о решении, с которым я не согласен?"},
+          "explanation": {"en": "Curiosity can help you understand the options he believed were open to him. Understanding need not settle your own view.", "ru": "Любопытство может помочь вам понять варианты, которые, как он считал, были открыты для него. Понимание не должно определять ваше собственное мнение."},
+          "causes": {"en": "Values and opportunities can differ across generations.", "ru": "Ценности и возможности могут отличаться в разных поколениях."},
+          "daily": {"en": "Conversation may turn into a contest over who knows better.", "ru": "Разговор может превратиться в спор о том, кто лучше знает."},
+          "action": {"en": "Ask what alternatives he considered at the time. Describe your concern in terms of the people affected.", "ru": "Спросите, какие альтернативы он рассматривал в то время. Опишите вашу озабоченность с точки зрения людей, пострадавших."},
+          "reflection": {"en": "What information might deepen my view without changing my values?", "ru": "Какая информация может углубить мое мнение, не меняя моих ценностей?"}
+        },
+        {
+          "slug": "why-do-i-feel-awkward-showing-him-affection",
+          "title": {"en": "Why do I feel awkward showing him affection?", "ru": "Почему я чувствую себя неловко, проявляя к нему любовь?"},
+          "explanation": {"en": "Warmth may have had a narrow vocabulary between you. Trying a new expression can feel exposed.", "ru": "Тепло, возможно, было узким словарным запасом между вами. Попытка нового выражения может чувствовать себя открытым."},
+          "causes": {"en": "Visits may traditionally have ended with a nod, handshake or practical favor.", "ru": "Визиты, возможно, традиционно заканчивались кивком, рукопожатием или практической услугой."},
+          "daily": {"en": "You can leave with something important unsaid.", "ru": "Вы можете уйти с чем-то важным, не сказанным."},
+          "action": {"en": "Offer one specific appreciation in your usual voice, such as thanking him for a lesson you still use.", "ru": "Предложите одну конкретную оценку своим обычным голосом, например, поблагодарите его за урок, который вы всё ещё используете."},
+          "reflection": {"en": "Which expression of warmth would sound like me?", "ru": "Какое выражение теплоты будет звучать как я?"}
+        },
+        {
+          "slug": "how-do-i-make-room-for-my-grief-when-everyone-talks-about-his-age",
+          "title": {"en": "How do I make room for my grief when everyone talks about his age?", "ru": "Как мне освободить место для своего горя, когда все говорят о его возрасте?"},
+          "explanation": {"en": "A long life does not measure the size of the gap left by a death.", "ru": "Долгая жизнь не измеряет размер разрыва, оставленного смертью."},
+          "causes": {"en": "Other people may emphasize longevity because they want to comfort you.", "ru": "Другие люди могут подчеркнуть долголетие, потому что они хотят утешить вас."},
+          "daily": {"en": "You may cut your own stories short after hearing that he had a good run.", "ru": "Вы можете сократить свои собственные истории, услышав, что у него был хороший бег."},
+          "action": {"en": "Tell a listener what part of the week has changed since his death. Ask for company in that particular gap.", "ru": "Расскажите слушателю, какая часть недели изменилась после его смерти. Спросите компанию в этом конкретном пробеле."},
+          "reflection": {"en": "What ordinary thing do I miss telling him?", "ru": "Что обычного я ему не говорю?"}
+        },
+        {
+          "slug": "can-i-change-a-tradition-he-started",
+          "title": {"en": "Can I change a tradition he started?", "ru": "Можно ли изменить традицию, которую он начал?"},
+          "explanation": {"en": "Traditions often survive because someone adjusts them to a new life.", "ru": "Традиции часто выживают, потому что кто-то приспосабливает их к новой жизни."},
+          "causes": {"en": "A ritual built around his schedule or resources may no longer fit yours.", "ru": "Ритуал, построенный вокруг его графика или ресурсов, может больше не соответствовать вашему."},
+          "daily": {"en": "Keeping every detail can turn a pleasure into a burden.", "ru": "Хранение каждой детали может превратить удовольствие в бремя."},
+          "action": {"en": "Choose one feature that captures his spirit, such as inviting a newcomer, and redesign the rest around present capacity.", "ru": "Выберите одну функцию, которая захватывает его дух, например, приглашение новичка, и перепроектируйте остальные вокруг существующей мощности."},
+          "reflection": {"en": "What was the tradition making possible for people?", "ru": "Что стало возможным благодаря традиции для людей?"}
+        },
+        {
+          "slug": "what-if-i-wish-i-had-asked-more-questions",
+          "title": {"en": "What if I wish I had asked more questions?", "ru": "А если бы я задавал больше вопросов?"},
+          "explanation": {"en": "Regret often focuses on conversations whose value became clear only later.", "ru": "Сожаление часто фокусируется на разговорах, ценность которых стала очевидна только позже."},
+          "causes": {"en": "As a child you may have assumed the chance would always be there.", "ru": "В детстве вы, возможно, предполагали, что шанс всегда будет рядом."},
+          "daily": {"en": "You might judge your younger self using knowledge you have only now.", "ru": "Вы можете судить о себе, используя знания, которые у вас есть только сейчас."},
+          "action": {"en": "Record a memory in your own words, including its gaps. Ask someone who knew him for one detail without treating it as a substitute for his voice.", "ru": "Запишите воспоминание своими словами, включая его пробелы. Спросите кого-то, кто знал его, не рассматривая его как замену его голоса."},
+          "reflection": {"en": "What do I already carry that no interview could have captured?", "ru": "Что я уже могу взять с собой, что никакое интервью не могло бы быть записано?"}
+        }
+      ]
+    },
+    {
+      "slug": "siblings",
+      "title": {"en": "Siblings", "ru": "Братья и сёстры"},
+      "description": {"en": "Shared beginnings and the different lives that followed.", "ru": "Общее детство и разные жизни, которые за ним последовали."},
+      "questions": [
+        {
+          "slug": "why-do-we-remember-the-same-house-differently",
+          "title": {"en": "Why do we remember the same house differently?", "ru": "Почему мы помним один и тот же дом по-разному?"},
+          "explanation": {"en": "Sharing an address never meant sharing exactly the same childhood.", "ru": "Обмен адресом никогда не означал иметь абсолютно одинаковое детство."},
+          "causes": {"en": "Birth order, changing finances and different relationships with adults shaped what each of you saw.", "ru": "Позиция в семье, изменения в финансах и различные отношения со взрослыми людьми сформировали то, как каждый из вас воспринимает мир."},
+          "daily": {"en": "Comparing memories can accidentally become an argument about whose pain counts.", "ru": "Сравнение воспоминаний может неожиданно перерасти в спор о том, чью боль имеет больше значения."},
+          "action": {"en": "Ask how old they were in a particular scene and what they noticed first. Tell yours as a second viewpoint.", "ru": "Спросите, сколько им было в определенной сцене, и что они заметили в первую очередь. Расскажите свою версию как со стороны."},
+          "reflection": {"en": "What could both of us have experienced differently that day?", "ru": "Что мы могли бы испытать по-разному в тот день?"}
+        },
+        {
+          "slug": "why-do-i-become-the-responsible-one-around-my-siblings",
+          "title": {"en": "Why do I become the responsible one around my siblings?", "ru": "Почему я часто оказываюсь в роли ответственного в семье, когда рядом мои братья и сестры?"},
+          "explanation": {"en": "A role learned early can reappear as soon as everyone gathers.", "ru": "Роль, усвоенная в раннем возрасте, может вновь проявиться, как только все соберутся."},
+          "causes": {"en": "Being the eldest or quickest to help may once have earned trust.", "ru": "Быть старшим или первым, кто предлагает помощь, когда-то могло заслужить доверие."},
+          "daily": {"en": "You book every ticket while others wait for instructions.", "ru": "Вы бронируете все билеты, в то время как другие ждут инструкций."},
+          "action": {"en": "Name a task you will handle and leave another for a sibling to own from start to finish.", "ru": "Опишите задачу, которую вы возьмете на себя, и другую, которую передадите брату/сестре, начиная с начала и до конца."},
+          "reflection": {"en": "What happens if I pause before volunteering?", "ru": "Что произойдет, если я приостановлю свое участие в волонтерской деятельности?"}
+        },
+        {
+          "slug": "how-do-i-handle-comparisons-about-our-careers",
+          "title": {"en": "How do I handle comparisons about our careers?", "ru": "Как мне сравнить наши карьеры?"},
+          "explanation": {"en": "Comparison puts two lives with different constraints on one scale.", "ru": "Сравнение ставит две жизни с разными ограничениями на одной шкале."},
+          "causes": {"en": "Relatives may celebrate visible milestones more often than quiet choices.", "ru": "Родственники могут праздновать видимые вехи чаще, чем спокойный выбор."},
+          "daily": {"en": "Good news from a sibling can feel like a report on your own progress.", "ru": "Хорошие новости от брата могут показаться отчетом о вашем собственном прогрессе."},
+          "action": {"en": "Congratulate them in a private message and set a limit on ranking conversations at family events.", "ru": "Поздравьте их в личном сообщении и установите предел для ранжирования разговоров на семейных мероприятиях."},
+          "reflection": {"en": "Which measure of progress fits my actual life?", "ru": "Какой прогресс соответствует моей реальной жизни?"}
+        },
+        {
+          "slug": "can-we-be-close-without-talking-every-week",
+          "title": {"en": "Can we be close without talking every week?", "ru": "Можно ли быть рядом, не разговаривая каждую неделю?"},
+          "explanation": {"en": "Frequency is only one feature of closeness. Reliability and ease may matter more to both of you.", "ru": "Частота ⁇  это только одна из особенностей близости. Надежность и легкость могут иметь большее значение для вас обоих."},
+          "causes": {"en": "Work patterns or different habits around phones can create mismatched expectations.", "ru": "Рабочие модели или различные привычки вокруг телефонов могут создать несоответствующие ожидания."},
+          "daily": {"en": "Silent weeks may start to feel like rejection.", "ru": "Тихие недели могут начать ощущаться как отказ."},
+          "action": {"en": "Ask what rhythm each of you enjoys and try one shared ritual for a month.", "ru": "Спросите, какой ритм нравится каждому из вас, и попробуйте один общий ритуал в течение месяца."},
+          "reflection": {"en": "Which exchanges leave me feeling connected afterward?", "ru": "Какие обмены оставляют меня чувствовать себя связанным после этого?"}
+        },
+        {
+          "slug": "why-does-an-old-nickname-still-sting",
+          "title": {"en": "Why does an old nickname still sting?", "ru": "Почему старый клич всё ещё жалит?"},
+          "explanation": {"en": "A nickname can return you to a version of yourself you no longer recognize.", "ru": "Прозвище может вернуть вас к версии себя, которую вы больше не узнаете."},
+          "causes": {"en": "Your sibling may associate it with affection while you remember embarrassment.", "ru": "Ваш брат может связать это с любовью, пока вы помните смущение."},
+          "daily": {"en": "You might avoid introducing new friends to family.", "ru": "Вы можете избежать привлечения новых друзей в семью."},
+          "action": {"en": "Tell them the name you want used now, and correct it simply when it slips out.", "ru": "Назовите имя, которое вы хотите использовать, и исправьте его, когда оно выскользнет."},
+          "reflection": {"en": "What does being recognized as I am today sound like?", "ru": "Каково это, быть признанным сегодня?"}
+        },
+        {
+          "slug": "how-can-we-divide-care-for-a-parent-fairly",
+          "title": {"en": "How can we divide care for a parent fairly?", "ru": "Как правильно разделить заботу о родителе?"},
+          "explanation": {"en": "Fairness includes time, money, proximity and the less visible work of remembering what is due.", "ru": "Справедливость включает в себя время, деньги, близость и менее заметную работу по запоминанию того, что должно быть."},
+          "causes": {"en": "Nearby siblings often inherit urgent tasks by default.", "ru": "Близкие братья и сестры часто наследуют срочные задачи по умолчанию."},
+          "daily": {"en": "A short message asking for an update may feel like another demand.", "ru": "Короткое сообщение с просьбой об обновлении может показаться другим требованием."},
+          "action": {"en": "List recurring tasks, including calls and scheduling. Assign whole responsibilities and set a date to revisit the arrangement.", "ru": "Перечислите повторяющиеся задачи, включая звонки и планирование. Назначьте все обязанности и назначьте дату для повторного посещения."},
+          "reflection": {"en": "Which piece of work is currently invisible?", "ru": "Какая работа в настоящее время невидима?"}
+        },
+        {
+          "slug": "what-if-my-sibling-wants-a-closer-bond-than-i-do",
+          "title": {"en": "What if my sibling wants a closer bond than I do?", "ru": "Что, если мой брат хочет более тесной связи, чем я?"},
+          "explanation": {"en": "A shared past does not create identical appetites for contact.", "ru": "Общее прошлое не создает одинаковых аппетитов к контакту."},
+          "causes": {"en": "One of you may see family as a primary support while the other relies on friends.", "ru": "Один из вас может видеть семью в качестве основной поддержки, в то время как другой полагается на друзей."},
+          "daily": {"en": "Saying yes out of guilt can produce last-minute cancellations.", "ru": "Сказать «да» из чувства вины может привести к отмене в последнюю минуту."},
+          "action": {"en": "Offer a form of contact you can sustain and be clear about its limits.", "ru": "Предложите форму контакта, которую вы можете поддерживать, и четко укажите ее пределы."},
+          "reflection": {"en": "What can I offer with genuine warmth?", "ru": "Что можно предложить с подлинным теплом?"}
+        },
+        {
+          "slug": "how-do-i-repair-an-old-sibling-betrayal",
+          "title": {"en": "How do I repair an old sibling betrayal?", "ru": "Как исправить предательство старого брата?"},
+          "explanation": {"en": "Repair starts with the specific harm rather than a demand to return to childhood closeness.", "ru": "Ремонт начинается с конкретного вреда, а не с требования вернуться к детской близости."},
+          "causes": {"en": "A secret disclosed years ago may still shape what feels safe to share.", "ru": "Секрет, раскрытый много лет назад, всё ещё может формировать то, чем безопасно делиться."},
+          "daily": {"en": "Casual requests for news can meet guarded replies.", "ru": "Случайные запросы новостей могут отвечать на охраняемые ответы."},
+          "action": {"en": "If you caused harm, describe what you did, its likely cost and what you will do differently. Allow them to decide the pace.", "ru": "Если вы причинили вред, опишите, что вы сделали, его вероятные затраты и что вы будете делать по-другому. Позвольте им решить темп."},
+          "reflection": {"en": "What evidence of change could exist without forgiveness?", "ru": "Какие изменения могут произойти без прощения?"}
+        },
+        {
+          "slug": "why-do-family-group-chats-overwhelm-me",
+          "title": {"en": "Why do family group chats overwhelm me?", "ru": "Почему семейные чаты меня одолевают?"},
+          "explanation": {"en": "A group thread can combine jokes, decisions and obligations without a pause between them.", "ru": "Групповая нить может объединять шутки, решения и обязательства без паузы между ними."},
+          "causes": {"en": "Fast replies may be treated as proof of loyalty.", "ru": "Быстрые ответы могут рассматриваться как доказательство лояльности."},
+          "daily": {"en": "You may mute everything and miss information you do need.", "ru": "Вы можете отключить все и пропустить информацию, которая вам нужна."},
+          "action": {"en": "Arrange a separate channel for urgent decisions and set a time to catch up on the social thread.", "ru": "Организуйте отдельный канал для принятия срочных решений и назначьте время, чтобы наверстать упущенное."},
+          "reflection": {"en": "Which messages actually need a timely response from me?", "ru": "Какие сообщения действительно нуждаются в своевременном ответе?"}
+        },
+        {
+          "slug": "what-if-we-disagree-about-a-parents-behavior",
+          "title": {"en": "What if we disagree about a parent's behavior?", "ru": "Что делать, если мы не согласны с поведением родителей?"},
+          "explanation": {"en": "You can make separate decisions about contact while acknowledging each other's experiences.", "ru": "Вы можете принимать отдельные решения о контакте, признавая опыт друг друга."},
+          "causes": {"en": "A parent may have treated children differently or changed over time.", "ru": "Родители могут относиться к детям по-разному или меняться с течением времени."},
+          "daily": {"en": "One sibling may feel pressured to carry messages between households.", "ru": "Один из братьев и сестер может чувствовать давление, чтобы передавать сообщения между домашними хозяйствами."},
+          "action": {"en": "State your choice and ask them to respect it without endorsing your reasoning. Decline to use them as a messenger.", "ru": "Укажите свой выбор и попросите их уважать его, не одобряя ваши рассуждения. Откажитесь использовать их в качестве посланника."},
+          "reflection": {"en": "What would mutual respect look like if neither of us changes our view?", "ru": "Как бы выглядело взаимное уважение, если бы никто из нас не изменил своего мнения?"}
+        },
+        {
+          "slug": "how-do-i-welcome-a-half-sibling-i-have-just-met",
+          "title": {"en": "How do I welcome a half-sibling I have just met?", "ru": "Как мне приветствовать моего сводного брата, которого я только что встретил?"},
+          "explanation": {"en": "A biological connection can be meaningful before there is any shared history.", "ru": "Биологическая связь может быть значимой до того, как появится общая история."},
+          "causes": {"en": "Each person may bring a different story about the separation.", "ru": "Каждый может рассказать о разлуке по-разному."},
+          "daily": {"en": "Early meetings can feel like they must make up for years.", "ru": "Ранние встречи могут казаться, что они должны наверстать годы."},
+          "action": {"en": "Choose a short first meeting and ask which topics are welcome. Let ordinary interests have space alongside family history.", "ru": "Выберите короткую первую встречу и спросите, какие темы приветствуются. Пусть обычные интересы имеют место рядом с семейной историей."},
+          "reflection": {"en": "What pace allows curiosity without obligation?", "ru": "Какой темп позволяет любопытство без обязательств?"}
+        },
+        {
+          "slug": "why-do-we-argue-when-dividing-family-keepsakes",
+          "title": {"en": "Why do we argue when dividing family keepsakes?", "ru": "Почему мы спорим, когда разделяем семейные узы?"},
+          "explanation": {"en": "Objects can stand for belonging or recognition as much as their financial worth.", "ru": "Объекты могут означать принадлежность или признание, как и их финансовая ценность."},
+          "causes": {"en": "Two people may attach different memories to the same piece.", "ru": "Два человека могут прикрепить разные воспоминания к одному и тому же произведению."},
+          "daily": {"en": "Negotiations can bring old rivalries into an otherwise practical task.", "ru": "Переговоры могут привести к старому соперничеству в ином случае практической задачи."},
+          "action": {"en": "Let each person explain one meaningful item before dividing anything. Explore copies or photographs where the memory matters most.", "ru": "Пусть каждый человек объяснит один значимый пункт, прежде чем разделить что-либо. Исследуйте копии или фотографии, где память имеет наибольшее значение."},
+          "reflection": {"en": "What do I want this object to acknowledge?", "ru": "Что я хочу, чтобы этот объект признал?"}
+        },
+        {
+          "slug": "how-do-i-celebrate-a-sibling-when-i-feel-envious",
+          "title": {"en": "How do I celebrate a sibling when I feel envious?", "ru": "Как мне праздновать брата, когда я завидую?"},
+          "explanation": {"en": "Affection and longing can arise together. Envy may point toward an unmet wish of your own.", "ru": "Любовь и тоска могут возникнуть вместе. Зависть может указывать на неудовлетворенное желание."},
+          "causes": {"en": "Their news might arrive during a loss or long wait in your life.", "ru": "Их новости могут прийти во время потери или долгого ожидания в вашей жизни."},
+          "daily": {"en": "A congratulatory call may be followed by a low evening.", "ru": "Поздравительный звонок может сопровождаться низким вечером."},
+          "action": {"en": "Offer a sincere congratulations you can manage, then make room privately for what the news stirred up.", "ru": "Поздравляйте с тем, что вы можете сделать, а затем уединитесь, чтобы узнать, что произошло."},
+          "reflection": {"en": "What am I hoping will also become possible for me?", "ru": "Что я надеюсь, станет возможным и для меня?"}
+        },
+        {
+          "slug": "why-does-our-teasing-change-around-other-people",
+          "title": {"en": "Why does our teasing change around other people?", "ru": "Почему наши отношения меняются с другими людьми?"},
+          "explanation": {"en": "A private joke can feel different with an audience.", "ru": "Шутка может быть разной для аудитории."},
+          "causes": {"en": "Laughter from others may encourage a sibling to escalate.", "ru": "Смех других может побудить брата к эскалации."},
+          "daily": {"en": "You might dread bringing a partner to gatherings.", "ru": "Вы можете бояться приглашать партнера на встречи."},
+          "action": {"en": "Discuss one example away from the audience and agree on a signal to stop.", "ru": "Обсудите один пример вдали от аудитории и договоритесь о сигнале остановиться."},
+          "reflection": {"en": "Which jokes feel mutual only when we are alone?", "ru": "Какие шутки кажутся взаимными, только когда мы одни?"}
+        },
+        {
+          "slug": "what-if-we-have-little-in-common-as-adults",
+          "title": {"en": "What if we have little in common as adults?", "ru": "А если у нас мало общего, как у взрослых?"},
+          "explanation": {"en": "Shared childhood provides material for memory, but adult friendship also needs present-day curiosity.", "ru": "Общее детство дает материал для памяти, но взрослая дружба также нуждается в современном любопытстве."},
+          "causes": {"en": "Different places, interests or schedules can shrink overlap.", "ru": "Различные места, интересы или графики могут сузиться."},
+          "daily": {"en": "Conversations may circle the same childhood stories.", "ru": "Разговоры могут быть связаны с одними и теми же детскими историями."},
+          "action": {"en": "Ask for a small recommendation from their current life and tell them what you noticed about it later.", "ru": "Попросите небольшую рекомендацию из их текущей жизни и расскажите им, что вы заметили об этом позже."},
+          "reflection": {"en": "What do I know about who they are this year?", "ru": "Что мы знаем о том, кто они в этом году?"}
+        }
+      ]
+    },
+    {
+      "slug": "childhood",
+      "title": {"en": "Childhood", "ru": "Детство"},
+      "description": {"en": "The roles and routines of your early family home.", "ru": "Роли и привычки, которые сложились в доме вашего детства."},
+      "questions": [
+        {
+          "slug": "who-was-allowed-to-be-upset-in-our-house",
+          "title": {"en": "Who was allowed to be upset in our house?", "ru": "Кто в нашем доме имел право расстраиваться?"},
+          "explanation": {"en": "A family's unwritten rules can make some feelings easier to express than others.", "ru": "Неписаные правила в семье могут делать одни чувства более легкими для выражения, чем другие."},
+          "causes": {"en": "Some adults may have received comfort while children were expected to stay cheerful.", "ru": "Некоторые взрослые могли найти утешение, в то время как от детей требовалось оставаться веселыми."},
+          "daily": {"en": "You might apologize before telling anyone you are sad.", "ru": "Вы можете извиниться, прежде чем рассказать кому-либо о том, что вам грустно."},
+          "action": {"en": "Sketch one remembered scene and note whose feelings received attention. Try sharing a small feeling with a receptive person today.", "ru": "Вспомните один запомнившийся эпизод и запишите, какие чувства вызвали у вас эмоции. Попробуйте поделиться небольшим чувством с кем-то, кто готов выслушать, сегодня."},
+          "reflection": {"en": "Which feeling did I learn to hide first?", "ru": "Какое чувство я научился скрывать первым?"}
+        },
+        {
+          "slug": "why-did-i-become-the-family-peacemaker",
+          "title": {"en": "Why did I become the family peacemaker?", "ru": "Почему я стал посредником в семейных конфликтах?"},
+          "explanation": {"en": "Keeping people calm may once have helped a tense home run more predictably.", "ru": "Поддержание спокойствия могло когда-то помогать в разрешении напряженных семейных конфликтов более предсказуемым образом."},
+          "causes": {"en": "Adults might have thanked you for smoothing things over or expected you to translate between them.", "ru": "Взрослые могли поблагодарить вас за то, что вы уладили ситуацию, или ожидать, что вы выступите в роли посредника между ними."},
+          "daily": {"en": "You may intervene in disagreements that other adults could resolve themselves.", "ru": "Вы можете вмешиваться в споры, которые другие взрослые могли бы решить самостоятельно."},
+          "action": {"en": "In a low-stakes dispute, wait before offering a solution. Notice whether anyone actually requested your help.", "ru": "В споре, где ставки невысоки, лучше подождать, прежде чем предлагать решение. Обратите внимание, действительно ли кто-то просил вашей помощи."},
+          "reflection": {"en": "Whose discomfort do I treat as my assignment?", "ru": "Как я воспринимаю дискомфорт других людей как свою задачу?"}
+        },
+        {
+          "slug": "what-did-our-dinner-table-teach-me-about-speaking-up",
+          "title": {"en": "What did our dinner table teach me about speaking up?", "ru": "Что же нам удалось узнать за обеденным столом?"},
+          "explanation": {"en": "A meal can teach turn-taking, deference or competition long before anyone names those rules.", "ru": "Еда может научить по очереди, уважению или конкуренции задолго до того, как кто-то назовет эти правила."},
+          "causes": {"en": "Interruptions or strict silence may have influenced how much space you took.", "ru": "Перерывы или строгое молчание, возможно, повлияли на то, сколько места вы заняли."},
+          "daily": {"en": "You may rush a story or abandon it at the first interruption.", "ru": "Вы можете поторопиться с историей или отказаться от нее при первом же перерыве."},
+          "action": {"en": "Recall who finished stories at your table. Practice returning to an unfinished sentence with a trusted listener.", "ru": "Вспомните, кто закончил истории за вашим столом. Практика возвращения к незаконченному предложению с доверенным слушателем."},
+          "reflection": {"en": "What would I like a shared meal to feel like now?", "ru": "Что бы я хотел, чтобы еда была такой же, как сейчас?"}
+        },
+        {
+          "slug": "why-did-apologies-rarely-happen-in-my-family",
+          "title": {"en": "Why did apologies rarely happen in my family?", "ru": "Почему в семье редко бывают такие проблемы?"},
+          "explanation": {"en": "Some homes signal reconciliation by resuming ordinary activity, leaving harm unnamed.", "ru": "Некоторые дома сигнализируют о примирении, возобновляя обычную деятельность, оставляя безымянный вред."},
+          "causes": {"en": "Adults may have associated admitting fault with losing authority.", "ru": "Взрослые, возможно, связали признание вины с потерей авторитета."},
+          "daily": {"en": "A cup of tea after a fight may feel kind and still leave you unsettled.", "ru": "Чашка чая после ссоры может показаться доброй и всё ещё оставить вас неуверенными."},
+          "action": {"en": "Describe one repair you would appreciate today, such as naming the hurt before changing subjects.", "ru": "Опишите один ремонт, который вы бы оценили сегодня, например, назвав боль перед сменой предметов."},
+          "reflection": {"en": "How did I know an argument was over, and did I feel heard?", "ru": "Как я узнал, что спор окончен, и почувствовал ли я, что меня услышали?"}
+        },
+        {
+          "slug": "what-did-moving-house-change-for-our-family",
+          "title": {"en": "What did moving house change for our family?", "ru": "Что изменилось в доме для нашей семьи?"},
+          "explanation": {"en": "A move rearranges routes, friendships and private routines as well as rooms.", "ru": "Переезд перестраивает маршруты, дружеские отношения и личные процедуры, а также комнаты."},
+          "causes": {"en": "Adults may have focused on logistics while children were busy saying goodbye.", "ru": "Взрослые, возможно, сосредоточились на логистике, в то время как дети были заняты прощанием."},
+          "daily": {"en": "Packing boxes now can bring disproportionate impatience or sadness.", "ru": "Упаковочные коробки теперь могут принести непропорциональное нетерпение или печаль."},
+          "action": {"en": "Draw the places you lost and gained during one move. Pick a small continuity you want during future changes.", "ru": "Рисуйте места, которые вы потеряли и получили во время одного хода. Выберите небольшую преемственность, которую вы хотите во время будущих изменений."},
+          "reflection": {"en": "Who noticed what I was leaving behind?", "ru": "Кто заметил, что я оставил?"}
+        },
+        {
+          "slug": "why-were-birthdays-so-complicated-at-home",
+          "title": {"en": "Why were birthdays so complicated at home?", "ru": "Почему дни рождения были такими сложными?"},
+          "explanation": {"en": "Celebrations can put family hopes and disappointments in a single room.", "ru": "Праздники могут положить семейные надежды и разочарования в одной комнате."},
+          "causes": {"en": "Money, divided households or expectations of gratitude may have shaped the day.", "ru": "Деньги, разделенные семьи или ожидания благодарности, возможно, сформировали день."},
+          "daily": {"en": "Planning your own birthday can feel like managing other people's moods.", "ru": "Планирование собственного дня рождения может быть похоже на управление настроением других людей."},
+          "action": {"en": "Choose one tradition for yourself and one expectation to retire. Tell guests what sort of occasion you want.", "ru": "Выберите одну традицию для себя и одно ожидание, чтобы уйти. Расскажите гостям, какой случай вы хотите."},
+          "reflection": {"en": "What part felt celebratory to me as a child?", "ru": "Какая часть казалась мне праздничной в детстве?"}
+        },
+        {
+          "slug": "how-did-sharing-a-bedroom-shape-my-privacy",
+          "title": {"en": "How did sharing a bedroom shape my privacy?", "ru": "Как разделение спальни сформировало мою личную жизнь?"},
+          "explanation": {"en": "Privacy can depend on having control over small spaces, even without a separate room.", "ru": "Конфиденциальность может зависеть от контроля над небольшими пространствами, даже без отдельной комнаты."},
+          "causes": {"en": "Crowding, open doors or shared drawers may have limited choice.", "ru": "Толпа, открытые двери или общие ящики могут иметь ограниченный выбор."},
+          "daily": {"en": "You might guard a desk fiercely or hesitate to ask for a room to yourself.", "ru": "Вы можете яростно охранять стол или колебаться, чтобы попросить комнату для себя."},
+          "action": {"en": "Identify one area that is yours to organize and discuss how others may enter or borrow from it.", "ru": "Определите одну область, которая принадлежит вам, чтобы организовать и обсудить, как другие могут войти или позаимствовать из нее."},
+          "reflection": {"en": "What simple signal would make a space feel mine?", "ru": "Какой простой сигнал заставит пространство почувствовать себя моим?"}
+        },
+        {
+          "slug": "what-did-my-family-teach-me-about-asking-for-money",
+          "title": {"en": "What did my family teach me about asking for money?", "ru": "Что моя семья научила меня просить денег?"},
+          "explanation": {"en": "A child's request can become tied to worry, gratitude or secrecy around money.", "ru": "Просьба ребёнка может быть связана с беспокойством, благодарностью или тайной вокруг денег."},
+          "causes": {"en": "Financial strain may have been obvious but rarely explained.", "ru": "Финансовое напряжение, возможно, было очевидным, но редко объяснялось."},
+          "daily": {"en": "You may understate what something costs or avoid ordinary budget conversations.", "ru": "Вы можете занижать стоимость чего-либо или избегать обычных бюджетных разговоров."},
+          "action": {"en": "Recall one request and what you understood then. Compare that memory with the resources and choices you have today.", "ru": "Вспомните один запрос и то, что вы поняли тогда. Сравните эту память с ресурсами и выбором, который у вас есть сегодня."},
+          "reflection": {"en": "Which money conversation do I still approach like a child?", "ru": "К каким денежным разговорам я всё ещё отношусь как ребёнок?"}
+        },
+        {
+          "slug": "why-did-i-try-so-hard-to-be-the-easy-child",
+          "title": {"en": "Why did I try so hard to be the easy child?", "ru": "Почему я так старался быть легким ребёнком?"},
+          "explanation": {"en": "Being easy may have meant keeping needs small enough for a stretched household.", "ru": "Быть легким означало иметь достаточно маленькие потребности для растянутого дома."},
+          "causes": {"en": "Illness, work or another child's difficulties may have taken most adult attention.", "ru": "Болезнь, работа или трудности другого ребёнка, возможно, привлекли внимание большинства взрослых."},
+          "daily": {"en": "You might decline help before anyone can offer it.", "ru": "Вы можете отказаться от помощи, прежде чем кто-либо сможет ее предложить."},
+          "action": {"en": "Name one need that would have seemed inconvenient then. Make a specific, manageable request for it now.", "ru": "Назовите одну потребность, которая тогда казалась бы неудобной. Сделайте конкретный, управляемый запрос для этого сейчас."},
+          "reflection": {"en": "What need disappears when I say I am fine?", "ru": "Что нужно, когда я говорю, что я в порядке?"}
+        },
+        {
+          "slug": "how-did-our-household-handle-mistakes",
+          "title": {"en": "How did our household handle mistakes?", "ru": "Как наша семья справлялась с ошибками?"},
+          "explanation": {"en": "A spilled drink can teach a child whether mistakes bring help, laughter or blame.", "ru": "Пролитый напиток может научить ребёнка, приносят ли ошибки помощь, смех или вину."},
+          "causes": {"en": "Adults under pressure may have reacted strongly to mess or waste.", "ru": "Взрослые под давлением, возможно, сильно реагировали на беспорядок или отходы."},
+          "daily": {"en": "A minor error at work might prompt an elaborate defense.", "ru": "Незначительная ошибка в работе может привести к тщательной защите."},
+          "action": {"en": "Recall the words used after a mistake. Write a replacement response that includes a practical next step.", "ru": "Вспомните слова, которые были использованы после ошибки. Напишите ответ на замену, который включает в себя практический следующий шаг."},
+          "reflection": {"en": "What would have helped me clean up and learn?", "ru": "Что могло бы помочь мне навести порядок и учиться?"}
+        },
+        {
+          "slug": "why-did-holidays-feel-divided-between-homes",
+          "title": {"en": "Why did holidays feel divided between homes?", "ru": "Почему праздники разделены между людьми?"},
+          "explanation": {"en": "Moving between celebrations can require a child to manage loyalties no one names.", "ru": "Переезд между праздниками может потребовать от ребёнка управления лояльностью, которую никто не называет."},
+          "causes": {"en": "Separate households may have treated time as a measure of love.", "ru": "Отдельные семьи, возможно, рассматривали время как меру любви."},
+          "daily": {"en": "You may still count hours carefully to prevent disappointment.", "ru": "Вы можете тщательно подсчитывать часы, чтобы избежать разочарования."},
+          "action": {"en": "Plan your next holiday around travel effort and rest as well as invitations. Tell each household your plan directly.", "ru": "Планируйте свой следующий отпуск с учетом усилий и отдыха, а также приглашений. Расскажите каждому домохозяйству свой план напрямую."},
+          "reflection": {"en": "What part of a holiday belongs to me?", "ru": "Какая часть праздника принадлежит мне?"}
+        },
+        {
+          "slug": "what-was-considered-private-in-my-family",
+          "title": {"en": "What was considered private in my family?", "ru": "Что считается частным в семье?"},
+          "explanation": {"en": "Privacy rules can protect dignity or make ordinary questions feel forbidden.", "ru": "Правила конфиденциальности могут защищать достоинство, а также заставлять обычные вопросы казаться запрещенными."},
+          "causes": {"en": "Adults may have kept illness, relationships or finances out of children's hearing.", "ru": "Взрослые могут держать болезни, отношения или финансы вне слуха детей."},
+          "daily": {"en": "You might hesitate to ask for information that affects your decisions.", "ru": "Вы можете не задавать вопросы, которые влияют на ваши решения."},
+          "action": {"en": "Distinguish information someone owns from information you need to act. Ask narrowly for the latter.", "ru": "Отличайте информацию, которой кто-то владеет, от информации, которую вы должны действовать."},
+          "reflection": {"en": "What question do I have a legitimate reason to ask now?", "ru": "Какой вопрос я имею право задать сейчас?"}
+        },
+        {
+          "slug": "how-did-chores-shape-my-idea-of-fairness",
+          "title": {"en": "How did chores shape my idea of fairness?", "ru": "Как же сформировалось мое представление о справедливости?"},
+          "explanation": {"en": "Chores communicate whose time counts and what contribution earns recognition.", "ru": "Заведующие сообщают, чье время считается и какой вклад заслуживает признания."},
+          "causes": {"en": "Age, gender or perceived competence may have influenced assignments.", "ru": "Возраст, пол или предполагаемая компетентность могли повлиять на назначение."},
+          "daily": {"en": "You may automatically tidy after people who could do their share.", "ru": "Вы можете автоматически убирать за людьми, которые могли бы сделать свою долю."},
+          "action": {"en": "List visible and invisible chores in your current home. Discuss ownership before resentment builds.", "ru": "Перечислите видимые и невидимые обязанности в вашем текущем доме. Обсудите владение, прежде чем обида будет расти."},
+          "reflection": {"en": "Which chore do I do because I still assume it is mine?", "ru": "Что я делаю, потому что я всё ещё считаю, что это мое?"}
+        },
+        {
+          "slug": "why-do-i-miss-a-family-routine-i-once-disliked",
+          "title": {"en": "Why do I miss a family routine I once disliked?", "ru": "Почему я скучаю по семейной рутине, которую когда-то не любил?"},
+          "explanation": {"en": "You can miss the predictability or company around a routine while disliking the task itself.", "ru": "Вы можете пропустить предсказуемость или компанию вокруг рутины, не любя саму задачу."},
+          "causes": {"en": "A weekly errand may have been rare time alone with someone important.", "ru": "Еженедельное поручение, возможно, было редким временем наедине с кем-то важным."},
+          "daily": {"en": "Passing an old shop can stir unexpected longing.", "ru": "Прохождение старого магазина может вызвать неожиданную тоску."},
+          "action": {"en": "Recreate one quality of that routine, such as walking together, in a setting you choose.", "ru": "Воссоздайте одно качество этой рутины, например, ходить вместе, в выбранной вами обстановке."},
+          "reflection": {"en": "What was the routine giving me besides the activity?", "ru": "Что я получил от рутины, кроме работы?"}
+        },
+        {
+          "slug": "how-can-i-choose-which-family-customs-to-carry-forward",
+          "title": {"en": "How can I choose which family customs to carry forward?", "ru": "Как выбрать, какие семейные обычаи следует соблюдать?"},
+          "explanation": {"en": "Customs are made of smaller choices about people, time and attention. You can keep their meaning while changing their form.", "ru": "Обычаи сделаны из меньшего выбора о людях, времени и внимания. Вы можете сохранить их значение при изменении их формы."},
+          "causes": {"en": "Leaving home exposes you to ways of celebrating or resting that were once unfamiliar.", "ru": "Выход из дома открывает вам способы празднования или отдыха, которые когда-то были незнакомы."},
+          "daily": {"en": "A new household may clash over details neither person considered optional.", "ru": "Новое домашнее хозяйство может столкнуться с деталями, которые ни одно лицо не считает факультативными."},
+          "action": {"en": "Ask each person which detail matters most and why. Try a new version once before making it permanent.", "ru": "Спросите каждого человека, какая деталь имеет наибольшее значение и почему. Попробуйте новую версию один раз, прежде чем сделать ее постоянной."},
+          "reflection": {"en": "What would make this custom feel freely chosen?", "ru": "Что заставляет этот обычай чувствовать себя свободно?"}
+        }
+      ]
+    }
+  ]
+}

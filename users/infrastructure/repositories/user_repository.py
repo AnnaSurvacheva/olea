@@ -2,18 +2,46 @@
 
 from uuid import UUID
 
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import ColumnElement, delete, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 
+from auth.domain.entities.access_session import AccessSession
 from auth.domain.entities.user_credentials import UserCredentials
 from auth.domain.exceptions import EmailAlreadyRegistered
+from auth.infrastructure.models import RefreshTokenModel
 from users.domain.entities.user import User
 from users.domain.exceptions import UserNotFound
 from users.domain.repositories import UserChanges, UserRepository
 from users.infrastructure.mappers import to_entity
 from users.infrastructure.models import UsersModel
+
+_PROFILE_COLUMNS = load_only(
+    UsersModel.id,
+    UsersModel.email,
+    UsersModel.display_name,
+    UsersModel.timezone,
+    UsersModel.locale,
+    UsersModel.created_at,
+    UsersModel.role,
+    UsersModel.profile_cache_version,
+    UsersModel.mood_cache_version,
+    raiseload=True,
+)
+
+
+def _active_session(access: AccessSession) -> ColumnElement[bool]:
+    return (
+        select(RefreshTokenModel.id)
+        .where(
+            RefreshTokenModel.family_id == access.family_id,
+            RefreshTokenModel.user_id == access.user_id,
+            RefreshTokenModel.revoked_at.is_(None),
+            RefreshTokenModel.expires_at > func.now(),
+        )
+        .exists()
+    )
 
 
 class SqlAlchemyUserRepository(UserRepository):
@@ -28,6 +56,7 @@ class SqlAlchemyUserRepository(UserRepository):
         hashed_password: str,
         timezone: str,
         display_name: str | None = None,
+        locale: str = "en",
     ) -> User:
         """Save a new user and return it."""
         model = UsersModel(
@@ -36,6 +65,7 @@ class SqlAlchemyUserRepository(UserRepository):
             timezone=timezone,
             display_name=display_name,
             role="user",
+            locale=locale,
         )
         self.session.add(model)
         try:
@@ -70,27 +100,25 @@ class SqlAlchemyUserRepository(UserRepository):
         model = await self.session.get(
             UsersModel,
             user_id,
-            options=[
-                load_only(
-                    UsersModel.id,
-                    UsersModel.email,
-                    UsersModel.display_name,
-                    UsersModel.timezone,
-                    UsersModel.created_at,
-                    UsersModel.role,
-                    UsersModel.profile_cache_version,
-                    UsersModel.mood_cache_version,
-                    raiseload=True,
-                )
-            ],
+            options=[_PROFILE_COLUMNS],
         )
         if model is None:
             return None
         return to_entity(model)
 
-    async def get_profile_cache_version(self, user_id: int) -> UUID | None:
+    async def get_for_access_session(self, access: AccessSession) -> User | None:
+        model = await self.session.scalar(
+            select(UsersModel)
+            .where(UsersModel.id == access.user_id, _active_session(access))
+            .options(_PROFILE_COLUMNS)
+        )
+        return to_entity(model) if model is not None else None
+
+    async def get_profile_cache_version(self, access: AccessSession) -> UUID | None:
         return await self.session.scalar(
-            select(UsersModel.profile_cache_version).where(UsersModel.id == user_id)
+            select(UsersModel.profile_cache_version).where(
+                UsersModel.id == access.user_id, _active_session(access)
+            )
         )
 
     async def update(self, user_id: int, changes: UserChanges) -> None | User:
@@ -148,3 +176,18 @@ class SqlAlchemyUserRepository(UserRepository):
             raise UserNotFound(user_id)
 
         await self.session.flush()
+
+    async def lock_current_password(self, user_id: int, expected_hash: str) -> bool:
+        statement = (
+            select(UsersModel.id)
+            .where(
+                UsersModel.id == user_id, UsersModel.hashed_password == expected_hash
+            )
+            .with_for_update(key_share=True)
+        )
+        return (await self.session.scalar(statement)) is not None
+
+    async def get_password_hash(self, user_id: int) -> str | None:
+        return await self.session.scalar(
+            select(UsersModel.hashed_password).where(UsersModel.id == user_id)
+        )

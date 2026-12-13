@@ -6,6 +6,7 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
 from auth.domain.email import EMAIL_MAX_LENGTH, email_normalization
 from auth.domain.password import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
+from core.localization import DEFAULT_LOCALE, Locale
 
 NormalizedEmail = Annotated[
     EmailStr,
@@ -36,6 +37,7 @@ class RegisterRequest(BaseModel):
     )
     timezone: str = Field(default="UTC", min_length=1, max_length=64)
     display_name: str | None = Field(default=None, min_length=1, max_length=100)
+    locale: Locale = DEFAULT_LOCALE
 
 
 class RegisterResponse(BaseModel):

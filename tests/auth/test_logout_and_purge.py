@@ -122,7 +122,6 @@ async def test_logout_revokes_family_refresh_fails_and_repeat_is_idempotent(
         security_event_logger=LoggingSecurityEventLogger(),
         unit_of_work=SqlAlchemyUnitOfWork(session),
         access_token_ttl_seconds=settings.access_token_ttl_minutes * 60,
-        refresh_token_ttl_days=settings.refresh_token_ttl_days,
     )
     with pytest.raises(InvalidRefreshToken):
         await refresh_use_case.execute(first_token)

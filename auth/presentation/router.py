@@ -10,7 +10,12 @@ from auth.presentation.dependencies import (
     get_request_password_reset,
     get_reset_password,
 )
-from auth.presentation.rate_limit import limit_login, limit_register
+from auth.presentation.rate_limit import (
+    limit_login,
+    limit_password_reset_confirm,
+    limit_password_reset_request,
+    limit_register,
+)
 from auth.presentation.schemas.login_request import LoginRequest
 from auth.presentation.schemas.password_reset import (
     PasswordResetConfirmRequest,
@@ -20,6 +25,7 @@ from auth.presentation.schemas.password_reset import (
 from auth.presentation.schemas.refresh_request import RefreshRequest
 from auth.presentation.schemas.register import RegisterRequest, RegisterResponse
 from auth.presentation.schemas.token_response import TokenResponse
+from auth.presentation.telegram import router as telegram_router
 from auth.use_cases.login_user import LoginUser
 from auth.use_cases.logout import Logout
 from auth.use_cases.refresh_session import RefreshSession
@@ -28,6 +34,7 @@ from auth.use_cases.request_password_reset import RequestPasswordReset
 from auth.use_cases.reset_password import ResetPassword
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
+router.include_router(telegram_router)
 
 
 @router.post(
@@ -47,6 +54,7 @@ async def register(
         password=body.password,
         timezone=body.timezone,
         display_name=body.display_name,
+        locale=body.locale,
     )
     return RegisterResponse.model_validate(user)
 
@@ -102,15 +110,19 @@ async def logout(
     "/password-reset/request",
     response_model=PasswordResetResponse,
     status_code=status.HTTP_202_ACCEPTED,
+    responses={
+        429: {"description": "Rate limit exceeded"},
+        503: {"description": "Limiter unavailable"},
+    },
 )
 async def request_password_reset(
-    body: PasswordResetRequest,
+    body: Annotated[PasswordResetRequest, Depends(limit_password_reset_request)],
     use_case: Annotated[RequestPasswordReset, Depends(get_request_password_reset)],
 ) -> PasswordResetResponse:
     await use_case.execute(str(body.email))
 
     return PasswordResetResponse(
-        detail="If the account exists, password reset instructions have been sent."
+        detail="If the account exists, password reset instructions will be sent."
     )
 
 
@@ -118,9 +130,13 @@ async def request_password_reset(
     "/password-reset/confirm",
     response_model=PasswordResetResponse,
     status_code=status.HTTP_200_OK,
+    responses={
+        429: {"description": "Rate limit exceeded"},
+        503: {"description": "Limiter unavailable"},
+    },
 )
 async def confirm_password_reset(
-    body: PasswordResetConfirmRequest,
+    body: Annotated[PasswordResetConfirmRequest, Depends(limit_password_reset_confirm)],
     use_case: Annotated[ResetPassword, Depends(get_reset_password)],
 ) -> PasswordResetResponse:
     await use_case.execute(

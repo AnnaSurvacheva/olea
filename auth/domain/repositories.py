@@ -61,9 +61,12 @@ class PasswordResetTokenRepository(Protocol):
         user_id: int,
         token_hash: str,
         expires_at: datetime,
-        now: datetime,
     ) -> None:
-        """Persist a token digest and invalidate earlier outstanding requests."""
+        """Persist a token digest for a recorded request."""
+        ...
+
+    async def get_by_hash(self, token_hash: str) -> PasswordResetToken | None:
+        """Read a token before expensive password hashing starts."""
         ...
 
     async def get_by_hash_for_update(
@@ -82,4 +85,4 @@ class PasswordResetRequestRepository(Protocol):
     async def begin_request(
         self, user_id: int, request_id: UUID, now: datetime
     ) -> bool:
-        """Record the current request and invalidate earlier tokens."""
+        """Record the current request for durable delivery."""

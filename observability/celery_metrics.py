@@ -17,6 +17,11 @@ CELERY_HEARTBEAT = Gauge(
     "Unix timestamp of the last Celery worker heartbeat",
     multiprocess_mode="livemax",
 )
+BEAT_HEARTBEAT = Gauge(
+    "olea_celery_beat_last_completed_timestamp_seconds",
+    "Unix timestamp of the last scheduled heartbeat completed by a worker",
+    multiprocess_mode="max",
+)
 
 
 class NamedTask(Protocol):

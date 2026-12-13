@@ -33,7 +33,7 @@ class ConfirmPasswordReset:
         token_hash = self.token_service.hash_token(plain_token)
         now = datetime.now(UTC)
         try:
-            reset_token = await self.token_repository.get_by_hash_for_update(token_hash)
+            reset_token = await self.token_repository.get_by_hash(token_hash)
             if (
                 reset_token is None
                 or reset_token.consumed_at is not None
@@ -46,7 +46,13 @@ class ConfirmPasswordReset:
                 raise InvalidPasswordResetToken()
 
             validate_password(new_password, user.email)
+            await self.unit_of_work.rollback()
             password_hash = await self.password_hasher.hash_in_thread(new_password)
+            locked_token = await self.token_repository.get_by_hash_for_update(
+                token_hash
+            )
+            if locked_token is None or locked_token.user_id != user.id:
+                raise InvalidPasswordResetToken()
             if not await self.token_repository.consume(token_hash, datetime.now(UTC)):
                 raise InvalidPasswordResetToken()
             await self.user_repository.update_password_hash(user.id, password_hash)

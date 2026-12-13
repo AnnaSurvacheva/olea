@@ -1,6 +1,6 @@
 """Rotate refresh tokens and detect reuse of previously consumed tokens."""
 
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from auth.domain.entities.login_result import LoginResult
@@ -25,7 +25,6 @@ class RefreshSession:
         security_event_logger: SecurityEventLogger,
         unit_of_work: UnitOfWork,
         access_token_ttl_seconds: int,
-        refresh_token_ttl_days: int,
     ) -> None:
         """Receive persistence, token, logging, and transaction ports."""
         self.refresh_token_repository = refresh_token_repository
@@ -34,7 +33,6 @@ class RefreshSession:
         self.security_event_logger = security_event_logger
         self.unit_of_work = unit_of_work
         self.access_token_ttl_seconds = access_token_ttl_seconds
-        self.refresh_token_ttl_days = refresh_token_ttl_days
 
     async def execute(self, plain_refresh_token: str) -> LoginResult:
         """Validate a refresh token, rotate it, and return a replacement pair."""
@@ -69,7 +67,9 @@ class RefreshSession:
             if stored_token.expires_at <= now:
                 raise InvalidRefreshToken()
 
-            access_token = self.token_service.issue_access(stored_token.user_id)
+            access_token = self.token_service.issue_access(
+                stored_token.user_id, stored_token.family_id
+            )
             generated_refresh_token = self.refresh_token_service.generate()
             replacement_jti = str(uuid4())
 
@@ -82,7 +82,7 @@ class RefreshSession:
                 token_hash=generated_refresh_token.token_hash,
                 family_id=stored_token.family_id,
                 jti=replacement_jti,
-                expires_at=now + timedelta(days=self.refresh_token_ttl_days),
+                expires_at=stored_token.expires_at,
             )
             was_linked = await self.refresh_token_repository.update_replaced_by(
                 stored_token.jti,

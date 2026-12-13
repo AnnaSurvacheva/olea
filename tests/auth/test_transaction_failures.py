@@ -56,6 +56,7 @@ class FakeUserRepository(UserRepository):
         hashed_password: str,
         timezone: str,
         display_name: str | None = None,
+        locale: str = "en",
     ) -> User:
         raise NotImplementedError
 
@@ -75,6 +76,13 @@ class FakeUserRepository(UserRepository):
 
     async def update_password_hash(self, user_id: int, hashed_password: str) -> None:
         self.password_hash = hashed_password
+
+    async def lock_current_password(self, user_id: int, expected_hash: str) -> bool:
+        return (
+            self.user is not None
+            and self.user.id == user_id
+            and expected_hash == (self.password_hash or "stored-hash")
+        )
 
 
 class FakePasswordHasher(PasswordHasher):
@@ -194,7 +202,7 @@ async def test_login_rolls_back_if_refresh_token_persistence_fails() -> None:
         refresh_token_repository=FailingRefreshRepository(),
         password_hasher=FakePasswordHasher(),
         dummy_password_hash="dummy-hash",
-        token_service=SimpleNamespace(issue_access=lambda user_id: "access"),
+        token_service=SimpleNamespace(issue_access=lambda user_id, family_id: "access"),
         refresh_token_service=SimpleNamespace(
             generate=lambda: GeneratedRefreshToken("refresh", "digest")
         ),
@@ -206,7 +214,7 @@ async def test_login_rolls_back_if_refresh_token_persistence_fails() -> None:
     with pytest.raises(RuntimeError, match="persistence failed"):
         await use_case.execute("anna@example.com", "ValidPass1")
 
-    assert unit_of_work.rollbacks == 1
+    assert unit_of_work.rollbacks == 2
     assert unit_of_work.commits == 0
 
 
@@ -267,13 +275,12 @@ def _make_refresh_use_case(
             hash_token=OpaqueRefreshTokenService().hash_token,
             generate=lambda: GeneratedRefreshToken("replacement", "new-digest"),
         ),
-        token_service=SimpleNamespace(issue_access=lambda user_id: "access"),
+        token_service=SimpleNamespace(issue_access=lambda user_id, family_id: "access"),
         security_event_logger=SimpleNamespace(
             log_refresh_token_reuse=lambda **kwargs: None
         ),
         unit_of_work=unit_of_work,
         access_token_ttl_seconds=60,
-        refresh_token_ttl_days=30,
     )
 
 
@@ -300,12 +307,14 @@ async def test_refresh_rolls_back_on_partial_rotation_failure(
 
 
 class FakePasswordResetRepository(PasswordResetTokenRepository):
+    async def get_by_hash(self, token_hash: str) -> PasswordResetToken | None:
+        return await self.get_by_hash_for_update(token_hash)
+
     async def create(
         self,
         user_id: int,
         token_hash: str,
         expires_at: datetime,
-        now: datetime,
     ) -> None:
         return None
 
@@ -376,7 +385,7 @@ async def test_password_reset_rejects_races_and_missing_users(
     with pytest.raises(InvalidPasswordResetToken):
         await use_case.execute("reset", "NewSecurePass2")
 
-    assert unit_of_work.rollbacks == 1
+    assert unit_of_work.rollbacks == (1 if failure == "missing-user" else 2)
 
 
 def test_dependency_factory_creates_cleanup_service(

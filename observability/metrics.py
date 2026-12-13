@@ -73,6 +73,12 @@ PUSH_DELIVERIES = Counter(
     ("result",),
     registry=REGISTRY,
 )
+RETAINED_RECORDS_REMOVED = Counter(
+    "olea_retained_records_removed_total",
+    "Service records removed by retention policy",
+    ("kind",),
+    registry=REGISTRY,
+)
 
 
 def scrape_registry() -> CollectorRegistry:

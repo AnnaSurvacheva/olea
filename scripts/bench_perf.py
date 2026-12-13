@@ -4,14 +4,16 @@ import argparse
 import asyncio
 import json
 import os
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from hashlib import md5
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+from uuid import uuid4
 
 import asyncpg  # type: ignore[import-untyped]
 
 from auth.infrastructure.jwt_service import JwtTokenService
+from auth.infrastructure.refresh_token_service import OpaqueRefreshTokenService
 from core.settings import get_settings
 from scripts.seed_perf import perf_dsn, require_perf_database
 
@@ -98,8 +100,7 @@ async def queries(connection: asyncpg.Connection, owner: int, phase: str):
     }
 
 
-def smoke_http(base: str, owner: int, rounds: int) -> dict[str, int]:
-    token = JwtTokenService(get_settings()).issue_access(owner)
+def smoke_http(base: str, token: str, rounds: int) -> dict[str, int]:
     date_query = urlencode({"start_date": START, "end_date": END})
     paths = (
         "/users/me",
@@ -132,8 +133,25 @@ async def measure(phase: str, rounds: int, http: str | None) -> dict:
         responses = {}
         http_stats = []
         if http is not None:
+            family_id = str(uuid4())
+            await connection.execute(
+                """INSERT INTO refresh_tokens
+                   (user_id, token_hash, family_id, jti, expires_at)
+                   VALUES ($1, $2, $3, $4, $5)""",
+                owner,
+                OpaqueRefreshTokenService().generate().token_hash,
+                family_id,
+                str(uuid4()),
+                datetime.now(UTC) + timedelta(minutes=10),
+            )
+            token = JwtTokenService(get_settings()).issue_access(owner, family_id)
             await reset_stats(connection)
-            responses = await asyncio.to_thread(smoke_http, http, owner, 20)
+            try:
+                responses = await asyncio.to_thread(smoke_http, http, token, 20)
+            finally:
+                await connection.execute(
+                    "DELETE FROM refresh_tokens WHERE family_id = $1", family_id
+                )
             http_stats = [
                 dict(row)
                 for row in await connection.fetch("""

@@ -18,7 +18,11 @@ def create_database_engine(
     connect_args = {}
     if settings.database_transaction_pooler:
         # PgBouncer tracks the protocol-level prepares that SQLAlchemy still sends.
-        connect_args = {"prepared_statement_cache_size": 0, "statement_cache_size": 0}
+        connect_args = {
+            "prepared_statement_cache_size": 0,
+            "statement_cache_size": 0,
+            "timeout": 4,
+        }
         if not use_null_pool:
             return create_async_engine(
                 settings.database_url.get_secret_value(),
@@ -27,6 +31,7 @@ def create_database_engine(
                 poolclass=AsyncAdaptedQueuePool,
                 pool_size=settings.database_pool_size,
                 max_overflow=settings.database_max_overflow,
+                pool_timeout=settings.database_pool_timeout,
                 pool_pre_ping=True,
             )
     return create_async_engine(

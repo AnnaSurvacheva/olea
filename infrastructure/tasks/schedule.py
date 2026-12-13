@@ -11,7 +11,9 @@ from core.task_dispatcher import PING_TASK
 DISPATCH_REMINDERS = "reminders.dispatch_due"
 SEND_REMINDER = "reminders.send_one"
 CLEANUP_TOKENS = "auth.cleanup_expired_tokens"
+CLEANUP_METADATA = "system.cleanup_old_metadata"
 PROCESS_PUSH_OUTBOX = "notifications.process_outbox"
+DISPATCH_PASSWORD_RESETS = "email.dispatch_password_resets"
 
 
 def slot_start(timestamp: float, seconds: int) -> int:
@@ -40,6 +42,16 @@ def ping_key(seconds: int) -> str:
 
 def periodic_schedule(settings: Settings) -> dict[str, dict[str, object]]:
     return {
+        "cleanup-old-metadata": {
+            "task": CLEANUP_METADATA,
+            "schedule": 300,
+            "options": {"expires": 120, "ignore_result": True},
+        },
+        "dispatch-password-resets": {
+            "task": DISPATCH_PASSWORD_RESETS,
+            "schedule": 30,
+            "options": {"expires": 30, "ignore_result": True},
+        },
         "process-push-outbox": {
             "task": PROCESS_PUSH_OUTBOX,
             "schedule": settings.push_outbox_interval_seconds,
