@@ -146,6 +146,8 @@ class FakeRefreshTokenRepository(RefreshTokenRepository):
         family_id: str,
         jti: str,
         expires_at: datetime,
+        *,
+        telegram_session: bool = False,
     ) -> RefreshToken:
         """Capture a persisted token's safe metadata for assertions."""
         self.created_tokens.append(
@@ -167,6 +169,7 @@ class FakeRefreshTokenRepository(RefreshTokenRepository):
             revoked_at=None,
             replaced_by=None,
             created_at=datetime.now(UTC),
+            telegram_session=telegram_session,
         )
 
     async def get_by_hash_for_update(self, token_hash: str) -> RefreshToken | None:

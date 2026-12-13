@@ -3,8 +3,6 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
-from sqlalchemy import delete, or_, select, update
-from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.domain.telegram import (
@@ -12,15 +10,20 @@ from auth.domain.telegram import (
     TelegramIdentity,
     verify_telegram_data,
 )
-from auth.infrastructure.models import TelegramAccountModel
+from auth.infrastructure.repositories.refresh_token_repository import (
+    SqlAlchemyRefreshTokenRepository,
+)
+from auth.infrastructure.repositories.telegram_repository import (
+    SqlAlchemyTelegramRepository,
+)
 from auth.presentation.dependencies import get_login_user
 from auth.presentation.reauthentication import PasswordConfirmation, Reauthenticate
 from auth.presentation.schemas.token_response import TokenResponse
 from auth.use_cases.login_user import LoginUser
 from core.database import get_session
 from core.dates import utc_now
+from core.http_exceptions import ERROR_CODE_HEADER
 from core.settings import Settings, get_settings
-from users.infrastructure.models import UsersModel
 from users.presentation.dependencies import get_current_user_id
 
 router = APIRouter(prefix="/telegram")
@@ -81,15 +84,19 @@ def verify_launch(
 VerifiedTelegram = Annotated[TelegramIdentity, Depends(authenticated_telegram_user)]
 
 
+def consumed_launch() -> HTTPException:
+    return HTTPException(
+        status_code=409,
+        detail="This Telegram launch was already used. Reopen Olea in Telegram.",
+        headers={ERROR_CODE_HEADER: "telegram_launch_consumed"},
+    )
+
+
 @router.get("/link")
 async def link_status(
     user_id: CurrentUserId, session: Session, settings: Configuration
 ) -> TelegramStatus:
-    linked = await session.scalar(
-        select(TelegramAccountModel.telegram_user_id).where(
-            TelegramAccountModel.user_id == user_id
-        )
-    )
+    linked = await SqlAlchemyTelegramRepository(session).linked_identity(user_id)
     return TelegramStatus(
         linked=linked is not None, available=bool(bot_token(settings))
     )
@@ -106,25 +113,15 @@ async def connect_telegram(
 ) -> TelegramStatus:
     identity = verify_launch(body.init_data, settings, now)
     await reauthenticate(body.password)
-    await session.execute(
-        insert(TelegramAccountModel)
-        .values(
-            telegram_user_id=identity.user_id,
-            user_id=user_id,
-            last_auth_date=identity.auth_date,
-        )
-        .on_conflict_do_nothing()
-    )
-    linked_id = await session.scalar(
-        select(TelegramAccountModel.telegram_user_id).where(
-            TelegramAccountModel.user_id == user_id
-        )
-    )
-    if linked_id != identity.user_id:
+    repository = SqlAlchemyTelegramRepository(session)
+    created = await repository.connect(user_id, identity.user_id)
+    if not created and await repository.linked_identity(user_id) != identity.user_id:
         raise HTTPException(
             status_code=409,
             detail="One of these accounts already has a Telegram connection.",
         )
+    if created and not await repository.consume_launch(identity):
+        raise consumed_launch()
     await session.commit()
     return TelegramStatus(linked=True, available=True)
 
@@ -138,9 +135,8 @@ async def disconnect_telegram(
     reauthenticate: Reauthenticate,
 ) -> TelegramStatus:
     await reauthenticate(body.password)
-    await session.execute(
-        delete(TelegramAccountModel).where(TelegramAccountModel.user_id == user_id)
-    )
+    await SqlAlchemyTelegramRepository(session).disconnect(user_id)
+    await SqlAlchemyRefreshTokenRepository(session).revoke_telegram_sessions(user_id)
     await session.commit()
     return TelegramStatus(linked=False, available=bool(bot_token(settings)))
 
@@ -151,47 +147,22 @@ async def telegram_login(
     session: Session,
     login: Annotated[LoginUser, Depends(get_login_user)],
 ) -> TokenResponse:
-    # Lock the account before the link and refresh token, just as password reset does.
-    account_id = await session.scalar(
-        select(UsersModel.id)
-        .join(TelegramAccountModel, TelegramAccountModel.user_id == UsersModel.id)
-        .where(TelegramAccountModel.telegram_user_id == identity.user_id)
-        .with_for_update(of=UsersModel, key_share=True)
-    )
-    if account_id is None:
+    repository = SqlAlchemyTelegramRepository(session)
+    account = await repository.locked_account(identity.user_id)
+    if account is None:
         raise HTTPException(
             status_code=404, detail="Connect Telegram after signing in with email."
         )
 
-    consumed = await session.scalar(
-        update(TelegramAccountModel)
-        .where(
-            TelegramAccountModel.telegram_user_id == identity.user_id,
-            TelegramAccountModel.user_id == account_id,
-            or_(
-                TelegramAccountModel.last_auth_date.is_(None),
-                TelegramAccountModel.last_auth_date < identity.auth_date,
-            ),
-        )
-        .values(last_auth_date=identity.auth_date)
-        .returning(TelegramAccountModel.user_id)
-    )
-    if consumed is None:
-        existing = await session.scalar(
-            select(TelegramAccountModel.user_id).where(
-                TelegramAccountModel.telegram_user_id == identity.user_id,
-                TelegramAccountModel.user_id == account_id,
-            )
-        )
-        if existing is None:
-            raise HTTPException(
-                status_code=404, detail="Connect Telegram after signing in with email."
-            )
-        raise HTTPException(
-            status_code=409,
-            detail="This Telegram launch was already used. Reopen Olea in Telegram.",
-        )
-    result = await login.issue_session(account_id)
+    # Legacy links may have consumed launches before digests were recorded.
+    if (
+        account.last_auth_date is not None
+        and identity.auth_date <= account.last_auth_date
+    ):
+        raise consumed_launch()
+    if not await repository.consume_launch(identity):
+        raise consumed_launch()
+    result = await login.issue_session(account.user_id, telegram_session=True)
     return TokenResponse(
         access_token=result.access_token,
         refresh_token=result.refresh_token,

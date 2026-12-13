@@ -18,6 +18,8 @@ class RefreshTokenRepository(Protocol):
         family_id: str,
         jti: str,
         expires_at: datetime,
+        *,
+        telegram_session: bool = False,
     ) -> RefreshToken:
         """Store a refresh-token hash and return the persisted token."""
         ...

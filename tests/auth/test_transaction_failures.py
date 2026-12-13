@@ -148,6 +148,8 @@ class FakeRefreshRepository(RefreshTokenRepository):
         family_id: str,
         jti: str,
         expires_at: datetime,
+        *,
+        telegram_session: bool = False,
     ) -> RefreshToken:
         if self.fail_create:
             raise RuntimeError("create failed")
@@ -161,6 +163,7 @@ class FakeRefreshRepository(RefreshTokenRepository):
             revoked_at=None,
             replaced_by=None,
             created_at=datetime.now(UTC),
+            telegram_session=telegram_session,
         )
 
     async def revoke(self, token_hash: str) -> bool:
@@ -192,6 +195,8 @@ async def test_login_rolls_back_if_refresh_token_persistence_fails() -> None:
             family_id: str,
             jti: str,
             expires_at: datetime,
+            *,
+            telegram_session: bool = False,
         ) -> RefreshToken:
             raise RuntimeError("persistence failed")
 

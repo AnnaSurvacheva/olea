@@ -5,7 +5,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from auth.infrastructure.models import PasswordResetTokenModel
+from auth.infrastructure.models import PasswordResetTokenModel, TelegramLaunchModel
 from core.settings import get_settings
 from entries.infrastructure.models import EntryRequestModel
 from infrastructure.tasks.cleanup import cleanup_metadata
@@ -33,6 +33,7 @@ async def test_retention_removes_expired_metadata_and_can_retry(
                 PasswordResetTokenModel(
                     user_id=user.id, token_hash=str(number), expires_at=instant
                 ),
+                TelegramLaunchModel(digest=str(number), expires_at=instant),
                 EntryRequestModel(
                     user_id=user.id,
                     key=str(number),
@@ -48,6 +49,7 @@ async def test_retention_removes_expired_metadata_and_can_retry(
     first = await cleanup_metadata(session, get_settings(), now)
     assert first == {
         "reset_token": 1,
+        "telegram_launch": 1,
         "entry_replay": 1,
         "notification": 1,
         "pending_reset": 1,
@@ -56,6 +58,7 @@ async def test_retention_removes_expired_metadata_and_can_retry(
         first, 0
     )
     assert (await session.scalars(select(EntryRequestModel.key))).all() == ["1"]
+    assert (await session.scalars(select(TelegramLaunchModel.digest))).all() == ["1"]
     assert (
         await session.scalars(select(PasswordResetTokenModel.token_hash))
     ).all() == ["1"]

@@ -51,6 +51,11 @@ if [[ ! "$candidate" =~ ^[^[:space:]@]+@sha256:[0-9a-f]{64}$ ]]; then
 fi
 export OLEA_IMAGE="$candidate"
 
+# Check the exact candidate and effective runtime environment before changing
+# services or migrating a schema that the currently deployed image may use.
+"${compose[@]}" run --rm --no-deps -T app python -c \
+  'from core.database import engine; from core.settings import get_settings; get_settings()'
+
 "${compose[@]}" up -d --wait --wait-timeout "$wait_timeout" \
   postgres redis redis-cache redis-security
 "${compose[@]}" exec -T --user postgres postgres psql -X -U olea -d olea \

@@ -8,6 +8,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    false,
     func,
     text,
 )
@@ -40,6 +41,7 @@ class RefreshTokenModel(Base):
     token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     family_id: Mapped[str] = mapped_column(String(36), nullable=False)
     jti: Mapped[str] = mapped_column(String(36), nullable=False)
+    telegram_session: Mapped[bool] = mapped_column(server_default=false())
     expires_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -99,3 +101,11 @@ class TelegramAccountModel(Base):
         ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
     last_auth_date: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class TelegramLaunchModel(Base):
+    __tablename__ = "telegram_launches"
+    __table_args__ = (Index("ix_telegram_launches_expires_at", "expires_at"),)
+
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

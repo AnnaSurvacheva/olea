@@ -27,6 +27,7 @@ class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
             revoked_at=model.revoked_at,
             replaced_by=model.replaced_by,
             created_at=model.created_at,
+            telegram_session=model.telegram_session,
         )
 
     async def create(
@@ -36,6 +37,8 @@ class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
         family_id: str,
         jti: str,
         expires_at: datetime,
+        *,
+        telegram_session: bool = False,
     ) -> RefreshToken:
         model = RefreshTokenModel(
             user_id=user_id,
@@ -43,6 +46,7 @@ class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
             family_id=family_id,
             jti=jti,
             expires_at=expires_at,
+            telegram_session=telegram_session,
         )
         self.session.add(model)
         await self.session.flush()
@@ -140,6 +144,12 @@ class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
         return len(result.all())
 
     async def revoke_user(self, user_id: int) -> int:
+        return await self._revoke_user_sessions(user_id, telegram_only=False)
+
+    async def revoke_telegram_sessions(self, user_id: int) -> int:
+        return await self._revoke_user_sessions(user_id, telegram_only=True)
+
+    async def _revoke_user_sessions(self, user_id: int, *, telegram_only: bool) -> int:
         statement = (
             update(RefreshTokenModel)
             .where(
@@ -149,4 +159,6 @@ class SqlAlchemyRefreshTokenRepository(RefreshTokenRepository):
             .values(revoked_at=func.now())
             .returning(RefreshTokenModel.id)
         )
+        if telegram_only:
+            statement = statement.where(RefreshTokenModel.telegram_session.is_(True))
         return len((await self.session.scalars(statement)).all())

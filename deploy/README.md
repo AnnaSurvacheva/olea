@@ -63,9 +63,11 @@ proxy address. [Caddy automatic HTTPS](https://caddyserver.com/docs/automatic-ht
 # Or use an exact CI image tag, e.g. sha- followed by the full Git SHA.
 ```
 
-The script pulls the image, resolves its registry digest, waits for PostgreSQL
-and Redis, provisions database roles, starts PgBouncer, applies Alembic migrations, and
-starts the application, worker and beat. It waits for their health checks and
+The script pulls the image and resolves its registry digest. It validates
+the production environment in that image before changing running services or
+applying migrations. It then waits for PostgreSQL and Redis, provisions
+database roles, starts PgBouncer, applies migrations, and starts the API,
+worker and scheduler. It waits for their health checks and
 probes `/readyz` inside the application container before recording the active
 digest. Repeating the same release keeps the same digest and persistent
 volumes. The script serializes deploys via `deploy/.state/deploy.lock`. If a

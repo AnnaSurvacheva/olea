@@ -83,6 +83,7 @@ class RefreshSession:
                 family_id=stored_token.family_id,
                 jti=replacement_jti,
                 expires_at=stored_token.expires_at,
+                telegram_session=stored_token.telegram_session,
             )
             was_linked = await self.refresh_token_repository.update_replaced_by(
                 stored_token.jti,

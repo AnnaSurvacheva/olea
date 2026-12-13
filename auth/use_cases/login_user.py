@@ -87,7 +87,9 @@ class LoginUser:
 
         return await self.issue_session(credentials.user.id)
 
-    async def issue_session(self, user_id: int) -> LoginResult:
+    async def issue_session(
+        self, user_id: int, *, telegram_session: bool = False
+    ) -> LoginResult:
         """Issue a session after the caller has verified the user's identity."""
         try:
             family_id = str(uuid4())
@@ -100,6 +102,7 @@ class LoginUser:
                 jti=str(uuid4()),
                 expires_at=datetime.now(UTC)
                 + timedelta(days=self.refresh_token_ttl_days),
+                telegram_session=telegram_session,
             )
             await self.unit_of_work.commit()
         except Exception:

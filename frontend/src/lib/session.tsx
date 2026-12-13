@@ -12,6 +12,10 @@ import type { Profile } from "./types";
 const sessionKey = ["session"] as const;
 const sessionSignal = "olea.session-changed";
 
+function launchMarker(initData: string) {
+  return new URLSearchParams(initData).get("hash")?.slice(-16) ?? null;
+}
+
 function notifyOtherTabs(signedOutId?: number) {
   const signal = signedOutId === undefined ? "signed-in" : "signed-out:" + signedOutId;
   try { localStorage.setItem(sessionSignal, signal + ":" + crypto.randomUUID()); }
@@ -58,7 +62,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
       if (event.key !== sessionSignal) return;
       const signedOut = /^signed-out:([0-9]+):/.exec(event.newValue ?? "");
       if (signedOut) clearReflectionDrafts(Number(signedOut[1]));
-      if (initData) attemptedLaunch.current = new URLSearchParams(initData).get("auth_date");
+      if (initData) attemptedLaunch.current = launchMarker(initData);
       setExpired(false);
       void client.cancelQueries({ queryKey: sessionKey });
       client.removeQueries({ queryKey: ["member"] });
@@ -77,7 +81,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!initData || authPending || session.error || profile || expired
       || window.location.pathname.startsWith("/auth")) return;
-    const launch = new URLSearchParams(initData).get("auth_date");
+    const launch = launchMarker(initData);
     if (!launch || attemptedLaunch.current === launch) return;
     attemptedLaunch.current = launch;
     try {
@@ -123,7 +127,7 @@ function SessionProvider({ children }: { children: ReactNode }) {
     signedOut: () => {
       if (profile) clearReflectionDrafts(profile.id);
       if (initData) {
-        const launch = new URLSearchParams(initData).get("auth_date");
+        const launch = launchMarker(initData);
         attemptedLaunch.current = launch;
         try { if (launch) sessionStorage.setItem("olea.telegram-attempted", launch); }
         catch { /* The in-memory marker is enough for this page. */ }

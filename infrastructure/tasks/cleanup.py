@@ -5,7 +5,7 @@ from celery.utils.log import get_task_logger  # type: ignore[import-untyped]
 from sqlalchemy import delete, select, tuple_, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from auth.infrastructure.models import PasswordResetTokenModel
+from auth.infrastructure.models import PasswordResetTokenModel, TelegramLaunchModel
 from auth.infrastructure.repositories.refresh_token_repository import (
     SqlAlchemyRefreshTokenRepository,
 )
@@ -45,6 +45,13 @@ async def cleanup_metadata(
         .limit(METADATA_BATCH)
         .with_for_update(skip_locked=True)
     )
+    telegram_candidates = (
+        select(TelegramLaunchModel.digest)
+        .where(TelegramLaunchModel.expires_at <= now)
+        .order_by(TelegramLaunchModel.expires_at)
+        .limit(METADATA_BATCH)
+        .with_for_update(skip_locked=True)
+    )
     journal_candidates = (
         select(EntryRequestModel.user_id, EntryRequestModel.key)
         .where(EntryRequestModel.created_at < operational_cutoff)
@@ -75,6 +82,9 @@ async def cleanup_metadata(
         "reset_token": delete(PasswordResetTokenModel)
         .where(PasswordResetTokenModel.id.in_(reset_candidates))
         .returning(PasswordResetTokenModel.id),
+        "telegram_launch": delete(TelegramLaunchModel)
+        .where(TelegramLaunchModel.digest.in_(telegram_candidates))
+        .returning(TelegramLaunchModel.digest),
         "entry_replay": delete(EntryRequestModel)
         .where(
             tuple_(EntryRequestModel.user_id, EntryRequestModel.key).in_(

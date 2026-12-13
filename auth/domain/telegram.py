@@ -5,7 +5,10 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import datetime
+from hashlib import sha256
 from urllib.parse import parse_qsl
+
+MAX_INIT_DATA_AGE_SECONDS = 900
 
 
 class InvalidTelegramData(ValueError):
@@ -16,6 +19,7 @@ class InvalidTelegramData(ValueError):
 class TelegramIdentity:
     user_id: int
     auth_date: int
+    launch_digest: str
 
 
 def verify_telegram_data(
@@ -51,6 +55,10 @@ def verify_telegram_data(
         user_id = json.loads(data["user"])["id"]
         if type(user_id) is not int or not 0 < user_id < 2**52:
             raise InvalidTelegramData
-        return TelegramIdentity(user_id=user_id, auth_date=auth_date)
+        return TelegramIdentity(
+            user_id=user_id,
+            auth_date=auth_date,
+            launch_digest=sha256(bytes.fromhex(actual_hash)).hexdigest(),
+        )
     except (KeyError, ValueError, TypeError, UnicodeError) as exc:
         raise InvalidTelegramData("Invalid or expired Telegram sign-in data") from exc

@@ -7,6 +7,7 @@ from urllib.parse import urlsplit
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from auth.domain.telegram import MAX_INIT_DATA_AGE_SECONDS
 from notifications.domain import PushResult
 
 
@@ -60,7 +61,9 @@ class Settings(BaseSettings):
     password_reset_url: str = "http://localhost:3000/reset-password"
 
     telegram_bot_token: SecretStr | None = None
-    telegram_init_data_max_age_seconds: int = Field(default=300, ge=30, le=900)
+    telegram_init_data_max_age_seconds: int = Field(
+        default=300, ge=30, le=MAX_INIT_DATA_AGE_SECONDS
+    )
 
     dummy_password_hash: str
 
