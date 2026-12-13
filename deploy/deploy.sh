@@ -73,8 +73,20 @@ legacy_journal_schema="$("${compose[@]}" exec -T --user postgres postgres psql \
         AND column_name = 'response'
     )")"
 if [[ "$legacy_journal_schema" == t ]]; then
-  "${compose[@]}" stop caddy app beat worker
-  "$deploy_dir/backup.sh"
+  running_services="$("${compose[@]}" ps --services --status running caddy app beat worker)"
+  if ! "${compose[@]}" stop caddy app beat worker || ! "$deploy_dir/backup.sh"; then
+    printf 'Could not stop writers and back up the legacy schema. Migration cancelled.\n' >&2
+    if [[ -n "$running_services" ]]; then
+      resume=()
+      while IFS= read -r service; do
+        resume+=("$service")
+      done <<< "$running_services"
+      if ! "${compose[@]}" start --wait --wait-timeout "$wait_timeout" "${resume[@]}"; then
+        printf 'Could not restart the previous application services.\n' >&2
+      fi
+    fi
+    exit 1
+  fi
   if [[ -f "$state_file" ]]; then
     mv -f -- "$state_file" "$deploy_state_dir/pre-journal-privacy-image"
     previous=""

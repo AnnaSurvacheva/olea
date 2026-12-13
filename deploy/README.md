@@ -108,6 +108,8 @@ taking a pre-upgrade dump and applying the migration. If activation fails after
 that migration, bring up a compatible image or restore the pre-upgrade dump
 according to the recovery plan. For compatible upgrades the script attempts
 the last verified image on activation failure.
+If the pre-upgrade backup fails, the script cancels the migration and starts
+the containers that were running before the backup attempt.
 
 From outside the VDS, verify the certificate, liveness and internal-route rules.
 
