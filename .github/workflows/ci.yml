@@ -235,6 +235,40 @@ jobs:
           trap 'docker logs "$container" >scan-results/image.log 2>&1; docker rm -f "$container" >/dev/null' EXIT
           address=$(docker port "$container" 8000/tcp)
           curl --retry 30 --retry-all-errors --retry-delay 1 --retry-max-time 40 --max-time 5 -fsS "http://$address/healthcheck"
+      - name: Check migrations and readiness with the production Compose file
+        run: |
+          export OLEA_IMAGE="$CI_IMAGE" DEPLOY_APP_ENV_FILE="$RUNNER_TEMP/olea-ci.env"
+          export DEPLOY_DOMAIN=api.olea.invalid DEPLOY_ACME_EMAIL=ci@olea.invalid
+          export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
+          export POSTGRES_APP_PASSWORD="$(openssl rand -hex 16)"
+          export POSTGRES_MIGRATION_PASSWORD="$(openssl rand -hex 16)"
+          export POSTGRES_EXPORTER_PASSWORD="$(openssl rand -hex 16)"
+          umask 077
+          {
+            printf 'JWT_SECRET_KEY=%s\n' "$(openssl rand -hex 32)"
+            printf 'DUMMY_PASSWORD_HASH=%s\n' "$(uv run --locked python -c 'from argon2 import PasswordHasher; from secrets import token_urlsafe; print(PasswordHasher().hash(token_urlsafe(32)))')"
+            printf '%s\n' 'EMAIL_DELIVERY=smtp' 'SMTP_HOST=smtp.olea.invalid' \
+              'MAIL_FROM=no-reply@olea.invalid' 'PASSWORD_RESET_URL=https://olea.invalid/reset-password'
+          } > "$DEPLOY_APP_ENV_FILE"
+          stack=(docker compose --project-name olea-image-ci --env-file /dev/null -f deploy/docker-compose.prod.yml)
+          cleanup() {
+            "${stack[@]}" logs --no-color >scan-results/compose.log 2>&1 || true
+            "${stack[@]}" down --volumes || true
+            rm -f "$DEPLOY_APP_ENV_FILE"
+          }
+          trap cleanup EXIT
+          "${stack[@]}" up -d --wait --wait-timeout 90 postgres redis redis-cache redis-security
+          "${stack[@]}" exec -T --user postgres postgres psql -X -U olea -d olea -f /opt/olea/postgres-roles.sql
+          "${stack[@]}" run --rm --no-deps migrate
+          "${stack[@]}" run --rm --no-deps migrate alembic check
+          "${stack[@]}" exec -T --user postgres postgres psql -X -U olea -d olea -v ON_ERROR_STOP=1 \
+            -c 'REVOKE ALL ON TABLE public.alembic_version FROM olea_app'
+          "${stack[@]}" up -d --wait --wait-timeout 90 app
+          "${stack[@]}" exec -T pgbouncer sh -ec 'PGPASSWORD="$DB_PASSWORD" psql -w -X -h 127.0.0.1 -U "$DB_USER" -d olea -Atqc "$1"' -- \
+            "SELECT current_user = 'olea_app'
+             AND NOT has_schema_privilege(current_user, 'public', 'CREATE')
+             AND has_table_privilege(current_user, 'public.users', 'INSERT')
+             AND NOT has_table_privilege(current_user, 'public.alembic_version', 'SELECT')" | grep -qx t
       - name: Scan the exact built image for critical vulnerabilities
         run: |
           docker save "$CI_IMAGE" -o "$RUNNER_TEMP/olea-api.tar"
