@@ -643,7 +643,7 @@
         {
           "slug": "what-if-a-gift-comes-with-an-expectation-i-cannot-meet",
           "title": {"en": "What if a gift comes with an expectation I cannot meet?", "ru": "Что делать, если подарок приходит с ожиданием, которое я не могу удовлетворить?"},
-          "explanation": {"en": "Gratitude for generosity and consent to a condition are separate decisions. A thank-you cannot settle an agreement whose terms you have not discussed.", "ru": "Благодарность за щедрость и согласие на условие ⁇  это отдельные решения. Благодарность не может быть достигнута путем соглашения, условия которого вы не обсуждали."},
+          "explanation": {"en": "Gratitude for generosity and consent to a condition are separate decisions. A thank-you cannot settle an agreement whose terms you have not discussed.", "ru": "Можно ценить чужую щедрость и при этом не принимать условия, которые идут вместе с подарком. Сказать «спасибо» — ещё не значит согласиться на то, что с вами не обсуждали."},
           "causes": {"en": "Money or a favor may arrive with an unstated hope for access, time or influence.", "ru": "Деньги или услуга могут прийти с невыраженной надеждой на доступ, время или влияние."},
           "daily": {"en": "You accept a ride and later feel unable to decline an unrelated request.", "ru": "Вы принимаете поездку и позже чувствуете, что не можете отклонить несвязанный запрос."},
           "action": {"en": "Before accepting significant help, clarify what is expected. If the terms do not work, appreciate the offer and decide whether to decline or propose another arrangement.", "ru": "Прежде чем принять значительную помощь, уточните, что ожидается. Если условия не работают, оцените предложение и решите, отказаться или предложить другую договоренность."},
@@ -2337,7 +2337,7 @@
         },
         {
           "slug": "how-do-i-tell-whether-laughing-at-myself-feels-free-or-compulsory",
-          "title": {"en": "How do I tell whether laughing at myself feels free or compulsory?", "ru": "Как понять, что смех над собой ⁇  свободный или обязательный?"},
+          "title": {"en": "How do I tell whether laughing at myself feels free or compulsory?", "ru": "Как понять, смеюсь ли я над собой от души или потому, что чувствую себя обязанным подыграть?"},
           "explanation": {"en": "Self-directed humor can make room for a mistake or preserve a story you enjoy telling. It can feel different when you must provide a joke before other people will let the subject pass.", "ru": "Самонаправленный юмор может освободить место для ошибки или сохранить историю, которую вы любите рассказывать. Это может быть по-другому, когда вы должны предоставить шутку, прежде чем другие люди пропустят предмет."},
           "causes": {"en": "A group may reward you for getting there first and rarely allow an ordinary, unamused response.", "ru": "Группа может вознаградить вас за то, что вы пришли первыми, и редко позволяет вам получить обычный, несмешной ответ."},
           "daily": {"en": "You tell the funny version every time even though what you wanted was a little discretion.", "ru": "Ты каждый раз говоришь смешную версию, хотя ты хотел немного осторожности."},
@@ -2840,7 +2840,7 @@
           "causes": {"en": "A vivid instance can make several qualities seem inseparable, although you may need only one for the situation you face.", "ru": "Яркий пример может сделать несколько качеств неразлучными, хотя вам может понадобиться только одно для ситуации, с которой вы сталкиваетесь."},
           "daily": {"en": "You set an ambitious goal and overlook a modest interaction in which the admired behavior would already help.", "ru": "Вы ставите перед собой амбициозную цель и не замечаете скромного взаимодействия, в котором восхищенное поведение уже помогло бы."},
           "action": {"en": "Translate the example into one observation and one action. Test it in a relevant, low-stakes situation and see what actually changes.", "ru": "Наблюдение: Сфокусироваться на конкретном аспекте.\nДействие: Провести эксперимент в умеренной обстановке, чтобы увидеть изменения."},
-          "reflection": {"en": "What would it look like to practice this quality once in my own circumstances?", "ru": "Каково это ⁇  практиковать это качество в своих собственных обстоятельствах?"}
+          "reflection": {"en": "What would it look like to practice this quality once in my own circumstances?", "ru": "Как я мог бы хотя бы раз проявить это качество в своей жизни?"}
         }
       ]
     },

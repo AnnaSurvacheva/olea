@@ -17,6 +17,9 @@ function localized(item, fields, path) {
       if (typeof value !== "string" || !value.trim()) {
         throw new Error(`Missing ${locale} translation for ${path} (${field})`);
       }
+      if (/[⁇�]/u.test(value)) {
+        throw new Error(`Invalid punctuation in ${locale} translation for ${path} (${field})`);
+      }
     }
     return JSON.stringify(item[field]);
   });

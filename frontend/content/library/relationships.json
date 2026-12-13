@@ -372,7 +372,7 @@
           "causes": {"en": "You may once have needed to anticipate another person's mood to plan your own actions.", "ru": "Возможно, вам когда-то нужно было предвидеть настроение другого человека, чтобы спланировать свои собственные действия."},
           "daily": {"en": "A tired expression can distract you through dinner.", "ru": "Усталость может отвлечь вас от ужина."},
           "action": {"en": "Check once in plain language when appropriate, then let their answer stand unless new information appears.", "ru": "Проверяйте один раз на простом языке, когда это уместно, затем оставьте их ответ, если не появится новая информация."},
-          "reflection": {"en": "Which signs are facts and which are guesses?", "ru": "Какие из них являются фактами, а какие ⁇  догадками?"}
+          "reflection": {"en": "Which signs are facts and which are guesses?", "ru": "Какие признаки я действительно заметил, а какие додумал?"}
         },
         {
           "slug": "what-makes-a-goodbye-feel-manageable",

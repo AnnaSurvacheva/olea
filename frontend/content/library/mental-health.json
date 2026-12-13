@@ -2648,7 +2648,7 @@
         },
         {
           "slug": "how-do-i-follow-up-when-the-deadline-belongs-to-me-but-the-response-belongs-to-someone-else",
-          "title": {"en": "How do I follow up when the deadline belongs to me but the response belongs to someone else?", "ru": "Как я могу это сделать, если срок принадлежит мне, а ответ ⁇  кому-то другому?"},
+          "title": {"en": "How do I follow up when the deadline belongs to me but the response belongs to someone else?", "ru": "Как напомнить о себе, если за срок отвечаю я, а ответ зависит от другого человека?"},
           "explanation": {"en": "A dependency can create real risk even when you cannot speed up the underlying decision. A useful follow-up clarifies timing and preserves evidence of the steps you could take.", "ru": "Зависимость может создать реальный риск, даже если вы не можете ускорить основное решение. Полезное наблюдение уточняет время и сохраняет доказательства шагов, которые вы могли бы предпринять."},
           "causes": {"en": "One process may require an item that a different organization issues on its own schedule.", "ru": "Один процесс может потребовать элемент, который другая организация выдает по своему собственному графику."},
           "daily": {"en": "You check constantly without knowing the latest point at which an alternative is possible.", "ru": "Вы постоянно проверяете, не зная последней точки, в которой возможна альтернатива."},
