@@ -14,7 +14,13 @@ class JwtTokenService:
     """Issues signed access tokens using JWT."""
 
     def __init__(self, settings: Settings) -> None:
-        self._secret_key = settings.jwt_secret_key.get_secret_value()
+        signing_key = settings.jwt_access_signing_key or settings.jwt_secret_key
+        self._signing_key = signing_key.get_secret_value()
+        self._verification_keys = [self._signing_key]
+        if settings.jwt_access_verification_key is not None:
+            alternate = settings.jwt_access_verification_key.get_secret_value()
+            if alternate != self._signing_key:
+                self._verification_keys.append(alternate)
         self._issuer = settings.jwt_issuer
         self._ttl_minutes = settings.access_token_ttl_minutes
 
@@ -34,21 +40,27 @@ class JwtTokenService:
 
         return jwt.encode(
             claims,
-            self._secret_key,
+            self._signing_key,
             algorithm=JWT_ALGORITHM,
         )
 
     def decode_access(self, token: str) -> AccessSession:
-        try:
-            claims = jwt.decode(
-                token,
-                self._secret_key,
-                algorithms=[JWT_ALGORITHM],
-                issuer=self._issuer,
-                options={"require": ["exp", "iat", "iss", "sub", "jti", "sid"]},
-            )
-        except jwt.PyJWTError as exc:
-            raise InvalidToken() from exc
+        for key in self._verification_keys:
+            try:
+                claims = jwt.decode(
+                    token,
+                    key,
+                    algorithms=[JWT_ALGORITHM],
+                    issuer=self._issuer,
+                    options={"require": ["exp", "iat", "iss", "sub", "jti", "sid"]},
+                )
+            except jwt.InvalidSignatureError:
+                continue
+            except jwt.PyJWTError as exc:
+                raise InvalidToken() from exc
+            break
+        else:
+            raise InvalidToken()
 
         if claims.get("typ") != "access":
             raise InvalidToken()

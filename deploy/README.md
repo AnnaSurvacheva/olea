@@ -49,6 +49,25 @@ dummy hash with the same hashing settings as the application and quote the
 hash with single quotes in the env file. Keep this file and the Docker
 credential store on the server.
 
+### Rotate the access-token signing key
+
+Keep `JWT_SECRET_KEY` unchanged during this procedure. The application also
+uses it for password reset links, admin sessions and quota keys. The first
+rotation starts with `JWT_SECRET_KEY` as the current access signing key.
+
+1. Generate an independent random key. Add it as `JWT_ACCESS_VERIFICATION_KEY`
+   on every API instance and verify that the rollout is complete.
+2. Set `JWT_ACCESS_SIGNING_KEY` to the new key and
+   `JWT_ACCESS_VERIFICATION_KEY` to the previous signing key. Verify that the
+   current signing key has switched across every instance.
+3. Wait at least `ACCESS_TOKEN_TTL_MINUTES` from the last instance update,
+   allowing for clock skew. Remove the temporary verification key everywhere.
+
+If the previous access signing key is compromised, remove it without a grace
+period. Users with expired or rejected access tokens can refresh their sessions
+using their existing refresh tokens. Compromise of `JWT_SECRET_KEY` also
+requires incident handling for each of its other uses.
+
 By default Caddy listens on TCP 80 and 443. `DEPLOY_BIND_IP`,
 `DEPLOY_HTTP_PORT` and `DEPLOY_HTTPS_PORT` let you place an isolated test
 instance on loopback. Keep the standard public ports for ACME. Caddy uses

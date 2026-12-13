@@ -144,6 +144,35 @@ def test_decode_rejects_invalid_signature() -> None:
         service.decode_access(token)
 
 
+def test_access_signing_key_rotates_without_breaking_in_flight_tokens() -> None:
+    legacy = SecretStr("legacy-access-signing-key-for-unit-tests")
+    replacement = SecretStr("second-access-signing-key-for-unit-tests")
+    settings = Settings(jwt_secret_key=legacy, dummy_password_hash="dummy-hash")
+    before = JwtTokenService(settings)
+    prepared = JwtTokenService(
+        settings.model_copy(update={"jwt_access_verification_key": replacement})
+    )
+    rotated = JwtTokenService(
+        settings.model_copy(
+            update={
+                "jwt_access_signing_key": replacement,
+                "jwt_access_verification_key": legacy,
+            }
+        )
+    )
+    completed = JwtTokenService(
+        settings.model_copy(update={"jwt_access_signing_key": replacement})
+    )
+    old_token = before.issue_access(42, FAMILY_ID)
+    new_token = rotated.issue_access(42, FAMILY_ID)
+    expected = AccessSession(42, FAMILY_ID)
+    assert prepared.decode_access(new_token) == expected
+    assert rotated.decode_access(old_token) == expected
+    assert completed.decode_access(new_token) == expected
+    with pytest.raises(InvalidToken):
+        completed.decode_access(old_token)
+
+
 def test_decode_rejects_unsigned_token() -> None:
     settings = Settings(
         jwt_secret_key=SecretStr("test-secret-for-unit-tests-32-bytes"),

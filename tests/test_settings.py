@@ -174,6 +174,19 @@ def test_secret_representations_do_not_expose_values() -> None:
         assert value not in settings.model_dump_json() + database.model_dump_json()
 
 
+@pytest.mark.parametrize(
+    "field", ["jwt_access_signing_key", "jwt_access_verification_key"]
+)
+def test_production_rejects_weak_access_rotation_keys(field: str) -> None:
+    with pytest.raises(ValidationError, match="random JWT key"):
+        isolated_settings(
+            environment="production",
+            jwt_secret_key=SecretStr("c8d03ab7e1394f25b603ca8e7d629f51b5a9c284"),
+            dummy_password_hash="dummy",
+            **{field: SecretStr("weak")},
+        )
+
+
 def test_production_requires_real_email_delivery_and_https_reset_url() -> None:
     kwargs: dict[str, Any] = dict(
         _env_file=None,

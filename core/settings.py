@@ -53,6 +53,8 @@ class Settings(BaseSettings):
     argon2_max_concurrency: int = Field(default=1, ge=1, le=32)
 
     jwt_secret_key: SecretStr
+    jwt_access_signing_key: SecretStr | None = None
+    jwt_access_verification_key: SecretStr | None = None
     jwt_issuer: str = "ai-psychologist-backend"
     access_token_ttl_minutes: int = Field(default=15, gt=0)
     refresh_token_ttl_days: int = Field(default=30, gt=0)
@@ -202,23 +204,30 @@ class Settings(BaseSettings):
                 for origin in self.cors_allowed_origins
             ):
                 raise ValueError("Production CORS origins require HTTPS")
-            secret = self.jwt_secret_key.get_secret_value()
-            if (
-                len(secret.encode()) < 32
-                or len(set(secret)) < 8
-                or any(
-                    word in secret.lower()
-                    for word in (
-                        "replace",
-                        "change",
-                        "default",
-                        "example",
-                        "test",
-                        "secret",
-                    )
-                )
+            for key in (
+                self.jwt_secret_key,
+                self.jwt_access_signing_key,
+                self.jwt_access_verification_key,
             ):
-                raise ValueError("Production requires a unique random JWT key")
+                if key is None:
+                    continue
+                secret = key.get_secret_value()
+                if (
+                    len(secret.encode()) < 32
+                    or len(set(secret)) < 8
+                    or any(
+                        word in secret.lower()
+                        for word in (
+                            "replace",
+                            "change",
+                            "default",
+                            "example",
+                            "test",
+                            "secret",
+                        )
+                    )
+                ):
+                    raise ValueError("Production requires a unique random JWT key")
             if reset_url.scheme != "https":
                 raise ValueError("Production password reset URL requires HTTPS")
             if (
