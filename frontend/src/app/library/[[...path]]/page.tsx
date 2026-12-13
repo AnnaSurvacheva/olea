@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { categories, questions, searchLibrary, sections, type SearchPage } from "@/features/library/catalog";
+import { categories, questions, searchLibrary, sections } from "@/features/library/catalog";
 import { LibraryView } from "@/features/library/library-view";
-import { locales, translator, type Locale } from "@/lib/i18n";
+import { translator } from "@/lib/i18n";
 import { requestLocale } from "@/lib/i18n/server";
 import "./library.css";
 
@@ -30,11 +30,11 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/lib
 }
 
 export default async function LibraryPage({ params, searchParams }: PageProps<"/library/[[...path]]">) {
-  const [{ path = [] }, query] = await Promise.all([params, searchParams]);
+  const [{ path = [] }, query, locale] = await Promise.all([params, searchParams, requestLocale()]);
   const { topics, category, children, section } = resolvePath(path);
   const q = value(query.q).trim().slice(0, 160);
   const requestedPage = Number.parseInt(value(query.page), 10) || 1;
-  const results = q ? Object.fromEntries(locales.map(locale => [locale, searchLibrary(q, locale, requestedPage)])) as Record<Locale, SearchPage> : undefined;
+  const results = q ? { locale, page: searchLibrary(q, locale, requestedPage) } : undefined;
   return <LibraryView topics={topics} category={category} children={children} section={section}
     listing={section && category && !q ? questions(category.slug, section.slug) : []}
     query={q} results={results} sort={value(query.sort)} selected={value(query.open)} />;

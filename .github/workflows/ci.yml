@@ -175,6 +175,15 @@ jobs:
           curl -fsS -b 'olea_locale=ru' "$page" -o "$RUNNER_TEMP/olea-ru.html"
           grep -q '<html lang="en"' "$RUNNER_TEMP/olea-en.html"
           grep -q '<html lang="ru"' "$RUNNER_TEMP/olea-ru.html"
+          search="http://127.0.0.1:$PORT/library"
+          curl -fsSG --data-urlencode 'q=jealousy' "$search" -o "$RUNNER_TEMP/search-en-hit.html"
+          curl -fsSG -b 'olea_locale=ru' --data-urlencode 'q=jealousy' "$search" -o "$RUNNER_TEMP/search-ru-empty.html"
+          curl -fsSG --data-urlencode 'q=ревность' "$search" -o "$RUNNER_TEMP/search-en-empty.html"
+          curl -fsSG -b 'olea_locale=ru' --data-urlencode 'q=ревность' "$search" -o "$RUNNER_TEMP/search-ru-hit.html"
+          grep -q 'href="/library/emotions/jealousy?open=' "$RUNNER_TEMP/search-en-hit.html"
+          grep -q 'href="/library/emotions/jealousy?open=' "$RUNNER_TEMP/search-ru-hit.html"
+          grep -q 'No matching questions' "$RUNNER_TEMP/search-en-empty.html"
+          grep -q 'Подходящих вопросов нет' "$RUNNER_TEMP/search-ru-empty.html"
           tar -C .next/standalone -czf "$RUNNER_TEMP/olea-frontend.tar.gz" .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

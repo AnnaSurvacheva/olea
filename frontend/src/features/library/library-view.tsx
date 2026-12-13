@@ -21,7 +21,7 @@ function CategoryCard({ topic, locale }: { topic: Topic; locale: Locale }) {
 
 export function LibraryView({ topics, category, children, section, listing, query: q, results, sort, selected }: {
   topics: Topic[]; category?: Topic; children: Topic[]; section?: Topic; listing: Question[];
-  query: string; results?: Record<Locale, SearchPage>; sort: string; selected: string;
+  query: string; results?: { locale: Locale; page: SearchPage }; sort: string; selected: string;
 }) {
   const { locale, t, plural } = useLocale();
   const parent = category ? root + "/" + category.slug : root;
@@ -31,9 +31,9 @@ export function LibraryView({ topics, category, children, section, listing, quer
   const compare = (a: Topic | Question, b: Topic | Question) => direction * collator.compare(a.title[locale], b.title[locale]);
   const sortedChildren = direction ? [...children].sort(compare) : children;
   const sortedListing = direction ? [...listing].sort(compare) : listing;
-  const result = results?.[locale];
+  const result = results?.locale === locale ? results.page : undefined;
   const pageHref = (n: number) => root + "?" + new URLSearchParams({ q, page: String(n) });
-  const title = result ? t("Search results") : section?.title[locale] ?? category?.title[locale] ?? t("Library");
+  const title = q ? t("Search results") : section?.title[locale] ?? category?.title[locale] ?? t("Library");
   return <div className="reading wide library-page">
     <nav className="library-crumb" aria-label={t("Breadcrumb")}>
       {category || q ? <Link href={root}>{t("Library")}</Link> : <span aria-current="page">{t("Library")}</span>}
@@ -44,8 +44,8 @@ export function LibraryView({ topics, category, children, section, listing, quer
       {(category || q) && <Link className="back-link" href={section ? parent : root}><ArrowLeft size={15} aria-hidden />{section && category
         ? t("Back to {title}", { title: category.title[locale] }) : t("Back to Library")}</Link>}
       <h1>{title}</h1>
-      <p>{result ? plural("searchMatches", result.total, { query: q })
-        : section?.description[locale] ?? category?.description[locale] ?? t("Explore the experiences that shape your inner life.")}</p>
+      {q ? <p role="status">{result ? plural("searchMatches", result.total, { query: q }) : t("Loading")}</p>
+        : <p>{section?.description[locale] ?? category?.description[locale] ?? t("Explore the experiences that shape your inner life.")}</p>}
     </header>
     <form action={root} role="search" className="library-search" key={q}>
       <Search size={19} aria-hidden /><input type="search" name="q" aria-label={t("Search the entire library")} maxLength={160} placeholder={t("Search the entire library")} defaultValue={q} />
@@ -62,7 +62,7 @@ export function LibraryView({ topics, category, children, section, listing, quer
         <span>{t("Page {page} of {pages}", { page: result.page, pages: result.pages })}</span>
         {result.page < result.pages && <Link href={pageHref(result.page + 1)}>{t("Next")}</Link>}
       </nav>}
-    </> : !category ? <div className="library-grid">{topics.map(topic => <CategoryCard key={topic.slug} topic={topic} locale={locale} />)}</div> : <>
+    </> : q ? null : !category ? <div className="library-grid">{topics.map(topic => <CategoryCard key={topic.slug} topic={topic} locale={locale} />)}</div> : <>
       <div className="library-toolbar"><span>{section ? plural("questions", listing.length) : plural("collections", children.length)}</span>
         <nav aria-label={t("Alphabetical order")}>{sortOptions.map(([key, label, SortIcon]) =>
           <Link key={key} aria-current={key === sort ? "true" : undefined} href={here + "?sort=" + key} scroll={false}><SortIcon size={14} aria-hidden />{t(label)}</Link>
