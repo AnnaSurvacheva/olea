@@ -361,7 +361,10 @@ async def test_reset_can_be_recovered_after_broker_outage(
     assert await pending_password_resets(session, auth_settings) == []
 
     frozen_time(start + timedelta(seconds=31))
-    [(user_id, request_id)] = await pending_password_resets(session, auth_settings)
+    [(user_id, request_id, requested_at)] = await pending_password_resets(
+        session, auth_settings
+    )
+    assert requested_at == start
     first = await issue_password_reset(session, auth_settings, user_id, request_id)
     retry = await issue_password_reset(session, auth_settings, user_id, request_id)
     assert first is not None and retry == first

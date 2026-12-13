@@ -22,6 +22,11 @@ BEAT_HEARTBEAT = Gauge(
     "Unix timestamp of the last scheduled heartbeat completed by a worker",
     multiprocess_mode="max",
 )
+PASSWORD_RESET_OLDEST_PENDING = Gauge(
+    "olea_password_reset_oldest_pending_seconds",
+    "Age of the oldest dispatchable password reset request when last checked",
+    multiprocess_mode="mostrecent",
+)
 
 
 class NamedTask(Protocol):

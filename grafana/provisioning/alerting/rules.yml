@@ -171,6 +171,56 @@ groups:
                 - <<: *threshold_condition
                   evaluator: {type: lt, params: [1]}
 
+      - uid: olea-offsite-backup-stale
+        title: No recent off-site database backup
+        condition: B
+        for: 5m
+        noDataState: Alerting
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: No successful encrypted off-site upload has been recorded in the last 30 hours.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: time() - olea_backup_offsite_last_success_timestamp_seconds{job="celery"}
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [108000]}
+
+      - uid: olea-password-reset-backlog
+        title: Password reset delivery is delayed
+        condition: B
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: A dispatchable password reset request has been pending for more than three minutes.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: olea_password_reset_oldest_pending_seconds{job="celery"}
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [180]}
+
       - uid: olea-redis-critical-memory
         title: A durable Redis instance is approaching its memory limit
         condition: B

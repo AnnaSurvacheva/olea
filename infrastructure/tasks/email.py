@@ -31,6 +31,7 @@ from infrastructure.tasks.database import task_sessions
 from infrastructure.tasks.email_delivery import SendResult, claim_delivery, send_email
 from infrastructure.tasks.reminders import deliver_reminder
 from infrastructure.tasks.schedule import DISPATCH_PASSWORD_RESETS
+from observability.celery_metrics import PASSWORD_RESET_OLDEST_PENDING
 from users.infrastructure.models import UsersModel
 
 logger = get_task_logger(__name__)
@@ -120,10 +121,14 @@ async def deliver_reset(
 
 async def pending_password_resets(
     session: AsyncSession, settings: Settings
-) -> list[tuple[int, UUID]]:
+) -> list[tuple[int, UUID, datetime]]:
     now = utc_now()
     requests = await session.execute(
-        select(UsersModel.id, UsersModel.password_reset_request_id)
+        select(
+            UsersModel.id,
+            UsersModel.password_reset_request_id,
+            UsersModel.password_reset_requested_at,
+        )
         .where(
             UsersModel.password_reset_request_id.is_not(None),
             UsersModel.password_reset_requested_at
@@ -133,10 +138,16 @@ async def pending_password_resets(
         .order_by(UsersModel.password_reset_requested_at, UsersModel.id)
         .limit(128)
     )
-    return [(user_id, request_id) for user_id, request_id in requests if request_id]
+    return [
+        (user_id, request_id, requested_at)
+        for user_id, request_id, requested_at in requests
+        if request_id is not None and requested_at is not None
+    ]
 
 
-async def load_pending_password_resets(settings: Settings) -> list[tuple[int, UUID]]:
+async def load_pending_password_resets(
+    settings: Settings,
+) -> list[tuple[int, UUID, datetime]]:
     async with task_sessions() as sessions, sessions() as session:
         return await pending_password_resets(session, settings)
 
@@ -144,7 +155,9 @@ async def load_pending_password_resets(settings: Settings) -> list[tuple[int, UU
 @shared_task(name=DISPATCH_PASSWORD_RESETS, base=ReliableTask)  # type: ignore[untyped-decorator]
 def dispatch_password_resets() -> int:
     pending = run_async(load_pending_password_resets(get_settings()))
-    for user_id, request_id in pending:
+    age = (utc_now() - pending[0][2]).total_seconds() if pending else 0.0
+    PASSWORD_RESET_OLDEST_PENDING.set(max(0.0, age))
+    for user_id, request_id, _ in pending:
         email_send.apply_async(
             kwargs={
                 "kind": "password_reset",

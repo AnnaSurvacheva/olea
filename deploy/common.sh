@@ -19,6 +19,10 @@ if [[ "$DEPLOY_ENV_FILE" -ef "$DEPLOY_APP_ENV_FILE" ]] ||
   exit 1
 fi
 deploy_state_dir="${DEPLOY_STATE_DIR:-$deploy_dir/.state}"
+if [[ "$deploy_state_dir" != /* ]]; then
+  deploy_state_dir="$PWD/$deploy_state_dir"
+fi
+export DEPLOY_STATE_DIR="$deploy_state_dir"
 image_repository="${DEPLOY_IMAGE_REPOSITORY:-ghcr.io/annasurvacheva/olea-api}"
 if [[ ! "$image_repository" =~ ^[a-z0-9][a-z0-9./:_-]*$ ]]; then
   printf 'Invalid DEPLOY_IMAGE_REPOSITORY\n' >&2

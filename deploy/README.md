@@ -169,7 +169,14 @@ offline and put the public certificate on the backup server. Set
 `deploy/.env.backup`. Configure an off-site rclone remote for the backup service
 account and set `BACKUP_REMOTE`, for example `backup-storage:olea-dumps`.
 Use immutable off-site storage and configure its retention with your provider.
-The scheduled job reports failure if the off-site copy fails.
+The scheduled job reports failure if the off-site copy fails. After a successful
+upload, it atomically records the completion time in the deployment state
+directory. The metrics exporter reads this timestamp from a read-only mount.
+Grafana alerts if the timestamp is missing or older than 30 hours. To clear
+this alert, verify that an encrypted archive exists at the remote destination
+and that the scheduled job and metrics exporter share the same state directory.
+Grafana also warns when an unexpired password reset request stays pending for
+three minutes. Check the Celery notification queue and SMTP delivery results.
 
 Install the included systemd units for a daily 03:15 UTC backup. These units
 assume `/opt/olea`, user/group `olea`, and `/var/backups/olea`.

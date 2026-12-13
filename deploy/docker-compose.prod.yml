@@ -254,6 +254,7 @@ services:
       CELERY_BROKER_URL: redis://redis:6379/1
     volumes:
       - worker_metrics:/var/lib/olea-worker-metrics:ro
+      - ${DEPLOY_STATE_DIR:-./.state}/backup-metrics:/var/lib/olea-backup-metrics:ro
     command: [python, -m, observability.celery_exporter]
 
   redis-exporter:

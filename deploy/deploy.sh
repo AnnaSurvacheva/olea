@@ -17,6 +17,7 @@ if [[ ! "$wait_timeout" =~ ^[1-9][0-9]*$ ]]; then
 fi
 
 mkdir -p "$deploy_state_dir"
+install -d -m 0755 "$deploy_state_dir/backup-metrics"
 lock="$deploy_state_dir/deploy.lock"
 mkdir "$lock" || {
   printf 'Another deployment holds %s\n' "$lock" >&2

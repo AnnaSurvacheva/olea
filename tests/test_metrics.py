@@ -1,4 +1,5 @@
 import asyncio
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -11,7 +12,7 @@ from redis.exceptions import ConnectionError as RedisConnectionError
 from core.settings import get_settings
 from main import create_app
 from observability import celery_metrics
-from observability.celery_exporter import CeleryCollector
+from observability.celery_exporter import BackupCollector, CeleryCollector
 
 
 async def test_http_metrics_use_templates_and_bounded_unknown_values() -> None:
@@ -105,6 +106,22 @@ def test_celery_exporter_sums_priorities_and_signals_broker_errors(tmp_path) -> 
     pipeline.execute.side_effect = RedisConnectionError
     samples = [sample for metric in collector.collect() for sample in metric.samples]
     assert [(s.name, s.value) for s in samples] == [("olea_celery_broker_up", 0)]
+
+
+@pytest.mark.parametrize(
+    ("marker", "expected"),
+    [(None, 0), ("broken", 0), ("-1", 0), ("1797120000\n", 1797120000)],
+)
+def test_offsite_backup_metric_reports_success_or_unavailable(
+    tmp_path: Path, marker: str | None, expected: int
+) -> None:
+    status_path = tmp_path / "offsite-success"
+    if marker is not None:
+        status_path.write_text(marker, encoding="ascii")
+    [metric] = list(BackupCollector(status_path).collect())
+    [sample] = metric.samples
+    assert sample.name == "olea_backup_offsite_last_success_timestamp_seconds"
+    assert sample.value == expected
 
 
 def test_celery_metrics_count_attempt_results_and_active_requests(

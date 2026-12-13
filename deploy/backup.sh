@@ -31,7 +31,8 @@ export OLEA_IMAGE="$image_repository:main"
 mkdir -p "$backup_dir"
 tmp="$(mktemp "$backup_dir/.olea-XXXXXXXX")"
 encrypted="$(mktemp "$backup_dir/.olea-encrypted-XXXXXXXX")"
-trap 'rm -f -- "$tmp" "$encrypted"' EXIT
+metric_tmp=""
+trap 'rm -f -- "$tmp" "$encrypted" ${metric_tmp:+"$metric_tmp"}' EXIT
 destination="$backup_dir/olea-$(date -u +%Y%m%dT%H%M%SZ).dump.cms"
 
 "${compose[@]}" exec -T --user postgres postgres pg_dump \
@@ -45,6 +46,12 @@ openssl cms -cmsout -noout -inform DER -in "$encrypted"
 ln -- "$encrypted" "$destination"
 if [[ -n "$offsite" ]]; then
   rclone copyto --immutable -- "$destination" "${offsite%/}/$(basename -- "$destination")"
+  metrics_dir="$deploy_state_dir/backup-metrics"
+  install -d -m 0755 "$metrics_dir"
+  metric_tmp="$(mktemp "$metrics_dir/.offsite-success-XXXXXXXX")"
+  date +%s > "$metric_tmp"
+  chmod 0644 "$metric_tmp"
+  mv -f -- "$metric_tmp" "$metrics_dir/offsite-success"
 fi
 find "$backup_dir" -maxdepth 1 -type f -name 'olea-????????T??????Z.dump.cms' \
   -mtime "+$((retention - 1))" -delete

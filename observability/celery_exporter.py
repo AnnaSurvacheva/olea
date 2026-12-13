@@ -2,6 +2,7 @@ import os
 from collections.abc import Iterator
 from contextlib import suppress
 from itertools import batched
+from pathlib import Path
 from threading import Event
 
 from kombu.transport.redis import PRIORITY_STEPS, Channel
@@ -16,6 +17,7 @@ from redis.retry import Retry
 from infrastructure.tasks.celery_app import TASK_QUEUES
 
 WORKER_METRIC_DIR = "/var/lib/olea-worker-metrics"
+BACKUP_STATUS = Path("/var/lib/olea-backup-metrics/offsite-success")
 _WORKER_FAMILIES = {
     "olea_celery_tasks",
     "olea_celery_tasks_active",
@@ -24,7 +26,25 @@ _WORKER_FAMILIES = {
     "olea_email_deliveries",
     "olea_push_deliveries",
     "olea_retained_records_removed",
+    "olea_password_reset_oldest_pending_seconds",
 }
+
+
+class BackupCollector:
+    def __init__(self, status_path: Path) -> None:
+        self.status_path = status_path
+
+    def collect(self) -> Iterator[Metric]:
+        metric = GaugeMetricFamily(
+            "olea_backup_offsite_last_success_timestamp_seconds",
+            "Unix timestamp of the last successful off-site backup transfer",
+        )
+        try:
+            timestamp = int(self.status_path.read_text(encoding="ascii"))
+        except (OSError, ValueError):
+            timestamp = 0
+        metric.add_metric([], timestamp if 0 < timestamp < 10**12 else 0)
+        yield metric
 
 
 class CeleryCollector:
@@ -76,6 +96,7 @@ def main() -> None:
     )
     registry = CollectorRegistry()
     registry.register(CeleryCollector(broker, WORKER_METRIC_DIR))
+    registry.register(BackupCollector(BACKUP_STATUS))
     start_http_server(9808, registry=registry)
     Event().wait()
 
