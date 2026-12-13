@@ -239,6 +239,8 @@ jobs:
         run: |
           export OLEA_IMAGE="$CI_IMAGE" DEPLOY_APP_ENV_FILE="$RUNNER_TEMP/olea-ci.env"
           export DEPLOY_DOMAIN=api.olea.invalid DEPLOY_ACME_EMAIL=ci@olea.invalid
+          export COMPOSE_PROJECT_NAME=olea-image-ci DEPLOY_ENV_FILE=/dev/null
+          export DEPLOY_STATE_DIR="$RUNNER_TEMP/olea-state"
           export POSTGRES_PASSWORD="$(openssl rand -hex 16)"
           export POSTGRES_APP_PASSWORD="$(openssl rand -hex 16)"
           export POSTGRES_MIGRATION_PASSWORD="$(openssl rand -hex 16)"
@@ -246,11 +248,11 @@ jobs:
           umask 077
           {
             printf 'JWT_SECRET_KEY=%s\n' "$(openssl rand -hex 32)"
-            printf 'DUMMY_PASSWORD_HASH=%s\n' "$(uv run --locked python -c 'from argon2 import PasswordHasher; from secrets import token_urlsafe; print(PasswordHasher().hash(token_urlsafe(32)))')"
+            printf "DUMMY_PASSWORD_HASH='%s'\n" "$(uv run --locked python -c 'from argon2 import PasswordHasher; from secrets import token_urlsafe; print(PasswordHasher().hash(token_urlsafe(32)))')"
             printf '%s\n' 'EMAIL_DELIVERY=smtp' 'SMTP_HOST=smtp.olea.invalid' \
               'MAIL_FROM=no-reply@olea.invalid' 'PASSWORD_RESET_URL=https://olea.invalid/reset-password'
           } > "$DEPLOY_APP_ENV_FILE"
-          stack=(docker compose --project-name olea-image-ci --env-file /dev/null -f deploy/docker-compose.prod.yml)
+          stack=(docker compose --env-file "$DEPLOY_ENV_FILE" -f deploy/docker-compose.prod.yml)
           cleanup() {
             "${stack[@]}" logs --no-color >scan-results/compose.log 2>&1 || true
             "${stack[@]}" down --volumes || true
@@ -269,6 +271,34 @@ jobs:
              AND NOT has_schema_privilege(current_user, 'public', 'CREATE')
              AND has_table_privilege(current_user, 'public.users', 'INSERT')
              AND NOT has_table_privilege(current_user, 'public.alembic_version', 'SELECT')" | grep -qx t
+          "${stack[@]}" stop redis-security
+          "${stack[@]}" exec -T app python - <<'PY'
+          import json
+          from urllib.error import HTTPError
+          from urllib.request import urlopen
+
+          with urlopen("http://127.0.0.1:8000/healthcheck", timeout=5) as response:
+              assert response.status == 200
+          try:
+              urlopen("http://127.0.0.1:8000/readyz", timeout=5)
+          except HTTPError as error:
+              assert error.code == 503
+              checks = json.load(error)["checks"]
+              assert checks["postgres"] == "ok" and checks["redis"] != "ok"
+          else:
+              raise AssertionError("Readiness passed while security Redis was stopped")
+          PY
+          "${stack[@]}" up -d --wait --wait-timeout 90 redis-security app
+
+          export BACKUP_DIR="$RUNNER_TEMP/olea-backup" BACKUP_CONFIG_FILE=/dev/null
+          export BACKUP_REMOTE="" BACKUP_REQUIRE_OFFSITE=false
+          export BACKUP_RECIPIENT_CERT="$RUNNER_TEMP/olea-recovery.pem"
+          recovery_key="$RUNNER_TEMP/olea-recovery.key"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=olea-ci \
+            -keyout "$recovery_key" -out "$BACKUP_RECIPIENT_CERT" 2>/dev/null
+          archive=$(bash deploy/backup.sh)
+          bash deploy/restore-check.sh "$archive" "$BACKUP_RECIPIENT_CERT" "$recovery_key" | tee scan-results/restore.log
+          rm -f "$recovery_key"
       - name: Scan the exact built image for critical vulnerabilities
         run: |
           docker save "$CI_IMAGE" -o "$RUNNER_TEMP/olea-api.tar"

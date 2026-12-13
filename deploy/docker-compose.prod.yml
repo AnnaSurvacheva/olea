@@ -56,7 +56,7 @@ services:
       retries: 12
 
   pgbouncer:
-    image: edoburu/pgbouncer:v1.25.2-p0
+    image: edoburu/pgbouncer:v1.25.2-p0@sha256:7d7a27d9e90985cab5cf42256f5c13a3120baa4b055b69df37beb272b89b2340
     restart: unless-stopped
     logging: *log-rotation
     networks: [backend]
@@ -235,7 +235,7 @@ services:
         condition: service_healthy
 
   prometheus:
-    image: prom/prometheus:v3.8.1
+    image: prom/prometheus:v3.8.1@sha256:2b6f734e372c1b4717008f7d0a0152316aedd4d13ae17ef1e3268dbfaf68041b
     restart: unless-stopped
     networks: [monitoring]
     command:
@@ -258,13 +258,13 @@ services:
     command: [python, -m, observability.celery_exporter]
 
   redis-exporter:
-    image: oliver006/redis_exporter:v1.80.0-alpine
+    image: oliver006/redis_exporter:v1.80.0-alpine@sha256:1484ab443e344ac4fd23bb2df8edd297b704abb9e0a354ab5103017764b4a311
     restart: unless-stopped
     networks: [backend, monitoring]
     command: [--redis.addr=]
 
   postgres-exporter:
-    image: quay.io/prometheuscommunity/postgres-exporter:v0.18.1
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.18.1@sha256:fb96c4413985d4b23ab02b19022b3d70a86c8e0a62f41ab15ebb6f4673781a5d
     restart: unless-stopped
     networks: [backend, monitoring]
     environment:
@@ -273,7 +273,7 @@ services:
       DATA_SOURCE_PASS: ${POSTGRES_EXPORTER_PASSWORD:?Set the PostgreSQL metrics password}
 
   grafana:
-    image: grafana/grafana:12.4.3
+    image: grafana/grafana:12.4.3@sha256:2e986801428cd689c2358605289c90ab37d2b39e24808874971f54c99bcdc412
     profiles: [monitoring]
     restart: unless-stopped
     networks: [monitoring, alert-egress]

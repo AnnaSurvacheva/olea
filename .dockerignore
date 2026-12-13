@@ -8,3 +8,10 @@ deploy/.state
 deploy/backups
 **/__pycache__
 *.py[cod]
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+.coverage*
+frontend
+output
+test-results
