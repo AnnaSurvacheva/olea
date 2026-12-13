@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.pagination import PageKey
 from mood.domain.log import MoodLog
 from mood.infrastructure.models import MoodLogModel
+from users.domain.exceptions import UserNotFound
 from users.infrastructure.models import UsersModel
 
 
@@ -20,18 +21,22 @@ class SqlAlchemyMoodRepository:
     async def create(
         self, user_id: int, score: int, day: date, now: datetime
     ) -> MoodLog:
+        # Acquire the owner lock before inserting a child row, as delete does.
+        if not await self._advance_version(user_id):
+            raise UserNotFound(user_id)
         row = MoodLogModel(user_id=user_id, score=score, day=day, created_at=now)
         self.session.add(row)
         await self.session.flush()
-        await self._advance_version(user_id)
         return to_mood(row)
 
-    async def _advance_version(self, user_id: int) -> None:
-        await self.session.execute(
+    async def _advance_version(self, user_id: int) -> bool:
+        updated = await self.session.scalar(
             update(UsersModel)
             .where(UsersModel.id == user_id)
             .values(mood_cache_version=func.gen_random_uuid())
+            .returning(UsersModel.id)
         )
+        return updated is not None
 
     async def _lock_owner(self, user_id: int) -> bool:
         # Account deletion locks the parent before cascading to mood rows.
@@ -81,6 +86,18 @@ class SqlAlchemyMoodRepository:
             .group_by(MoodLogModel.score)
         )
         return {score: count for score, count in rows}
+
+    async def sum_by_day(
+        self, user_id: int, start: date, end: date
+    ) -> list[tuple[date, int, int]]:
+        rows = await self.session.execute(
+            select(MoodLogModel.day, func.sum(MoodLogModel.score), func.count())
+            .where(
+                MoodLogModel.user_id == user_id, MoodLogModel.day.between(start, end)
+            )
+            .group_by(MoodLogModel.day)
+        )
+        return [(day, total, count) for day, total, count in rows]
 
     async def list(
         self,

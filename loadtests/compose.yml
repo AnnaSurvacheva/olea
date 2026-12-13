@@ -1,0 +1,39 @@
+# Use only with a dedicated project and `--env-file /dev/null`.
+services:
+  app:
+    env_file: !override [.env.example]
+    environment:
+      AUTH_LOGIN_LIMIT: 100
+      AUTH_LOGIN_WINDOW_SECONDS: 1
+      AUTH_REGISTER_LIMIT: 100
+      AUTH_REGISTER_WINDOW_SECONDS: 1
+      ARGON2_MAX_CONCURRENCY: ${ARGON2_MAX_CONCURRENCY:-1}
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-8}
+      DATABASE_MAX_OVERFLOW: ${DATABASE_MAX_OVERFLOW:-4}
+      REDIS_MAX_CONNECTIONS: ${REDIS_MAX_CONNECTIONS:-16}
+      SENTRY_DSN: ${LOADTEST_SENTRY_DSN:-}
+    cpus: 2.0
+    mem_limit: 3g
+    ports: !override ["127.0.0.1:18120:8000"]
+  worker:
+    env_file: !override [.env.example]
+    environment:
+      SENTRY_DSN: ${LOADTEST_SENTRY_DSN:-}
+  beat:
+    env_file: !override [.env.example]
+    environment:
+      SENTRY_DSN: ${LOADTEST_SENTRY_DSN:-}
+  pgbouncer:
+    volumes:
+      - ${LOADTEST_PGBOUNCER_CONFIG:-./observability/pgbouncer.ini}:/etc/pgbouncer/pgbouncer.ini:ro
+  mailpit:
+    ports: !override ["127.0.0.1:11126:1025", "127.0.0.1:18126:8025"]
+  prometheus:
+    environment:
+      PROMETHEUS_ENVIRONMENT: loadtest
+    ports: !override ["127.0.0.1:19092:9090"]
+  grafana:
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: 'true'
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+    ports: !override ["127.0.0.1:13002:3000"]

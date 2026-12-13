@@ -5,7 +5,7 @@ from sqlalchemy import case, delete, func, or_, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from notifications.domain import DeviceRegistration, PushTarget
+from notifications.domain import DeviceAlreadyRegistered, DeviceRegistration, PushTarget
 from notifications.models import DeviceTokenModel, NotificationEventModel
 from users.domain.exceptions import UserNotFound
 from users.infrastructure.models import UsersModel
@@ -23,7 +23,6 @@ class SqlAlchemyDeviceRepository:
             environment=target.environment,
         )
         registration_changed = or_(
-            DeviceTokenModel.user_id != statement.excluded.user_id,
             DeviceTokenModel.platform != statement.excluded.platform,
             DeviceTokenModel.environment != statement.excluded.environment,
         )
@@ -32,7 +31,6 @@ class SqlAlchemyDeviceRepository:
                 statement.on_conflict_do_update(
                     index_elements=[DeviceTokenModel.token],
                     set_={
-                        "user_id": statement.excluded.user_id,
                         "platform": statement.excluded.platform,
                         "environment": statement.excluded.environment,
                         "registration_id": case(
@@ -41,13 +39,17 @@ class SqlAlchemyDeviceRepository:
                         ),
                         "registered_at": func.now(),
                     },
+                    where=DeviceTokenModel.user_id == statement.excluded.user_id,
                 ).returning(
                     DeviceTokenModel.id,
                     DeviceTokenModel.platform,
                     DeviceTokenModel.environment,
                 )
             )
-        ).one()
+        ).one_or_none()
+        if row is None:
+            await self.session.rollback()
+            raise DeviceAlreadyRegistered
         await self.session.commit()
         return DeviceRegistration(row.id, row.platform, row.environment)
 

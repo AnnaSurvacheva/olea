@@ -15,6 +15,7 @@ class RefreshToken:
     revoked_at: datetime | None
     replaced_by: str | None
     created_at: datetime
+    telegram_session: bool = False
 
 
 @dataclass(frozen=True)

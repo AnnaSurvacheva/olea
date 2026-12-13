@@ -1,0 +1,4040 @@
+{
+  "before": {
+    "mixed": {
+      "all": {
+        "p50_ms": 196.96258399926592,
+        "p95_ms": 374.705250003899,
+        "rps": 113.14465715314061
+      },
+      "create": {
+        "p50_ms": 267.6776250009425,
+        "p95_ms": 360.810833000869,
+        "rps": 18.857442858856768
+      },
+      "list": {
+        "p50_ms": 184.00008299795445,
+        "p95_ms": 225.39425000286428,
+        "rps": 75.42977143542707
+      },
+      "login": {
+        "p50_ms": 312.948167003924,
+        "p95_ms": 402.94408299814677,
+        "rps": 18.857442858856768
+      }
+    },
+    "list_only": {
+      "p50_ms": 46.624374997918494,
+      "p95_ms": 71.71733400173252,
+      "rps": 487.41789102927197
+    },
+    "mixed_runs": [
+      {
+        "concurrency": 24,
+        "elapsed_s": 10.696136165999633,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 196.96258399926592,
+            "p95_ms": 375.918041994737,
+            "rps": 112.1900452066516
+          },
+          "create": {
+            "count": 200,
+            "p50_ms": 267.81620800466044,
+            "p95_ms": 360.810833000869,
+            "rps": 18.69834086777527
+          },
+          "list": {
+            "count": 800,
+            "p50_ms": 184.27820799843175,
+            "p95_ms": 225.39425000286428,
+            "rps": 74.79336347110107
+          },
+          "login": {
+            "count": 200,
+            "p50_ms": 311.9599589990685,
+            "p95_ms": 405.8227919958881,
+            "rps": 18.69834086777527
+          }
+        },
+        "requests": 1200,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 200,
+          "list:200": 800,
+          "login:200": 200
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 10.605891874998633,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 193.76270799693884,
+            "p95_ms": 330.2240829943912,
+            "rps": 113.14465715314061
+          },
+          "create": {
+            "count": 200,
+            "p50_ms": 267.6776250009425,
+            "p95_ms": 306.12966699845856,
+            "rps": 18.857442858856768
+          },
+          "list": {
+            "count": 800,
+            "p50_ms": 184.00008299795445,
+            "p95_ms": 210.79270799964434,
+            "rps": 75.42977143542707
+          },
+          "login": {
+            "count": 200,
+            "p50_ms": 312.948167003924,
+            "p95_ms": 389.6722079953179,
+            "rps": 18.857442858856768
+          }
+        },
+        "requests": 1200,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 200,
+          "list:200": 800,
+          "login:200": 200
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 10.586134165998374,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 198.50925000355346,
+            "p95_ms": 374.705250003899,
+            "rps": 113.355827649935
+          },
+          "create": {
+            "count": 200,
+            "p50_ms": 262.92158299474977,
+            "p95_ms": 373.2357089975267,
+            "rps": 18.89263794165583
+          },
+          "list": {
+            "count": 800,
+            "p50_ms": 183.53716700221412,
+            "p95_ms": 268.79866699891863,
+            "rps": 75.57055176662332
+          },
+          "login": {
+            "count": 200,
+            "p50_ms": 314.24937499832595,
+            "p95_ms": 402.94408299814677,
+            "rps": 18.89263794165583
+          }
+        },
+        "requests": 1200,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 200,
+          "list:200": 800,
+          "login:200": 200
+        }
+      }
+    ],
+    "list_runs": [
+      {
+        "concurrency": 24,
+        "elapsed_s": 3.0541789580020122,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 46.18141699756961,
+            "p95_ms": 156.95941699959803,
+            "rps": 392.9042850799476
+          },
+          "list": {
+            "count": 1200,
+            "p50_ms": 46.18141699756961,
+            "p95_ms": 156.95941699959803,
+            "rps": 392.9042850799476
+          }
+        },
+        "requests": 1200,
+        "scenario": "list",
+        "status_counts": {
+          "list:200": 1200
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 2.461953124999127,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 51.624583000375424,
+            "p95_ms": 71.71733400173252,
+            "rps": 487.41789102927197
+          },
+          "list": {
+            "count": 1200,
+            "p50_ms": 51.624583000375424,
+            "p95_ms": 71.71733400173252,
+            "rps": 487.41789102927197
+          }
+        },
+        "requests": 1200,
+        "scenario": "list",
+        "status_counts": {
+          "list:200": 1200
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 2.3647659580019535,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 46.624374997918494,
+            "p95_ms": 57.46016700140899,
+            "rps": 507.4497947415939
+          },
+          "list": {
+            "count": 1200,
+            "p50_ms": 46.624374997918494,
+            "p95_ms": 57.46016700140899,
+            "rps": 507.4497947415939
+          }
+        },
+        "requests": 1200,
+        "scenario": "list",
+        "status_counts": {
+          "list:200": 1200
+        }
+      }
+    ],
+    "stress-http": {
+      "concurrency": 24,
+      "elapsed_s": 18.710909582994645,
+      "errors": 2,
+      "metrics": {
+        "all": {
+          "count": 298,
+          "p50_ms": 1514.1369580014725,
+          "p95_ms": 1893.8250420033,
+          "rps": 15.926537332575025
+        },
+        "login": {
+          "count": 298,
+          "p50_ms": 1514.1369580014725,
+          "p95_ms": 1893.8250420033,
+          "rps": 15.926537332575025
+        }
+      },
+      "requests": 300,
+      "scenario": "login",
+      "status_counts": {
+        "login:200": 298,
+        "login:503": 2
+      }
+    },
+    "rss": {
+      "start_kib": {
+        "9": 123884,
+        "10": 125752
+      },
+      "end_kib": {
+        "9": 125072,
+        "10": 126184
+      },
+      "peak_sum_kib": 939456
+    },
+    "worker-rss": {
+      "after_warmup_kib": {
+        "9": 121040,
+        "10": 121208
+      },
+      "after_200_kib": {
+        "9": 121188,
+        "10": 121288
+      },
+      "after_400_kib": {
+        "9": 121328,
+        "10": 121388
+      }
+    },
+    "cpu-http": {
+      "concurrency": 24,
+      "elapsed_s": 11.151827749999939,
+      "errors": 0,
+      "metrics": {
+        "all": {
+          "count": 1200,
+          "p50_ms": 201.0958329992718,
+          "p95_ms": 315.60612499743,
+          "rps": 107.60567925737614
+        },
+        "create": {
+          "count": 200,
+          "p50_ms": 283.6169579968555,
+          "p95_ms": 339.88866699655773,
+          "rps": 17.934279876229358
+        },
+        "list": {
+          "count": 800,
+          "p50_ms": 191.1159579976811,
+          "p95_ms": 241.2249580011121,
+          "rps": 71.73711950491743
+        },
+        "login": {
+          "count": 200,
+          "p50_ms": 301.2717919991701,
+          "p95_ms": 368.3083340001758,
+          "rps": 17.934279876229358
+        }
+      },
+      "requests": 1200,
+      "scenario": "mixed",
+      "status_counts": {
+        "create:201": 200,
+        "list:200": 800,
+        "login:200": 200
+      }
+    },
+    "lag-http": {
+      "concurrency": 24,
+      "elapsed_s": 18.081941332995484,
+      "errors": 0,
+      "metrics": {
+        "all": {
+          "count": 300,
+          "p50_ms": 1360.4988750012126,
+          "p95_ms": 2089.2999580028118,
+          "rps": 16.591138886872027
+        },
+        "login": {
+          "count": 300,
+          "p50_ms": 1360.4988750012126,
+          "p95_ms": 2089.2999580028118,
+          "rps": 16.591138886872027
+        }
+      },
+      "requests": 300,
+      "scenario": "login",
+      "status_counts": {
+        "login:200": 300
+      }
+    },
+    "spy-http": {
+      "concurrency": 24,
+      "elapsed_s": 16.13284204100637,
+      "errors": 0,
+      "metrics": {
+        "all": {
+          "count": 1800,
+          "p50_ms": 205.03749999625143,
+          "p95_ms": 401.03883299889276,
+          "rps": 111.57364557495634
+        },
+        "create": {
+          "count": 300,
+          "p50_ms": 215.2479169963044,
+          "p95_ms": 402.4013329981244,
+          "rps": 18.595607595826056
+        },
+        "list": {
+          "count": 1200,
+          "p50_ms": 181.79758400219725,
+          "p95_ms": 295.160958004999,
+          "rps": 74.38243038330423
+        },
+        "login": {
+          "count": 300,
+          "p50_ms": 334.75658299721545,
+          "p95_ms": 474.4855419994565,
+          "rps": 18.595607595826056
+        }
+      },
+      "requests": 1800,
+      "scenario": "mixed",
+      "status_counts": {
+        "create:201": 300,
+        "list:200": 1200,
+        "login:200": 300
+      }
+    },
+    "loop_lag": {
+      "p50_ms": 8.377832999940438,
+      "p95_ms": 101.45241699956387,
+      "max_ms": 199.28712499995527,
+      "samples": 734,
+      "over_20_ms": 341
+    },
+    "tracemalloc": {
+      "1": {
+        "7": {
+          "current_bytes": 2266961,
+          "peak_bytes": 3443819,
+          "differences": []
+        },
+        "8": {
+          "current_bytes": 2566090,
+          "peak_bytes": 4732697,
+          "differences": []
+        }
+      },
+      "2": {
+        "7": {
+          "current_bytes": 2666082,
+          "peak_bytes": 4206230,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:348",
+              "bytes": 29200,
+              "blocks": 73
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:488",
+              "bytes": 27192,
+              "blocks": 103
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:452",
+              "bytes": 25920,
+              "blocks": 120
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:482",
+              "bytes": 18448,
+              "blocks": 1
+            },
+            {
+              "location": "<string>:32",
+              "bytes": 17424,
+              "blocks": 22
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:399",
+              "bytes": 16696,
+              "blocks": 59
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/dependencies/utils.py:310",
+              "bytes": 15824,
+              "blocks": 86
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:2263",
+              "bytes": 13184,
+              "blocks": 103
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:354",
+              "bytes": 12000,
+              "blocks": 30
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/routing.py:1285",
+              "bytes": 8800,
+              "blocks": 220
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:272",
+              "bytes": 7680,
+              "blocks": 120
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:2262",
+              "bytes": 6936,
+              "blocks": 103
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/routing.py:428",
+              "bytes": 6930,
+              "blocks": 44
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/type_adapter.py:45",
+              "bytes": 6592,
+              "blocks": 103
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": 6510,
+              "blocks": 66
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 6377,
+              "blocks": 126
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:445",
+              "bytes": 6328,
+              "blocks": 113
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:1352",
+              "bytes": 5768,
+              "blocks": 103
+            },
+            {
+              "location": "/usr/local/lib/python3.14/linecache.py:198",
+              "bytes": 5607,
+              "blocks": 60
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/routing.py:142",
+              "bytes": 5225,
+              "blocks": 44
+            },
+            {
+              "location": "<string>:5",
+              "bytes": 4872,
+              "blocks": 87
+            },
+            {
+              "location": "<string>:6",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "<string>:7",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "<string>:8",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "<string>:4",
+              "bytes": 4816,
+              "blocks": 86
+            }
+          ]
+        },
+        "8": {
+          "current_bytes": 2701490,
+          "peak_bytes": 4610970,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:348",
+              "bytes": 23600,
+              "blocks": 59
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:482",
+              "bytes": 18448,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:399",
+              "bytes": 15928,
+              "blocks": 54
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:488",
+              "bytes": 15840,
+              "blocks": 60
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:452",
+              "bytes": 12960,
+              "blocks": 60
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:2263",
+              "bytes": 7680,
+              "blocks": 60
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 5208,
+              "blocks": 103
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:2262",
+              "bytes": 4304,
+              "blocks": 60
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 3948,
+              "blocks": 84
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 3872,
+              "blocks": 63
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:272",
+              "bytes": 3840,
+              "blocks": 60
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/type_adapter.py:45",
+              "bytes": 3840,
+              "blocks": 60
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 3550,
+              "blocks": 62
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:445",
+              "bytes": 3416,
+              "blocks": 61
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:1352",
+              "bytes": 3360,
+              "blocks": 60
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": -1815,
+              "blocks": -33
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": 1688,
+              "blocks": 13
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 1134,
+              "blocks": 18
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:151",
+              "bytes": 1024,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:165",
+              "bytes": 944,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 882,
+              "blocks": 14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/api_jwt.py:137",
+              "bytes": 772,
+              "blocks": 15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1025",
+              "bytes": 544,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connect_utils.py:1139",
+              "bytes": -544,
+              "blocks": -4
+            }
+          ]
+        }
+      },
+      "3": {
+        "7": {
+          "current_bytes": 2666598,
+          "peak_bytes": 4752868,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": -3040,
+              "blocks": -8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": 2876,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:348",
+              "bytes": -2800,
+              "blocks": -7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:354",
+              "bytes": 2800,
+              "blocks": 7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 1645,
+              "blocks": 35
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": 1632,
+              "blocks": 0
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": -1540,
+              "blocks": -28
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 1381,
+              "blocks": 28
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1512",
+              "bytes": -1208,
+              "blocks": -19
+            },
+            {
+              "location": "/usr/local/lib/python3.14/selectors.py:248",
+              "bytes": 1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connect_utils.py:1028",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": -1048,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": 1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:399",
+              "bytes": 896,
+              "blocks": 11
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1025",
+              "bytes": 888,
+              "blocks": 7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 806,
+              "blocks": 13
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": -760,
+              "blocks": -2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 567,
+              "blocks": 9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/ext/asyncio/base.py:92",
+              "bytes": 536,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:95",
+              "bytes": 512,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 441,
+              "blocks": 7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": 432,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": -416,
+              "blocks": -7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/dependencies/utils.py:731",
+              "bytes": 360,
+              "blocks": 3
+            }
+          ]
+        },
+        "8": {
+          "current_bytes": 2677251,
+          "peak_bytes": 4477010,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": -8360,
+              "blocks": -22
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": -2976,
+              "blocks": -18
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:348",
+              "bytes": 2400,
+              "blocks": 6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:354",
+              "bytes": -2400,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": -2280,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": -2032,
+              "blocks": -5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 1812,
+              "blocks": 35
+            },
+            {
+              "location": "/usr/local/lib/python3.14/typing.py:399",
+              "bytes": 1664,
+              "blocks": 15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": -1632,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": -1424,
+              "blocks": -21
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 1410,
+              "blocks": 30
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": -1100,
+              "blocks": -20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/selectors.py:248",
+              "bytes": -1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:377",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": -1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:151",
+              "bytes": 896,
+              "blocks": 14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2748",
+              "bytes": -832,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1088",
+              "bytes": -808,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": -792,
+              "blocks": -11
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": -792,
+              "blocks": -11
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": -792,
+              "blocks": -11
+            },
+            {
+              "location": "/usr/local/lib/python3.14/contextlib.py:109",
+              "bytes": -672,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:58",
+              "bytes": -600,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:62",
+              "bytes": -592,
+              "blocks": -3
+            }
+          ]
+        }
+      },
+      "4": {
+        "7": {
+          "current_bytes": 2676170,
+          "peak_bytes": 4443511,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": 3040,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": 2176,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 1833,
+              "blocks": 39
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": -1632,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:348",
+              "bytes": -1600,
+              "blocks": -4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:354",
+              "bytes": 1600,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1512",
+              "bytes": -1440,
+              "blocks": -24
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 1241,
+              "blocks": 26
+            },
+            {
+              "location": "/usr/local/lib/python3.14/selectors.py:248",
+              "bytes": -1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": 1048,
+              "blocks": 3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": -1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": -988,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 945,
+              "blocks": 15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 897,
+              "blocks": 15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 806,
+              "blocks": 13
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": 760,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": 632,
+              "blocks": 6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/ext/asyncio/base.py:92",
+              "bytes": -536,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/api_jwt.py:137",
+              "bytes": 450,
+              "blocks": 9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:165",
+              "bytes": -413,
+              "blocks": -7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1025",
+              "bytes": -408,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connect_utils.py:1139",
+              "bytes": 408,
+              "blocks": 3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/dependencies/utils.py:731",
+              "bytes": -360,
+              "blocks": -3
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": -330,
+              "blocks": -6
+            }
+          ]
+        },
+        "8": {
+          "current_bytes": 2743495,
+          "peak_bytes": 4828727,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": 12160,
+              "blocks": 32
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": 4192,
+              "blocks": 12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": 3264,
+              "blocks": 3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": 3040,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 2418,
+              "blocks": 39
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/redis/_parsers/encoders.py:43",
+              "bytes": 1983,
+              "blocks": 40
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": 1856,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 1822,
+              "blocks": 32
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": 1632,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 1598,
+              "blocks": 34
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/redis/asyncio/connection.py:474",
+              "bytes": 1584,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": 1408,
+              "blocks": 24
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:348",
+              "bytes": 1200,
+              "blocks": 3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:354",
+              "bytes": -1200,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": 1152,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": 1152,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": 1152,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1512",
+              "bytes": -1106,
+              "blocks": -18
+            },
+            {
+              "location": "/usr/local/lib/python3.14/selectors.py:248",
+              "bytes": 1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:377",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": 1024,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": 1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2748",
+              "bytes": 992,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/contextlib.py:109",
+              "bytes": 896,
+              "blocks": 4
+            }
+          ]
+        }
+      }
+    },
+    "tracemalloc_totals": {
+      "1": 4833051,
+      "2": 5367572,
+      "3": 5343849,
+      "4": 5419665
+    },
+    "memory_runs": [
+      {
+        "concurrency": 24,
+        "elapsed_s": 6.3049962500008405,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 600,
+            "p50_ms": 241.78504200244788,
+            "p95_ms": 378.7916250003036,
+            "rps": 95.16262598886082
+          },
+          "create": {
+            "count": 100,
+            "p50_ms": 326.05100000364473,
+            "p95_ms": 413.1371670009685,
+            "rps": 15.860437664810137
+          },
+          "list": {
+            "count": 400,
+            "p50_ms": 210.4697920003673,
+            "p95_ms": 291.5749170060735,
+            "rps": 63.44175065924055
+          },
+          "login": {
+            "count": 100,
+            "p50_ms": 322.58066599752055,
+            "p95_ms": 387.4266249986249,
+            "rps": 15.860437664810137
+          }
+        },
+        "requests": 600,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 100,
+          "list:200": 400,
+          "login:200": 100
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 6.108976167000947,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 600,
+            "p50_ms": 233.50754199782386,
+            "p95_ms": 378.7875839989283,
+            "rps": 98.21613042804772
+          },
+          "create": {
+            "count": 100,
+            "p50_ms": 287.81804199388716,
+            "p95_ms": 400.9453329999815,
+            "rps": 16.369355071341285
+          },
+          "list": {
+            "count": 400,
+            "p50_ms": 206.82783299707808,
+            "p95_ms": 287.4782079961733,
+            "rps": 65.47742028536514
+          },
+          "login": {
+            "count": 100,
+            "p50_ms": 313.85087499802466,
+            "p95_ms": 393.7174159946153,
+            "rps": 16.369355071341285
+          }
+        },
+        "requests": 600,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 100,
+          "list:200": 400,
+          "login:200": 100
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 6.203845999996702,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 600,
+            "p50_ms": 234.41387500497513,
+            "p95_ms": 384.05074999900535,
+            "rps": 96.71419954659078
+          },
+          "create": {
+            "count": 100,
+            "p50_ms": 317.27958400006173,
+            "p95_ms": 408.0230410036165,
+            "rps": 16.11903325776513
+          },
+          "list": {
+            "count": 400,
+            "p50_ms": 206.71712500188733,
+            "p95_ms": 295.1954999953159,
+            "rps": 64.47613303106051
+          },
+          "login": {
+            "count": 100,
+            "p50_ms": 311.809833998268,
+            "p95_ms": 402.77645899914205,
+            "rps": 16.11903325776513
+          }
+        },
+        "requests": 600,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 100,
+          "list:200": 400,
+          "login:200": 100
+        }
+      }
+    ],
+    "cprofile": {
+      "total_calls": 13119455,
+      "total_profile_s": 26.573955852000008,
+      "fastapi_get_dependant": {
+        "calls": 18250,
+        "self_s": 0.071387357,
+        "cumulative_s": 2.570091916
+      },
+      "fastapi_analyze_param": {
+        "calls": 13631,
+        "self_s": 0.24750141800000003,
+        "cumulative_s": 1.434356884
+      },
+      "entries_list": {
+        "calls": 2400,
+        "self_s": 0.069571458,
+        "cumulative_s": 0.7672674240000001
+      },
+      "asyncpg_connect": {
+        "calls": 7308,
+        "self_s": 0.017249468,
+        "cumulative_s": 2.2655898860000003
+      },
+      "pool_ping": {
+        "calls": 0,
+        "self_s": 0,
+        "cumulative_s": 0
+      },
+      "libraries": [
+        [
+          "~:0 <method 'poll' of 'select.epoll' objects>",
+          7140,
+          3.8494992790000007,
+          3.849618402
+        ],
+        [
+          "~:0 <method 'send' of '_socket.socket' objects>",
+          25934,
+          2.7069239200000004,
+          2.592132631
+        ],
+        [
+          "/usr/local/lib/python3.14/asyncio/selector_events.py:1007 _read_ready__data_received",
+          16067,
+          1.9166204290000002,
+          3.744904987
+        ],
+        [
+          "~:0 <method 'acquire' of '_thread.lock' objects>",
+          32524,
+          0.9878987780000001,
+          0.00024195300000000002
+        ],
+        [
+          "~:0 <built-in method _argon2_cffi_bindings._ffi.argon2_verify>",
+          216,
+          0.713563169,
+          0.6029913720000001
+        ],
+        [
+          "~:0 <method 'get' of '_queue.SimpleQueue' objects>",
+          1425,
+          0.592169966,
+          0.000446583
+        ],
+        [
+          "~:0 <method 'recv' of '_socket.socket' objects>",
+          21020,
+          0.532721989,
+          0.933272159
+        ],
+        [
+          "~:0 <built-in method _socket.getaddrinfo>",
+          1218,
+          0.46090132500000003,
+          0.527667831
+        ],
+        [
+          "~:0 <method 'run' of '_contextvars.Context' objects>",
+          105993,
+          0.34037887600000005,
+          162.180623072
+        ],
+        [
+          "~:0 <built-in method builtins.isinstance>",
+          1445276,
+          0.324984029,
+          0.42427518100000006
+        ],
+        [
+          "~:0 <method 'connect' of '_socket.socket' objects>",
+          1218,
+          0.31163767600000003,
+          0.312318922
+        ],
+        [
+          "~:0 <built-in method __new__ of type object at 0xffff926ebc28>",
+          122599,
+          0.30343106100000006,
+          0.304321394
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/fastapi/dependencies/utils.py:409 analyze_param",
+          13631,
+          0.24750141800000003,
+          1.434356884
+        ],
+        [
+          "~:0 <method 'get' of 'dict' objects>",
+          448078,
+          0.227709386,
+          0.231504438
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/fastapi/dependencies/utils.py:643 solve_dependencies",
+          44684,
+          0.201075301,
+          7.281545568
+        ],
+        [
+          "/usr/local/lib/python3.14/threading.py:337 wait",
+          4447,
+          0.166895796,
+          0.58154079
+        ],
+        [
+          "~:0 <function socket.close at 0xffff9181e6c0>",
+          1244,
+          0.162808734,
+          0.163230149
+        ],
+        [
+          "~:0 <method 'switch' of 'greenlet.greenlet' objects>",
+          22918,
+          0.15930764800000002,
+          0.009089337000000001
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:15 __call__",
+          35650,
+          0.145606159,
+          159.8566699
+        ],
+        [
+          "/usr/local/lib/python3.14/asyncio/events.py:92 _run",
+          97122,
+          0.137792656,
+          343.31452240400006
+        ],
+        [
+          "/usr/local/lib/python3.14/inspect.py:2421 _signature_from_callable",
+          24268,
+          0.129367326,
+          0.5489481
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/sqlalchemy/sql/coercions.py:323 expect",
+          21480,
+          0.11589347,
+          0.25891903000000005
+        ],
+        [
+          "~:0 <built-in method builtins.getattr>",
+          295384,
+          0.104185292,
+          0.10625284400000001
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:426 _get_statement",
+          6068,
+          0.10382237999999999,
+          0.6592430710000001
+        ],
+        [
+          "/usr/local/lib/python3.14/asyncio/base_events.py:847 _call_soon",
+          71251,
+          0.102058296,
+          0.180647526
+        ]
+      ],
+      "project": [
+        [
+          "auth/infrastructure/password_hasher.py:28 verify",
+          216,
+          0.001199514,
+          11.935275803000001
+        ],
+        [
+          "entries/presentation/router.py:41 create_entry",
+          2200,
+          0.005797135,
+          11.290012828
+        ],
+        [
+          "entries/use_cases/journal.py:27 execute",
+          2200,
+          0.004826631,
+          11.113114841
+        ],
+        [
+          "users/presentation/dependencies.py:47 get_current_user",
+          9000,
+          0.075889459,
+          2.920044588
+        ],
+        [
+          "auth/presentation/router.py:54 login",
+          3024,
+          0.005244612000000001,
+          2.906266511
+        ],
+        [
+          "users/infrastructure/repositories/user_repository.py:68 get",
+          9000,
+          0.012006866000000001,
+          2.840552348
+        ],
+        [
+          "auth/use_cases/login_user.py:44 execute",
+          3024,
+          0.007545313000000001,
+          2.771610786
+        ],
+        [
+          "entries/presentation/router.py:78 list_entries",
+          2400,
+          0.014017558,
+          0.9715353200000001
+        ],
+        [
+          "entries/use_cases/journal.py:76 list",
+          2400,
+          0.015825829,
+          0.8308235660000001
+        ],
+        [
+          "entries/infrastructure/repositories.py:72 list",
+          2400,
+          0.069571458,
+          0.7672674240000001
+        ],
+        [
+          "users/infrastructure/repositories/user_repository.py:125 get_credentials_by_email",
+          1944,
+          0.002840992,
+          0.703443306
+        ],
+        [
+          "auth/infrastructure/unit_of_work.py:15 commit",
+          648,
+          0.002259033,
+          0.6363317980000001
+        ]
+      ]
+    },
+    "flamegraph": {
+      "all (": 2862,
+      "verify_secret (": 1554,
+      "get_dependant (": 121,
+      "connect (asyncpg/connection.py:": 142
+    }
+  },
+  "after": {
+    "mixed": {
+      "all": {
+        "p50_ms": 196.50545900367433,
+        "p95_ms": 508.15770799817983,
+        "rps": 104.32393477192723
+      },
+      "create": {
+        "p50_ms": 207.8182499972172,
+        "p95_ms": 313.38741700164974,
+        "rps": 17.38732246198787
+      },
+      "list": {
+        "p50_ms": 186.20579099660972,
+        "p95_ms": 285.0386670033913,
+        "rps": 69.54928984795148
+      },
+      "login": {
+        "p50_ms": 476.9793329978711,
+        "p95_ms": 696.2615829979768,
+        "rps": 17.38732246198787
+      }
+    },
+    "list_only": {
+      "p50_ms": 34.093709000444505,
+      "p95_ms": 159.30870800366392,
+      "rps": 485.1811444485858
+    },
+    "mixed_runs": [
+      {
+        "concurrency": 24,
+        "elapsed_s": 12.381547750002937,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 201.32095900044078,
+            "p95_ms": 570.9419999984675,
+            "rps": 96.91841635870728
+          },
+          "create": {
+            "count": 200,
+            "p50_ms": 213.55804199993145,
+            "p95_ms": 313.38741700164974,
+            "rps": 16.15306939311788
+          },
+          "list": {
+            "count": 800,
+            "p50_ms": 191.50729099783348,
+            "p95_ms": 290.2615419952781,
+            "rps": 64.61227757247153
+          },
+          "login": {
+            "count": 200,
+            "p50_ms": 491.84137499833014,
+            "p95_ms": 707.6666249995469,
+            "rps": 16.15306939311788
+          }
+        },
+        "requests": 1200,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 200,
+          "list:200": 800,
+          "login:200": 200
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 10.420669250001083,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 183.80600000091363,
+            "p95_ms": 495.0121250003576,
+            "rps": 115.15575163273465
+          },
+          "create": {
+            "count": 200,
+            "p50_ms": 192.61420799739426,
+            "p95_ms": 304.3580839948845,
+            "rps": 19.19262527212244
+          },
+          "list": {
+            "count": 800,
+            "p50_ms": 130.26712500141002,
+            "p95_ms": 265.12675000412855,
+            "rps": 76.77050108848977
+          },
+          "login": {
+            "count": 200,
+            "p50_ms": 407.5638340000296,
+            "p95_ms": 684.651292001945,
+            "rps": 19.19262527212244
+          }
+        },
+        "requests": 1200,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 200,
+          "list:200": 800,
+          "login:200": 200
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 11.502633625001181,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 196.50545900367433,
+            "p95_ms": 508.15770799817983,
+            "rps": 104.32393477192723
+          },
+          "create": {
+            "count": 200,
+            "p50_ms": 207.8182499972172,
+            "p95_ms": 366.6494999997667,
+            "rps": 17.38732246198787
+          },
+          "list": {
+            "count": 800,
+            "p50_ms": 186.20579099660972,
+            "p95_ms": 285.0386670033913,
+            "rps": 69.54928984795148
+          },
+          "login": {
+            "count": 200,
+            "p50_ms": 476.9793329978711,
+            "p95_ms": 696.2615829979768,
+            "rps": 17.38732246198787
+          }
+        },
+        "requests": 1200,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 200,
+          "list:200": 800,
+          "login:200": 200
+        }
+      }
+    ],
+    "list_runs": [
+      {
+        "concurrency": 24,
+        "elapsed_s": 2.7506565829971805,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 34.481959002732765,
+            "p95_ms": 176.28433299978497,
+            "rps": 436.2594761620339
+          },
+          "list": {
+            "count": 1200,
+            "p50_ms": 34.481959002732765,
+            "p95_ms": 176.28433299978497,
+            "rps": 436.2594761620339
+          }
+        },
+        "requests": 1200,
+        "scenario": "list",
+        "status_counts": {
+          "list:200": 1200
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 2.4733030409988714,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 28.776582999853417,
+            "p95_ms": 159.30870800366392,
+            "rps": 485.1811444485858
+          },
+          "list": {
+            "count": 1200,
+            "p50_ms": 28.776582999853417,
+            "p95_ms": 159.30870800366392,
+            "rps": 485.1811444485858
+          }
+        },
+        "requests": 1200,
+        "scenario": "list",
+        "status_counts": {
+          "list:200": 1200
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 1.6831721659982577,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 1200,
+            "p50_ms": 34.093709000444505,
+            "p95_ms": 51.2865829950897,
+            "rps": 712.9395460792347
+          },
+          "list": {
+            "count": 1200,
+            "p50_ms": 34.093709000444505,
+            "p95_ms": 51.2865829950897,
+            "rps": 712.9395460792347
+          }
+        },
+        "requests": 1200,
+        "scenario": "list",
+        "status_counts": {
+          "list:200": 1200
+        }
+      }
+    ],
+    "stress-http": {
+      "concurrency": 24,
+      "elapsed_s": 10.516065208001237,
+      "errors": 0,
+      "metrics": {
+        "all": {
+          "count": 300,
+          "p50_ms": 813.5314579994883,
+          "p95_ms": 1007.2235830011778,
+          "rps": 28.527780502135197
+        },
+        "login": {
+          "count": 300,
+          "p50_ms": 813.5314579994883,
+          "p95_ms": 1007.2235830011778,
+          "rps": 28.527780502135197
+        }
+      },
+      "requests": 300,
+      "scenario": "login",
+      "status_counts": {
+        "login:200": 300
+      }
+    },
+    "rss": {
+      "start_kib": {
+        "9": 121972,
+        "10": 122184
+      },
+      "end_kib": {
+        "9": 121952,
+        "10": 122428
+      },
+      "peak_sum_kib": 506824
+    },
+    "worker-rss": {
+      "after_warmup_kib": {
+        "9": 119564,
+        "10": 120608
+      },
+      "after_200_kib": {
+        "9": 119800,
+        "10": 120756
+      },
+      "after_400_kib": {
+        "9": 119944,
+        "10": 120860
+      }
+    },
+    "cpu-http": {
+      "concurrency": 24,
+      "elapsed_s": 11.291151917001116,
+      "errors": 0,
+      "metrics": {
+        "all": {
+          "count": 1200,
+          "p50_ms": 210.5498750024708,
+          "p95_ms": 398.591375000251,
+          "rps": 106.27790758825563
+        },
+        "create": {
+          "count": 200,
+          "p50_ms": 237.91162499401253,
+          "p95_ms": 418.09295800339896,
+          "rps": 17.712984598042606
+        },
+        "list": {
+          "count": 800,
+          "p50_ms": 188.33537500177044,
+          "p95_ms": 319.9004159978358,
+          "rps": 70.85193839217042
+        },
+        "login": {
+          "count": 200,
+          "p50_ms": 312.81916700390866,
+          "p95_ms": 460.51666700077476,
+          "rps": 17.712984598042606
+        }
+      },
+      "requests": 1200,
+      "scenario": "mixed",
+      "status_counts": {
+        "create:201": 200,
+        "list:200": 800,
+        "login:200": 200
+      }
+    },
+    "lag-http": {
+      "concurrency": 24,
+      "elapsed_s": 13.767112374996941,
+      "errors": 0,
+      "metrics": {
+        "all": {
+          "count": 300,
+          "p50_ms": 1002.7704170061043,
+          "p95_ms": 1400.4676249969634,
+          "rps": 21.791062049064347
+        },
+        "login": {
+          "count": 300,
+          "p50_ms": 1002.7704170061043,
+          "p95_ms": 1400.4676249969634,
+          "rps": 21.791062049064347
+        }
+      },
+      "requests": 300,
+      "scenario": "login",
+      "status_counts": {
+        "login:200": 300
+      }
+    },
+    "spy-http": {
+      "concurrency": 24,
+      "elapsed_s": 15.439995500004443,
+      "errors": 0,
+      "metrics": {
+        "all": {
+          "count": 1800,
+          "p50_ms": 189.16545799584128,
+          "p95_ms": 416.50437499629334,
+          "rps": 116.58034485822759
+        },
+        "create": {
+          "count": 300,
+          "p50_ms": 196.93104200268863,
+          "p95_ms": 305.0881669987575,
+          "rps": 19.430057476371264
+        },
+        "list": {
+          "count": 1200,
+          "p50_ms": 167.88408299908042,
+          "p95_ms": 276.6291660009301,
+          "rps": 77.72022990548506
+        },
+        "login": {
+          "count": 300,
+          "p50_ms": 394.99779200559715,
+          "p95_ms": 591.2108330012416,
+          "rps": 19.430057476371264
+        }
+      },
+      "requests": 1800,
+      "scenario": "mixed",
+      "status_counts": {
+        "create:201": 300,
+        "list:200": 1200,
+        "login:200": 300
+      }
+    },
+    "loop_lag": {
+      "p50_ms": 1.7555419999553123,
+      "p95_ms": 63.87866599970948,
+      "max_ms": 78.19045799942614,
+      "samples": 1332,
+      "over_20_ms": 262
+    },
+    "tracemalloc": {
+      "1": {
+        "8": {
+          "current_bytes": 2423009,
+          "peak_bytes": 4227699,
+          "differences": []
+        },
+        "9": {
+          "current_bytes": 2533786,
+          "peak_bytes": 3591045,
+          "differences": []
+        }
+      },
+      "2": {
+        "8": {
+          "current_bytes": 2480071,
+          "peak_bytes": 3982541,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:482",
+              "bytes": 18448,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 8472,
+              "blocks": 137
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 6381,
+              "blocks": 125
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1011",
+              "bytes": 5308,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 4536,
+              "blocks": 72
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 4324,
+              "blocks": 92
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 3868,
+              "blocks": 68
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 3528,
+              "blocks": 56
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": -2860,
+              "blocks": -52
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:151",
+              "bytes": 1728,
+              "blocks": 27
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": 1200,
+              "blocks": 24
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": -1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1512",
+              "bytes": 823,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:165",
+              "bytes": 708,
+              "blocks": 12
+            },
+            {
+              "location": "/app/core/pagination.py:23",
+              "bytes": 650,
+              "blocks": 13
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": 560,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/queues.py:67",
+              "bytes": 528,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2258",
+              "bytes": -512,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1513",
+              "bytes": -364,
+              "blocks": -5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connect_utils.py:1139",
+              "bytes": -336,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/tracemalloc.py:560",
+              "bytes": 328,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/tracemalloc.py:423",
+              "bytes": 328,
+              "blocks": 1
+            },
+            {
+              "location": "/profile/repo/entries/infrastructure/repositories.py:150",
+              "bytes": 300,
+              "blocks": 6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/starlette/middleware/errors.py:161",
+              "bytes": 240,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/engine/base.py:1837",
+              "bytes": 240,
+              "blocks": 2
+            }
+          ]
+        },
+        "9": {
+          "current_bytes": 2638059,
+          "peak_bytes": 4303100,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:482",
+              "bytes": 18448,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 7590,
+              "blocks": 146
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": 6840,
+              "blocks": 18
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1011",
+              "bytes": 5395,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 5072,
+              "blocks": 82
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 4794,
+              "blocks": 102
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 4221,
+              "blocks": 67
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 4032,
+              "blocks": 64
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": 3144,
+              "blocks": 9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/api_jwt.py:137",
+              "bytes": 2364,
+              "blocks": 46
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": 2288,
+              "blocks": 3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/redis/_parsers/encoders.py:43",
+              "bytes": 1983,
+              "blocks": 40
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 1834,
+              "blocks": 32
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": -1815,
+              "blocks": -33
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/redis/asyncio/connection.py:474",
+              "bytes": 1584,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": 1536,
+              "blocks": 5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": 1520,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": 1392,
+              "blocks": 3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:377",
+              "bytes": -1240,
+              "blocks": -2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:335",
+              "bytes": 1176,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": 1112,
+              "blocks": 14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/selectors.py:248",
+              "bytes": 1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": 1072,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1513",
+              "bytes": -1043,
+              "blocks": -14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": 1024,
+              "blocks": 0
+            }
+          ]
+        }
+      },
+      "3": {
+        "8": {
+          "current_bytes": 2453842,
+          "peak_bytes": 4165370,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": -9120,
+              "blocks": -24
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": -3564,
+              "blocks": -9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": -3144,
+              "blocks": -9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": -2280,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 1457,
+              "blocks": 31
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": -1248,
+              "blocks": -21
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": 1216,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/selectors.py:248",
+              "bytes": 1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:377",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": -935,
+              "blocks": -17
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 901,
+              "blocks": 14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": -864,
+              "blocks": -12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": -864,
+              "blocks": -12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": -864,
+              "blocks": -12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 819,
+              "blocks": 13
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2748",
+              "bytes": -792,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1088",
+              "bytes": -776,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": -768,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 744,
+              "blocks": 12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:941",
+              "bytes": -688,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/contextlib.py:109",
+              "bytes": -672,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:604",
+              "bytes": -600,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:945",
+              "bytes": -600,
+              "blocks": -15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2751",
+              "bytes": -576,
+              "blocks": -9
+            }
+          ]
+        },
+        "9": {
+          "current_bytes": 2662375,
+          "peak_bytes": 4493877,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": 6080,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:2066",
+              "bytes": 3264,
+              "blocks": 3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 2852,
+              "blocks": 46
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1025",
+              "bytes": 2224,
+              "blocks": 23
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": 2096,
+              "blocks": 6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": 1520,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 1134,
+              "blocks": 18
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": 1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": -1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 945,
+              "blocks": 15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": 704,
+              "blocks": 12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1512",
+              "bytes": -676,
+              "blocks": -11
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 658,
+              "blocks": 14
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": -605,
+              "blocks": -11
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": 576,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": 576,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": 576,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": -569,
+              "blocks": -10
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": 512,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": -508,
+              "blocks": -8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2748",
+              "bytes": 496,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1088",
+              "bytes": 472,
+              "blocks": 2
+            },
+            {
+              "location": "/app/core/pagination.py:23",
+              "bytes": -450,
+              "blocks": -9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/contextlib.py:109",
+              "bytes": 448,
+              "blocks": 2
+            }
+          ]
+        }
+      },
+      "4": {
+        "8": {
+          "current_bytes": 2497958,
+          "peak_bytes": 4519264,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": 6840,
+              "blocks": 18
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": 3364,
+              "blocks": 5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": 3144,
+              "blocks": 9
+            },
+            {
+              "location": "/app/core/middleware.py:128",
+              "bytes": 2688,
+              "blocks": 32
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/base_events.py:811",
+              "bytes": 2160,
+              "blocks": 18
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 1984,
+              "blocks": 35
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 1827,
+              "blocks": 29
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 1739,
+              "blocks": 37
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 1736,
+              "blocks": 28
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": 1520,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 1449,
+              "blocks": 23
+            },
+            {
+              "location": "/app/core/middleware.py:127",
+              "bytes": 1280,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:151",
+              "bytes": 1216,
+              "blocks": 19
+            },
+            {
+              "location": "/usr/local/lib/python3.14/uuid.py:400",
+              "bytes": 1168,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/events.py:43",
+              "bytes": 1152,
+              "blocks": 18
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:377",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": 1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": 768,
+              "blocks": 6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": 704,
+              "blocks": 12
+            },
+            {
+              "location": "/app/core/pagination.py:23",
+              "bytes": 700,
+              "blocks": 14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": 648,
+              "blocks": 9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": 648,
+              "blocks": 9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": 648,
+              "blocks": 9
+            }
+          ]
+        },
+        "9": {
+          "current_bytes": 2624095,
+          "peak_bytes": 4078605,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": -15200,
+              "blocks": -40
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1011",
+              "bytes": 5337,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": -5240,
+              "blocks": -15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": -3800,
+              "blocks": -10
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": -2448,
+              "blocks": -5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": -2016,
+              "blocks": -34
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 1692,
+              "blocks": 36
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": -1440,
+              "blocks": -20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": -1440,
+              "blocks": -20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": -1440,
+              "blocks": -20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": -1338,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2748",
+              "bytes": -1320,
+              "blocks": -5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1088",
+              "bytes": -1312,
+              "blocks": -5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": -1280,
+              "blocks": -10
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:941",
+              "bytes": -1144,
+              "blocks": -5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/contextlib.py:109",
+              "bytes": -1120,
+              "blocks": -5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:335",
+              "bytes": -1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:2066",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:604",
+              "bytes": -1000,
+              "blocks": -10
+            },
+            {
+              "location": "/app/core/pagination.py:23",
+              "bytes": 1000,
+              "blocks": 20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:945",
+              "bytes": -1000,
+              "blocks": -25
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 945,
+              "blocks": 15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2751",
+              "bytes": -896,
+              "blocks": -14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 872,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/api_jwt.py:137",
+              "bytes": 866,
+              "blocks": 17
+            }
+          ]
+        }
+      },
+      "5": {
+        "8": {
+          "current_bytes": 2612288,
+          "peak_bytes": 4080099,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": -21280,
+              "blocks": -56
+            },
+            {
+              "location": "<string>:32",
+              "bytes": 17424,
+              "blocks": 22
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/dependencies/utils.py:310",
+              "bytes": 15824,
+              "blocks": 86
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1011",
+              "bytes": -10587,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/routing.py:1285",
+              "bytes": 8800,
+              "blocks": 220
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:452",
+              "bytes": 8640,
+              "blocks": 40
+            },
+            {
+              "location": "<frozen abc>:123",
+              "bytes": 8160,
+              "blocks": 96
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:354",
+              "bytes": 7600,
+              "blocks": 19
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": -7336,
+              "blocks": -21
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/routing.py:428",
+              "bytes": 6930,
+              "blocks": 44
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/fields.py:488",
+              "bytes": 6072,
+              "blocks": 23
+            },
+            {
+              "location": "/usr/local/lib/python3.14/linecache.py:198",
+              "bytes": 5607,
+              "blocks": 60
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": -5320,
+              "blocks": -14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/routing.py:142",
+              "bytes": 5225,
+              "blocks": 44
+            },
+            {
+              "location": "<string>:5",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "<string>:6",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "<string>:7",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "<string>:8",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "<string>:4",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "<string>:3",
+              "bytes": 4816,
+              "blocks": 86
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/plugin/_schema_validator.py:53",
+              "bytes": 4594,
+              "blocks": 48
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/dependencies/utils.py:346",
+              "bytes": 4200,
+              "blocks": 75
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/routing.py:1483",
+              "bytes": 3520,
+              "blocks": 11
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/fastapi/_compat/v2.py:163",
+              "bytes": 3312,
+              "blocks": 23
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py:2887",
+              "bytes": 3152,
+              "blocks": 16
+            }
+          ]
+        },
+        "9": {
+          "current_bytes": 2662217,
+          "peak_bytes": 4778557,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": 6080,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 5546,
+              "blocks": 118
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1011",
+              "bytes": 5337,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": 3232,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": 2276,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:2066",
+              "bytes": -2176,
+              "blocks": -2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": 2160,
+              "blocks": 7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 1999,
+              "blocks": 32
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": 1744,
+              "blocks": 7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": 1520,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 1260,
+              "blocks": 20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:335",
+              "bytes": 1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": 1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 682,
+              "blocks": 11
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/api_jwt.py:137",
+              "bytes": -674,
+              "blocks": -13
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 600,
+              "blocks": 14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": 600,
+              "blocks": 5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": 576,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": 576,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": 576,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 567,
+              "blocks": 9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": 536,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1074",
+              "bytes": 536,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/ext/asyncio/base.py:92",
+              "bytes": 536,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/queues.py:184",
+              "bytes": 528,
+              "blocks": 1
+            }
+          ]
+        }
+      },
+      "6": {
+        "8": {
+          "current_bytes": 2684335,
+          "peak_bytes": 4709247,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": 12160,
+              "blocks": 32
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1011",
+              "bytes": 10616,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": 4192,
+              "blocks": 12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": 3040,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": 2880,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 2476,
+              "blocks": 41
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:2066",
+              "bytes": 2176,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": 2152,
+              "blocks": 22
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/redis/_parsers/encoders.py:43",
+              "bytes": 1983,
+              "blocks": 40
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 1662,
+              "blocks": 33
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/redis/asyncio/connection.py:474",
+              "bytes": 1584,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": 1386,
+              "blocks": 22
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": 1152,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": 1152,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": 1152,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:335",
+              "bytes": 1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": 1024,
+              "blocks": 8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": 1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2748",
+              "bytes": 912,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/contextlib.py:109",
+              "bytes": 896,
+              "blocks": 4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": -800,
+              "blocks": -16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:945",
+              "bytes": 800,
+              "blocks": 20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:794",
+              "bytes": 760,
+              "blocks": 2
+            }
+          ]
+        },
+        "9": {
+          "current_bytes": 2634162,
+          "peak_bytes": 4169233,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": -6080,
+              "blocks": -16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1011",
+              "bytes": -5337,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": 2552,
+              "blocks": 48
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": -2208,
+              "blocks": -2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": -2096,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 1927,
+              "blocks": 41
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": -1520,
+              "blocks": -4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:335",
+              "bytes": -1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:2066",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": -1075,
+              "blocks": -20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": -1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": -882,
+              "blocks": -14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": -816,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": -768,
+              "blocks": -13
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/api_jwt.py:137",
+              "bytes": 724,
+              "blocks": 14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": -600,
+              "blocks": -12
+            },
+            {
+              "location": "/app/core/pagination.py:23",
+              "bytes": -600,
+              "blocks": -12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": -576,
+              "blocks": -8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": -576,
+              "blocks": -8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": -576,
+              "blocks": -8
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2748",
+              "bytes": -536,
+              "blocks": -2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/ext/asyncio/base.py:92",
+              "bytes": -536,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": -512,
+              "blocks": -4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1088",
+              "bytes": -456,
+              "blocks": -2
+            }
+          ]
+        }
+      },
+      "7": {
+        "8": {
+          "current_bytes": 2645068,
+          "peak_bytes": 4201921,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:307",
+              "bytes": -9120,
+              "blocks": -24
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1011",
+              "bytes": -5337,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1006",
+              "bytes": -3144,
+              "blocks": -9
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": -2288,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/queue.py:264",
+              "bytes": -2280,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": -1842,
+              "blocks": -36
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/api_jwt.py:137",
+              "bytes": 1334,
+              "blocks": 26
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_eventloop.py:188",
+              "bytes": -1184,
+              "blocks": -20
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:335",
+              "bytes": -1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connect_utils.py:1028",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": -1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/streams/memory.py:127",
+              "bytes": -882,
+              "blocks": -14
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:297",
+              "bytes": -864,
+              "blocks": -12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:296",
+              "bytes": -864,
+              "blocks": -12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:295",
+              "bytes": -864,
+              "blocks": -12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:1325",
+              "bytes": -768,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:2748",
+              "bytes": -760,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/contextlib.py:109",
+              "bytes": -672,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1088",
+              "bytes": -656,
+              "blocks": -3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:604",
+              "bytes": -600,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:945",
+              "bytes": -600,
+              "blocks": -15
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/utils.py:125",
+              "bytes": 564,
+              "blocks": 12
+            },
+            {
+              "location": "/usr/local/lib/python3.14/threading.py:941",
+              "bytes": -552,
+              "blocks": -3
+            }
+          ]
+        },
+        "9": {
+          "current_bytes": 2638403,
+          "peak_bytes": 4684523,
+          "differences": [
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:2066",
+              "bytes": 2176,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/_weakrefset.py:46",
+              "bytes": 2048,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/prepared_stmt.py:257",
+              "bytes": -1826,
+              "blocks": 5
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:335",
+              "bytes": 1096,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:466",
+              "bytes": 1088,
+              "blocks": 1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1536",
+              "bytes": -1088,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/uvicorn/protocols/http/h11_impl.py:260",
+              "bytes": 1024,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_core/_streams.py:51",
+              "bytes": 1008,
+              "blocks": 16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/jwt/api_jwt.py:137",
+              "bytes": -816,
+              "blocks": -16
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/util/langhelpers.py:1516",
+              "bytes": 806,
+              "blocks": 13
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/ext/asyncio/base.py:92",
+              "bytes": 536,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:68",
+              "bytes": 497,
+              "blocks": 7
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/anyio/_backends/_asyncio.py:1124",
+              "bytes": -480,
+              "blocks": -4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/json/decoder.py:337",
+              "bytes": -385,
+              "blocks": -6
+            },
+            {
+              "location": "/usr/local/lib/python3.14/weakref.py:139",
+              "bytes": -280,
+              "blocks": 0
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:151",
+              "bytes": -256,
+              "blocks": -4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/contextlib.py:336",
+              "bytes": 240,
+              "blocks": 2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/sqlalchemy/orm/evaluator.py:165",
+              "bytes": -236,
+              "blocks": -4
+            },
+            {
+              "location": "/profile/repo/entries/infrastructure/repositories.py:150",
+              "bytes": -200,
+              "blocks": -4
+            },
+            {
+              "location": "/usr/local/lib/python3.14/ssl.py:452",
+              "bytes": -160,
+              "blocks": 0
+            },
+            {
+              "location": "/app/core/dates.py:10",
+              "bytes": 150,
+              "blocks": 3
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/selector_events.py:1025",
+              "bytes": -136,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1440",
+              "bytes": -128,
+              "blocks": -2
+            },
+            {
+              "location": "/usr/local/lib/python3.14/asyncio/events.py:94",
+              "bytes": -120,
+              "blocks": -1
+            },
+            {
+              "location": "/usr/local/lib/python3.14/site-packages/starlette/middleware/errors.py:161",
+              "bytes": -120,
+              "blocks": -1
+            }
+          ]
+        }
+      }
+    },
+    "tracemalloc_totals": {
+      "1": 4956795,
+      "2": 5118130,
+      "3": 5116217,
+      "4": 5122053,
+      "5": 5274505,
+      "6": 5318497,
+      "7": 5283471
+    },
+    "memory_runs": [
+      {
+        "concurrency": 24,
+        "elapsed_s": 5.520530165995297,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 600,
+            "p50_ms": 202.95120799710276,
+            "p95_ms": 320.42529200407444,
+            "rps": 108.68521354992468
+          },
+          "create": {
+            "count": 100,
+            "p50_ms": 226.87774999940302,
+            "p95_ms": 320.49770899902796,
+            "rps": 18.11420225832078
+          },
+          "list": {
+            "count": 400,
+            "p50_ms": 190.2401249972172,
+            "p95_ms": 267.1357080034795,
+            "rps": 72.45680903328312
+          },
+          "login": {
+            "count": 100,
+            "p50_ms": 300.6773749948479,
+            "p95_ms": 386.42658299795585,
+            "rps": 18.11420225832078
+          }
+        },
+        "requests": 600,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 100,
+          "list:200": 400,
+          "login:200": 100
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 5.269064832995355,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 600,
+            "p50_ms": 197.11074999941047,
+            "p95_ms": 304.175416000362,
+            "rps": 113.87219915054877
+          },
+          "create": {
+            "count": 100,
+            "p50_ms": 232.34604100434808,
+            "p95_ms": 303.9332919943263,
+            "rps": 18.978699858424793
+          },
+          "list": {
+            "count": 400,
+            "p50_ms": 184.70329100091476,
+            "p95_ms": 222.18229199643247,
+            "rps": 75.91479943369917
+          },
+          "login": {
+            "count": 100,
+            "p50_ms": 294.07187499600695,
+            "p95_ms": 368.28895800135797,
+            "rps": 18.978699858424793
+          }
+        },
+        "requests": 600,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 100,
+          "list:200": 400,
+          "login:200": 100
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 5.8580215420006425,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 600,
+            "p50_ms": 219.806166998751,
+            "p95_ms": 414.8941669991473,
+            "rps": 102.4236588578824
+          },
+          "create": {
+            "count": 100,
+            "p50_ms": 259.4883330020821,
+            "p95_ms": 439.43720800598385,
+            "rps": 17.070609809647067
+          },
+          "list": {
+            "count": 400,
+            "p50_ms": 190.28241599880857,
+            "p95_ms": 332.2956249976414,
+            "rps": 68.28243923858827
+          },
+          "login": {
+            "count": 100,
+            "p50_ms": 303.80979199981084,
+            "p95_ms": 486.21400000411086,
+            "rps": 17.070609809647067
+          }
+        },
+        "requests": 600,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 100,
+          "list:200": 400,
+          "login:200": 100
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 21.698416291998,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 2400,
+            "p50_ms": 208.2830829967861,
+            "p95_ms": 393.2302500033984,
+            "rps": 110.6071506649579
+          },
+          "create": {
+            "count": 400,
+            "p50_ms": 245.9434170013992,
+            "p95_ms": 404.5674580047489,
+            "rps": 18.434525110826318
+          },
+          "list": {
+            "count": 1600,
+            "p50_ms": 187.24899999506306,
+            "p95_ms": 306.3645419970271,
+            "rps": 73.73810044330527
+          },
+          "login": {
+            "count": 400,
+            "p50_ms": 302.8452080034185,
+            "p95_ms": 427.67516700405395,
+            "rps": 18.434525110826318
+          }
+        },
+        "requests": 2400,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 400,
+          "list:200": 1600,
+          "login:200": 400
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 24.005367958001443,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 2400,
+            "p50_ms": 221.2336249940563,
+            "p95_ms": 405.45483300229535,
+            "rps": 99.97763850980816
+          },
+          "create": {
+            "count": 400,
+            "p50_ms": 278.62816699780524,
+            "p95_ms": 461.9677079972462,
+            "rps": 16.662939751634692
+          },
+          "list": {
+            "count": 1600,
+            "p50_ms": 200.43574999726843,
+            "p95_ms": 333.85466699837707,
+            "rps": 66.65175900653877
+          },
+          "login": {
+            "count": 400,
+            "p50_ms": 317.37120899924776,
+            "p95_ms": 490.2207080012886,
+            "rps": 16.662939751634692
+          }
+        },
+        "requests": 2400,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 400,
+          "list:200": 1600,
+          "login:200": 400
+        }
+      },
+      {
+        "concurrency": 24,
+        "elapsed_s": 22.336623082999722,
+        "errors": 0,
+        "metrics": {
+          "all": {
+            "count": 2400,
+            "p50_ms": 210.74004099500598,
+            "p95_ms": 383.64495799760334,
+            "rps": 107.44685940582605
+          },
+          "create": {
+            "count": 400,
+            "p50_ms": 255.83162499970058,
+            "p95_ms": 391.1129170010099,
+            "rps": 17.90780990097101
+          },
+          "list": {
+            "count": 1600,
+            "p50_ms": 192.58108299982268,
+            "p95_ms": 296.61487500561634,
+            "rps": 71.63123960388404
+          },
+          "login": {
+            "count": 400,
+            "p50_ms": 308.19387499650475,
+            "p95_ms": 414.18587499356363,
+            "rps": 17.90780990097101
+          }
+        },
+        "requests": 2400,
+        "scenario": "mixed",
+        "status_counts": {
+          "create:201": 400,
+          "list:200": 1600,
+          "login:200": 400
+        }
+      }
+    ],
+    "cprofile": {
+      "total_calls": 9083248,
+      "total_profile_s": 26.847536638000005,
+      "fastapi_get_dependant": {
+        "calls": 0,
+        "self_s": 0,
+        "cumulative_s": 0
+      },
+      "fastapi_analyze_param": {
+        "calls": 0,
+        "self_s": 0,
+        "cumulative_s": 0
+      },
+      "entries_list": {
+        "calls": 2400,
+        "self_s": 0.037513585,
+        "cumulative_s": 0.9174117340000001
+      },
+      "asyncpg_connect": {
+        "calls": 36,
+        "self_s": 8.4992e-05,
+        "cumulative_s": 0.005837914
+      },
+      "pool_ping": {
+        "calls": 1212,
+        "self_s": 0.001337828,
+        "cumulative_s": 0.001082292
+      },
+      "libraries": [
+        [
+          "~:0 <method 'poll' of 'select.epoll' objects>",
+          12226,
+          4.4504261210000005,
+          4.450432747000001
+        ],
+        [
+          "~:0 <method 'send' of '_socket.socket' objects>",
+          24722,
+          3.5418742470000004,
+          3.2816885300000003
+        ],
+        [
+          "~:0 <method 'acquire' of '_thread.lock' objects>",
+          31365,
+          1.457981411,
+          0.000206042
+        ],
+        [
+          "~:0 <built-in method _argon2_cffi_bindings._ffi.argon2_verify>",
+          216,
+          0.9531280440000001,
+          0.867632959
+        ],
+        [
+          "~:0 <method 'recv' of '_socket.socket' objects>",
+          19852,
+          0.7853540350000001,
+          0.7853540350000001
+        ],
+        [
+          "~:0 <method 'run' of '_contextvars.Context' objects>",
+          96951,
+          0.34037325900000004,
+          41.199587921
+        ],
+        [
+          "~:0 <method 'switch' of 'greenlet.greenlet' objects>",
+          16284,
+          0.30778998,
+          0.011629743000000001
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/fastapi/dependencies/utils.py:643 solve_dependencies",
+          44208,
+          0.29756091300000004,
+          6.433513116
+        ],
+        [
+          "/usr/local/lib/python3.14/asyncio/selector_events.py:1007 _read_ready__data_received",
+          14878,
+          0.28798662799999997,
+          1.386060176
+        ],
+        [
+          "~:0 <built-in method builtins.isinstance>",
+          673811,
+          0.26980123600000006,
+          0.285671513
+        ],
+        [
+          "/usr/local/lib/python3.14/threading.py:337 wait",
+          4466,
+          0.21848987300000003,
+          11.053383477
+        ],
+        [
+          "/usr/local/lib/python3.14/asyncio/events.py:92 _run",
+          87863,
+          0.21631509200000001,
+          377.13725460800003
+        ],
+        [
+          "~:0 <method 'get' of 'dict' objects>",
+          347808,
+          0.19824776300000002,
+          0.20259142400000002
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/sqlalchemy/sql/coercions.py:323 expect",
+          21480,
+          0.172755965,
+          0.37764258400000006
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/fastapi/middleware/asyncexitstack.py:15 __call__",
+          34391,
+          0.153754571,
+          178.74805936200002
+        ],
+        [
+          "~:0 <method 'write' of '_io.TextIOWrapper' objects>",
+          1218,
+          0.15113004200000002,
+          0.15113004200000002
+        ],
+        [
+          "~:0 <built-in method builtins.hasattr>",
+          123627,
+          0.14391372400000002,
+          0.14999041600000002
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/starlette/_exception_handler.py:31 wrapped_app",
+          68782,
+          0.139828639,
+          181.77782989
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:426 _get_statement",
+          8492,
+          0.13935386800000002,
+          0.728708534
+        ],
+        [
+          "~:0 <method 'fullmatch' of 're.Pattern' objects>",
+          39252,
+          0.13218285500000002,
+          0.13218285500000002
+        ],
+        [
+          "/usr/local/lib/python3.14/asyncio/base_events.py:458 create_future",
+          20617,
+          0.123592615,
+          0.12602627100000002
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/asyncpg/connection.py:1629 _check_open",
+          11548,
+          0.120891712,
+          0.126587756
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/fastapi/routing.py:145 app",
+          34392,
+          0.120048816,
+          10.222207324
+        ],
+        [
+          "/usr/local/lib/python3.14/site-packages/sqlalchemy/sql/cache_key.py:209 _generate_cache_key",
+          3034,
+          0.119214681,
+          0.28990715100000003
+        ],
+        [
+          "/usr/local/lib/python3.14/asyncio/events.py:41 __init__",
+          72524,
+          0.11885378,
+          0.13060208
+        ]
+      ],
+      "project": [
+        [
+          "auth/infrastructure/password_hasher.py:33 verify",
+          216,
+          0.001581296,
+          14.32834113
+        ],
+        [
+          "users/presentation/dependencies.py:47 get_current_user",
+          8301,
+          0.013137211,
+          3.561556197
+        ],
+        [
+          "users/infrastructure/repositories/user_repository.py:68 get",
+          8301,
+          0.047493663000000005,
+          3.542844433
+        ],
+        [
+          "entries/presentation/router.py:78 list_entries",
+          2400,
+          0.020217454000000003,
+          1.170977223
+        ],
+        [
+          "auth/presentation/router.py:54 login",
+          2658,
+          0.0056734820000000005,
+          1.002059523
+        ],
+        [
+          "entries/use_cases/journal.py:76 list",
+          2400,
+          0.022235218,
+          0.9908586580000001
+        ],
+        [
+          "auth/use_cases/login_user.py:44 execute",
+          2658,
+          0.007373968,
+          0.9764628980000001
+        ],
+        [
+          "entries/infrastructure/repositories.py:72 list",
+          2400,
+          0.037513585,
+          0.9174117340000001
+        ],
+        [
+          "main.py:100 log_requests",
+          3654,
+          0.012924866,
+          0.883420779
+        ],
+        [
+          "users/infrastructure/repositories/user_repository.py:125 get_credentials_by_email",
+          1792,
+          0.002607941,
+          0.621912718
+        ],
+        [
+          "entries/presentation/router.py:41 create_entry",
+          2000,
+          0.008044524,
+          0.565984002
+        ],
+        [
+          "entries/use_cases/journal.py:27 execute",
+          2000,
+          0.005917284,
+          0.521642528
+        ]
+      ]
+    },
+    "flamegraph": {
+      "all (": 2966,
+      "verify_secret (": 1696,
+      "get_dependant (": 0,
+      "connect (asyncpg/connection.py:": 0
+    }
+  }
+}

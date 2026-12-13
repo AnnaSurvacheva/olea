@@ -22,13 +22,15 @@ class InMemoryUserRepository(UserRepository):
         hashed_password: str,
         timezone: str,
         display_name: str | None = None,
+        locale: str = "en",
     ) -> User:
         new_id = max(self.users, default=0) + 1
         user = User(
             id=new_id,
             email=email,
-            display_name=None,
+            display_name=display_name,
             timezone=timezone,
+            locale=locale,
             created_at=datetime.now(UTC),
         )
         self.users[new_id] = user
@@ -71,3 +73,6 @@ class InMemoryUserRepository(UserRepository):
         if user_id not in self.users:
             raise UserNotFound(user_id)
         self.passwords[user_id] = hashed_password
+
+    async def lock_current_password(self, user_id: int, expected_hash: str) -> bool:
+        return user_id in self.users and self.passwords.get(user_id) == expected_hash

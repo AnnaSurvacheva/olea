@@ -22,8 +22,8 @@ class Logout:
         """Log out idempotently without revealing whether a token was known."""
         token_hash = self.refresh_token_service.hash_token(plain_refresh_token)
         try:
-            refresh_token = (
-                await self.refresh_token_repository.get_by_hash_for_update(token_hash)
+            refresh_token = await self.refresh_token_repository.get_by_hash_for_update(
+                token_hash
             )
             if refresh_token is not None:
                 await self.refresh_token_repository.revoke_family(

@@ -59,6 +59,7 @@ class NotificationEventModel(Base):
             "id",
             postgresql_where=text("status = 'pending'"),
         ),
+        Index("ix_notification_events_expires_at", "expires_at"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)

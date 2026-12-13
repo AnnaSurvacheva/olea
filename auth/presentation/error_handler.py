@@ -11,6 +11,7 @@ from auth.domain.exceptions import (
     InvalidRefreshToken,
     WeakPassword,
 )
+from core.http_exceptions import ERROR_CODE_HEADER
 
 
 def register_auth_error(app: FastAPI) -> None:
@@ -20,7 +21,11 @@ def register_auth_error(app: FastAPI) -> None:
     async def email_already_registered(
         request: Request, error: EmailAlreadyRegistered
     ) -> JSONResponse:
-        return JSONResponse(status_code=409, content={"detail": str(error)})
+        return JSONResponse(
+            status_code=409,
+            content={"detail": str(error)},
+            headers={ERROR_CODE_HEADER: "email_already_registered"},
+        )
 
     @app.exception_handler(WeakPassword)
     async def weak_password(
@@ -29,6 +34,7 @@ def register_auth_error(app: FastAPI) -> None:
     ) -> JSONResponse:
         return JSONResponse(
             status_code=422,
+            headers={ERROR_CODE_HEADER: "weak_password"},
             content={
                 "detail": [
                     {
@@ -62,7 +68,10 @@ def register_auth_error(app: FastAPI) -> None:
         return JSONResponse(
             status_code=401,
             content={"detail": str(error)},
-            headers={"WWW-Authenticate": "Bearer"},
+            headers={
+                "WWW-Authenticate": "Bearer",
+                ERROR_CODE_HEADER: "invalid_credentials",
+            },
         )
 
     @app.exception_handler(InvalidRefreshToken)
@@ -74,7 +83,10 @@ def register_auth_error(app: FastAPI) -> None:
         return JSONResponse(
             status_code=401,
             content={"detail": "Invalid refresh token"},
-            headers={"WWW-Authenticate": "Bearer"},
+            headers={
+                "WWW-Authenticate": "Bearer",
+                ERROR_CODE_HEADER: "invalid_refresh_token",
+            },
         )
 
     @app.exception_handler(InvalidPasswordResetToken)
@@ -85,5 +97,8 @@ def register_auth_error(app: FastAPI) -> None:
         return JSONResponse(
             status_code=401,
             content={"detail": "Invalid password reset token"},
-            headers={"WWW-Authenticate": "Bearer"},
+            headers={
+                "WWW-Authenticate": "Bearer",
+                ERROR_CODE_HEADER: "invalid_reset_token",
+            },
         )

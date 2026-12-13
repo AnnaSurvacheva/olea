@@ -14,7 +14,7 @@ from sqlalchemy.exc import TimeoutError as DatabaseTimeout
 
 from core.database import engine
 from core.settings import Settings, get_settings
-from infrastructure.redis.client import RedisClient, get_redis
+from infrastructure.redis.client import RedisClient, get_security_redis
 
 router = APIRouter(tags=["Health"])
 DependencyStatus = Literal["ok", "timeout", "unavailable"]
@@ -36,7 +36,8 @@ class ReadinessResponse(BaseModel):
 
 async def probe_postgres() -> bool:
     async with engine.connect() as connection:
-        return await connection.scalar(text("SELECT 1")) == 1
+        result: object = await connection.scalar(text("SELECT 1"))
+        return result == 1
 
 
 async def check_dependency(
@@ -61,12 +62,15 @@ async def healthcheck(response: Response) -> LivenessResponse:
 async def readiness(
     response: Response,
     settings: Annotated[Settings, Depends(get_settings)],
-    redis: Annotated[RedisClient, Depends(get_redis)],
+    redis: Annotated[RedisClient, Depends(get_security_redis)],
 ) -> ReadinessResponse:
     seconds = settings.readiness_timeout_seconds
+    redis_probe = (
+        redis.writable if settings.redis_security_url is not None else redis.ping
+    )
     postgres, redis_status = await asyncio.gather(
         check_dependency(probe_postgres, seconds),
-        check_dependency(redis.ping, seconds),
+        check_dependency(redis_probe, seconds),
     )
     ready = postgres == redis_status == "ok"
     response.status_code = 200 if ready else 503

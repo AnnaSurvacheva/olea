@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
+from fastapi import FastAPI
 from httpx import AsyncClient
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +13,12 @@ from auth.infrastructure.password_reset_token_service import (
 )
 from auth.infrastructure.refresh_token_service import OpaqueRefreshTokenService
 from core.settings import Settings
+from core.task_dispatcher import TaskDispatchUnavailable
+from infrastructure.tasks.email import (
+    acknowledge_reset_delivery,
+    issue_password_reset,
+    pending_password_resets,
+)
 from tests.auth.conftest import (
     TEST_PASSWORD,
     RecordingPasswordResetEmailSender,
@@ -135,6 +142,7 @@ async def test_login_has_same_error_for_unknown_email_and_bad_password(
         assert response.status_code == 401
         assert response.json() == {"detail": "Invalid email or password"}
         assert response.headers["www-authenticate"] == "Bearer"
+        assert response.headers["x-error-code"] == "invalid_credentials"
     assert await session.scalar(select(RefreshTokenModel.id).limit(1)) is None
 
 
@@ -168,6 +176,9 @@ async def test_refresh_rotates_tokens_and_replay_revokes_the_family(
     )
     assert old_replay.status_code == 401
     assert new_after_replay.status_code == 401
+    assert (
+        await client.get("/users/me", headers={"Authorization": f"Bearer {new_access}"})
+    ).status_code == 401
 
     records = (
         await session.scalars(
@@ -208,6 +219,11 @@ async def test_logout_revokes_refresh_token_and_is_idempotent(
     assert first.status_code == second.status_code == 200
     assert first.json() == second.json() == {"detail": "Logged out"}
     assert after_logout.status_code == 401
+    assert (
+        await client.get(
+            "/users/me", headers={"Authorization": f"Bearer {tokens['access_token']}"}
+        )
+    ).status_code == 401
 
 
 @pytest.mark.integration
@@ -284,10 +300,16 @@ async def test_password_reset_token_is_one_time_and_updates_password(
             "/auth/refresh", json={"refresh_token": tokens["refresh_token"]}
         )
         assert refresh.status_code == 401
+        assert (
+            await client.get(
+                "/users/me",
+                headers={"Authorization": f"Bearer {tokens['access_token']}"},
+            )
+        ).status_code == 401
 
 
 @pytest.mark.integration
-async def test_new_password_reset_request_invalidates_previous_token(
+async def test_prior_reset_link_remains_valid_until_a_password_is_changed(
     client: AsyncClient,
     make_user,
     reset_email_sender: RecordingPasswordResetEmailSender,
@@ -313,8 +335,42 @@ async def test_new_password_reset_request_invalidates_previous_token(
         json={"token": new_token, "new_password": "NewSecurePass2"},
     )
 
-    assert old_result.status_code == 401
-    assert new_result.status_code == 200
+    assert old_result.status_code == 200
+    assert new_result.status_code == 401
+
+
+@pytest.mark.integration
+async def test_reset_can_be_recovered_after_broker_outage(
+    client: AsyncClient,
+    auth_app: FastAPI,
+    auth_settings: Settings,
+    session: AsyncSession,
+    make_user,
+    frozen_time,
+) -> None:
+    start = datetime(2030, 1, 1, tzinfo=UTC)
+    frozen_time(start)
+    user = await make_user()
+    auth_app.state.task_dispatcher.dispatch.side_effect = TaskDispatchUnavailable
+
+    response = await client.post(
+        "/auth/password-reset/request", json={"email": user.email}
+    )
+    assert response.status_code == 202
+    assert "will be sent" in response.json()["detail"]
+    assert await pending_password_resets(session, auth_settings) == []
+
+    frozen_time(start + timedelta(seconds=31))
+    [(user_id, request_id, requested_at)] = await pending_password_resets(
+        session, auth_settings
+    )
+    assert requested_at == start
+    first = await issue_password_reset(session, auth_settings, user_id, request_id)
+    retry = await issue_password_reset(session, auth_settings, user_id, request_id)
+    assert first is not None and retry == first
+    assert len((await session.scalars(select(PasswordResetTokenModel))).all()) == 1
+    await acknowledge_reset_delivery(session, user_id, request_id)
+    assert await pending_password_resets(session, auth_settings) == []
 
 
 @pytest.mark.integration

@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from auth.domain.exceptions import EmailAlreadyRegistered
 from auth.domain.ports import PasswordHasher
 from auth.use_cases.register_user import RegisterUser
+from observability.metrics import REGISTRY
 from users.domain.entities.user import User
 from users.domain.repositories import UserChanges, UserRepository
 from users.infrastructure.repositories.user_repository import SqlAlchemyUserRepository
@@ -24,6 +25,7 @@ class FakeUserRepository(UserRepository):
         hashed_password: str,
         timezone: str,
         display_name: str | None = None,
+        locale: str = "en",
     ) -> User:
         async with self._lock:
             if email in self.users:
@@ -34,6 +36,7 @@ class FakeUserRepository(UserRepository):
                 email=email,
                 display_name=display_name,
                 timezone=timezone,
+                locale=locale,
                 created_at=datetime.now(UTC),
             )
             self.users[email] = user
@@ -53,6 +56,9 @@ class FakeUserRepository(UserRepository):
         raise NotImplementedError
 
     async def get_credentials_by_email(self, email: str) -> None:
+        raise NotImplementedError
+
+    async def lock_current_password(self, user_id: int, expected_hash: str) -> bool:
         raise NotImplementedError
 
     async def update_password_hash(
@@ -100,6 +106,27 @@ async def test_register_normalizes_email_hashes_password_and_uses_utc_default() 
     assert password_hasher.passwords_hashed == ["ValidPass1"]
     assert not hasattr(user, "password")
     assert not hasattr(user, "hashed_password")
+
+
+async def test_registration_preserves_selected_locale() -> None:
+    use_case = RegisterUser(FakeUserRepository(), FakePasswordHasher())
+
+    user = await use_case.execute("reader@example.com", "ValidPass1", locale="ru")
+
+    assert user.locale == "ru"
+
+
+async def test_registration_counts_only_created_accounts() -> None:
+    use_case = RegisterUser(FakeUserRepository(), FakePasswordHasher())
+    sample = "olea_registrations_total"
+    before = REGISTRY.get_sample_value(sample)
+
+    await use_case.execute("reader@example.com", "ValidPass1")
+    with pytest.raises(EmailAlreadyRegistered):
+        await use_case.execute("reader@example.com", "ValidPass1")
+
+    assert before is not None
+    assert REGISTRY.get_sample_value(sample) == before + 1
 
 
 @pytest.mark.asyncio

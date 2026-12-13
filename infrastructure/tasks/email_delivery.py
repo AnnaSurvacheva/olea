@@ -15,6 +15,7 @@ from core.email import (
 from core.settings import Settings
 from infrastructure.redis.client import create_redis_client
 from infrastructure.smtp import SmtpEmailSender, StubEmailSender
+from observability.metrics import EMAIL_DELIVERIES
 
 type SendResult = EmailDelivery | Literal["skipped", "duplicate", "redis_unavailable"]
 
@@ -34,7 +35,13 @@ async def send_email(
         if settings.email_delivery == "smtp"
         else StubEmailSender()
     )
-    return await asyncio.to_thread(sender.send, recipient, content)
+    try:
+        result = await asyncio.to_thread(sender.send, recipient, content)
+    except TemporaryEmailError:
+        EMAIL_DELIVERIES.labels(result="temporary_error").inc()
+        raise
+    EMAIL_DELIVERIES.labels(result=result).inc()
+    return result
 
 
 async def claim_delivery(
@@ -42,17 +49,23 @@ async def claim_delivery(
     key: str,
     ttl_seconds: int,
     send: Callable[[], Awaitable[SendResult]],
+    *,
+    release_after_send: bool = False,
 ) -> SendResult:
     owner = uuid4().hex
-    async with create_redis_client(settings) as redis:
+    async with create_redis_client(settings, security=True) as redis:
         try:
             if not await redis.set(key, owner, nx=True, ex=ttl_seconds):
                 return "duplicate"
         except RedisError:
             return "redis_unavailable"
+        release = release_after_send
         try:
             return await send()
         except TemporaryEmailError:
-            with suppress(RedisError):
-                await redis.eval(_RELEASE, 1, key, owner)
+            release = True
             raise
+        finally:
+            if release:
+                with suppress(RedisError):
+                    await redis.eval(_RELEASE, 1, key, owner)

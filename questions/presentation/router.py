@@ -46,6 +46,7 @@ async def create_question(
         created_question = await use_case.execute(
             question.question,
             question.for_day,
+            question.translations,
         )
     except QuestionDateAlreadyTaken as error:
         raise HTTPException(
@@ -84,6 +85,7 @@ async def get_today_question(
     repository = SqlAlchemyQuestionRepository(session)
     day = local_day(now, user.timezone)
     revision = await repository.get_day_cache_revision(day)
+    await session.rollback()
     midnight = datetime.combine(
         day + timedelta(days=1), time.min, tzinfo=ZoneInfo(user.timezone)
     )

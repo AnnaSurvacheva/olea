@@ -6,6 +6,10 @@ type Platform = Literal["ios"]
 type PushEnvironment = Literal["sandbox", "production"]
 
 
+class DeviceAlreadyRegistered(Exception):
+    """The push token already belongs to another account."""
+
+
 class PushResult(StrEnum):
     DELIVERED = "delivered"
     INVALID_TOKEN = "invalid_token"

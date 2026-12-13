@@ -1,5 +1,8 @@
 import logging.config
+from contextvars import ContextVar
 from pathlib import Path
+
+request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
 
 
 def setup_logger(level: str = "INFO", *, write_file: bool = True) -> None:

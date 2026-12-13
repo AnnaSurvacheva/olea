@@ -145,16 +145,24 @@ async def test_headers_cover_success_validation_and_unhandled_errors(
     assert "server" not in response.headers
     assert "x-powered-by" not in response.headers
     assert "strict-transport-security" not in response.headers
+    assert len(response.headers["x-request-id"]) == 32
+    assert response.headers.get("x-error-code") == {
+        404: "not_found",
+        422: "invalid_request",
+        500: "internal_error",
+    }.get(expected)
 
 
 async def test_production_enables_hsts() -> None:
     app = create_app(
         security_settings(
             environment="production",
+            cors_allowed_origins=["https://app.example"],
             jwt_secret_key=SecretStr("0b76c39d82f451a7e6ab35d982f1cd8af94c2d0a"),
             password_reset_url="https://app.example/reset",
             email_delivery="smtp",
             smtp_host="smtp.example",
+            smtp_starttls=True,
             smtp_from_email="no-reply@example.com",
         )
     )

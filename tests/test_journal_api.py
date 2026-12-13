@@ -7,7 +7,8 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy import event, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from auth.infrastructure.jwt_service import JwtTokenService
+from auth.infrastructure.password_hasher import Argon2PasswordHasher
+from auth.presentation.rate_limit import get_rate_limiter
 from core.database import get_session
 from core.dates import utc_now
 from core.settings import get_settings
@@ -15,6 +16,11 @@ from entries.infrastructure.models import EntryModel, EntryRequestModel
 from main import create_app
 from mood.infrastructure.models import MoodLogModel
 from questions.infrastructure.models import QuestionModel
+from tests.auth.conftest import (
+    TEST_PASSWORD,
+    authenticated_headers,
+    unlimited_rate_limiter,
+)
 from users.infrastructure.models import UsersModel
 
 START = datetime(2030, 7, 15, 5, tzinfo=UTC)
@@ -28,14 +34,19 @@ async def journal_api(
 ) -> AsyncIterator[
     tuple[AsyncClient, dict[str, str], dict[str, str], Callable[[datetime], None]]
 ]:
-    owner = UsersModel(email="owner@example.com", role="user", timezone="Asia/Tokyo")
+    hasher = Argon2PasswordHasher(time_cost=1, memory_cost=8192, parallelism=1)
+    owner = UsersModel(
+        email="owner@example.com",
+        role="user",
+        timezone="Asia/Tokyo",
+        hashed_password=hasher.hash(TEST_PASSWORD),
+    )
     other = UsersModel(email="other@example.com", role="user", timezone="UTC")
     session.add_all([owner, other])
     await session.commit()
 
     settings = get_settings()
     app = create_app(settings)
-    token_service = JwtTokenService(settings)
     sessions = async_sessionmaker(session.bind, expire_on_commit=False)
     now = START
 
@@ -47,15 +58,16 @@ async def journal_api(
         async with sessions() as scoped_session:
             yield scoped_session
 
-    def auth(user: UsersModel) -> dict[str, str]:
-        return {"Authorization": f"Bearer {token_service.issue_access(user.id)}"}
+    owner_headers = await authenticated_headers(session, settings, owner)
+    other_headers = await authenticated_headers(session, settings, other)
 
     app.dependency_overrides[get_session] = request_session
+    app.dependency_overrides[get_rate_limiter] = unlimited_rate_limiter
     app.dependency_overrides[utc_now] = lambda: now
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://test"
     ) as client:
-        yield client, auth(owner), auth(other), set_time
+        yield client, owner_headers, other_headers, set_time
 
 
 @pytest.fixture
@@ -409,6 +421,123 @@ async def test_delete_account_cascades_to_private_journal_data(
         assert (
             await client.post("/mood", headers=headers, json={"score": 4})
         ).status_code == 201
-    assert (await client.delete("/users/me", headers=owner)).status_code == 204
+    assert (
+        await client.request(
+            "DELETE", "/users/me", headers=owner, json={"password": TEST_PASSWORD}
+        )
+    ).status_code == 204
     for model in (EntryModel, EntryRequestModel, MoodLogModel):
         assert await session.scalar(select(func.count()).select_from(model)) == 1
+
+
+@pytest.mark.integration
+async def test_deleted_entry_is_not_resurrected_by_idempotent_retry(
+    journal_api, daily_questions, session: AsyncSession
+) -> None:
+    client, owner, _, _ = journal_api
+    headers = {**owner, "Idempotency-Key": "deleted-reflection"}
+    body = {"text": "A reflection to delete"}
+    saved = await client.post("/entries", headers=headers, json=body)
+    assert saved.status_code == 201
+    assert (
+        await client.delete(f"/entries/{saved.json()['id']}", headers=owner)
+    ).status_code == 204
+
+    replay = await client.post("/entries", headers=headers, json=body)
+    assert replay.status_code == 404
+    record = await session.scalar(select(EntryRequestModel))
+    assert record is not None and record.entry_id is None
+    assert await session.scalar(select(func.count()).select_from(EntryModel)) == 0
+
+
+@pytest.mark.integration
+async def test_progress_aggregates_dates_without_reading_another_users_journal(
+    journal_api, daily_questions
+) -> None:
+    client, owner, other, set_time = journal_api
+    first_question, second_question = daily_questions
+    first = await client.post(
+        "/entries", headers=owner, json={"text": "Before midnight"}
+    )
+    assert first.status_code == 201
+    set_time(datetime(2030, 7, 15, 15, tzinfo=UTC))
+    second = await client.post(
+        "/entries", headers=owner, json={"text": "After midnight"}
+    )
+    assert second.status_code == 201
+    assert (
+        await client.post("/entries", headers=other, json={"text": "Separate journal"})
+    ).status_code == 201
+    for score in (2, 4):
+        assert (
+            await client.post("/mood", headers=owner, json={"score": score})
+        ).status_code == 201
+    assert (
+        await client.post("/mood", headers=other, json={"score": 5})
+    ).status_code == 201
+
+    period = {"start_date": FIRST_DAY.isoformat(), "end_date": SECOND_DAY.isoformat()}
+    calendar = await client.get("/entries/calendar", headers=owner, params=period)
+    assert calendar.json() == {FIRST_DAY.isoformat(): 1, SECOND_DAY.isoformat(): 1}
+    assert calendar.headers["cache-control"] == "no-store"
+    filtered = await client.get(
+        "/entries",
+        headers=owner,
+        params={
+            **period,
+            "end_date": FIRST_DAY.isoformat(),
+            "question_id": first_question.id,
+        },
+    )
+    assert [entry["id"] for entry in filtered.json()["items"]] == [first.json()["id"]]
+    mismatch = await client.get(
+        "/entries",
+        headers=owner,
+        params={
+            **period,
+            "end_date": FIRST_DAY.isoformat(),
+            "question_id": second_question.id,
+        },
+    )
+    assert mismatch.json()["items"] == []
+    timeline = await client.get("/mood/timeline", headers=owner, params=period)
+    assert timeline.json() == {SECOND_DAY.isoformat(): {"sum": 6, "count": 2}}
+    assert timeline.headers["cache-control"] == "no-store"
+    assert (
+        await client.get(
+            "/entries/calendar",
+            headers=owner,
+            params={**period, "end_date": "2032-01-01"},
+        )
+    ).status_code == 422
+
+
+@pytest.mark.integration
+async def test_create_checks_the_expected_prompt_and_updates_reject_stale_versions(
+    journal_api, daily_questions
+) -> None:
+    client, owner, _, set_time = journal_api
+    first, second = daily_questions
+    headers = {**owner, "Idempotency-Key": "prompt-version"}
+    old_body = {"text": "Original", "expected_question_id": first.id}
+    set_time(datetime(2030, 7, 15, 15, tzinfo=UTC))
+    changed = await client.post("/entries", headers=headers, json=old_body)
+    assert changed.status_code == 409
+    body = {**old_body, "expected_question_id": second.id}
+    created = await client.post("/entries", headers=headers, json=body)
+    assert created.status_code == 201
+    assert (
+        await client.post("/entries", headers=headers, json=old_body)
+    ).status_code == 422
+    saved = created.json()
+    path = f"/entries/{saved['id']}"
+    version = {"expected_updated_at": saved["updated_at"]}
+    first_edit = await client.patch(
+        path, headers=owner, json={**version, "text": "Mine"}
+    )
+    assert first_edit.status_code == 200
+    stale_edit = await client.patch(
+        path, headers=owner, json={**version, "text": "Stale"}
+    )
+    assert stale_edit.status_code == 409
+    assert (await client.get(path, headers=owner)).json()["text"] == "Mine"

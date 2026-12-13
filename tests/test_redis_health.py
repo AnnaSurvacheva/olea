@@ -12,17 +12,18 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr, ValidationError
 from redis.asyncio import Redis
 from redis.exceptions import ConnectionError as RedisConnectionError
+from redis.exceptions import OutOfMemoryError
 from redis.exceptions import TimeoutError as RedisTimeoutError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from auth.infrastructure.jwt_service import JwtTokenService
 from core import health
 from core.database import get_session
 from core.settings import Settings
 from infrastructure.redis import client as redis_client
 from infrastructure.redis.client import RedisClient, create_redis_client
 from main import create_app
+from tests.auth.conftest import authenticated_headers
 from users.infrastructure.models import UsersModel
 
 
@@ -169,6 +170,32 @@ async def test_readiness_bounds_both_probes_without_waiting_sequentially(
     assert response.json()["checks"] == {"postgres": "timeout", "redis": "timeout"}
 
 
+async def test_readiness_ignores_optional_cache_and_rejects_read_only_security_redis(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cache = mock_redis()
+    secure_raw = mock_redis()
+    cache.ping.side_effect = RedisConnectionError
+    secure_raw.set.return_value = True
+    monkeypatch.setattr(
+        "main.create_redis_client",
+        lambda _, security=False: secure_raw if security else cache,
+    )
+    monkeypatch.setattr(health, "probe_postgres", AsyncMock(return_value=True))
+    app = create_app(settings(redis_security_url=SecretStr("redis://localhost:6379/3")))
+
+    async with (
+        app.router.lifespan_context(app),
+        AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http,
+    ):
+        assert (await http.get("/readyz")).status_code == 200
+        secure_raw.set.side_effect = OutOfMemoryError
+        assert (await http.get("/readyz")).status_code == 503
+        cache.ping.assert_not_awaited()
+    cache.aclose.assert_awaited_once()
+    secure_raw.aclose.assert_awaited_once()
+
+
 @pytest.mark.parametrize("failure", [RedisConnectionError, RedisTimeoutError])
 async def test_cache_circuit_skips_attempts_and_probes_once_after_pause(
     monkeypatch: pytest.MonkeyPatch,
@@ -305,8 +332,7 @@ async def test_redis_failure_keeps_profile_and_entries_available_with_live_db(
     monkeypatch.setattr(health, "probe_postgres", postgres)
     app = create_app(app_settings)
     app.dependency_overrides[get_session] = request_session
-    token = JwtTokenService(app_settings).issue_access(user.id)
-    headers = {"Authorization": f"Bearer {token}"}
+    headers = await authenticated_headers(session, app_settings, user)
 
     with caplog.at_level(logging.WARNING):
         async with (

@@ -1,0 +1,2 @@
+{"received_utc": "2026-12-07T07:36:47.744257+00:00", "type": "event", "event_id": "4208e6e4b06b4212917157abacd44346", "service": "api", "exceptions": ["SentryApiSmokeError"]}
+{"received_utc": "2026-12-07T07:36:48.793438+00:00", "type": "event", "event_id": "4ee1a6515490469bad7ae8d1fe3adc66", "service": "worker", "exceptions": ["SentryWorkerSmokeError"]}

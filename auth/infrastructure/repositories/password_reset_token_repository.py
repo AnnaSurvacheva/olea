@@ -2,6 +2,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import func, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from auth.domain.entities.password_reset_token import PasswordResetToken
@@ -31,22 +32,12 @@ class SqlAlchemyPasswordResetTokenRepository(PasswordResetTokenRepository):
         user_id: int,
         token_hash: str,
         expires_at: datetime,
-        now: datetime,
     ) -> None:
-        # Serialize simultaneous requests for one account before invalidating
-        # earlier links, including the first request when there are no tokens.
-        await self.session.scalar(
-            select(UsersModel.id).where(UsersModel.id == user_id).with_for_update()
+        await self.session.execute(
+            insert(PasswordResetTokenModel)
+            .values(user_id=user_id, token_hash=token_hash, expires_at=expires_at)
+            .on_conflict_do_nothing(index_elements=[PasswordResetTokenModel.token_hash])
         )
-        await self._invalidate(user_id, now)
-        self.session.add(
-            PasswordResetTokenModel(
-                user_id=user_id,
-                token_hash=token_hash,
-                expires_at=expires_at,
-            )
-        )
-        await self.session.flush()
 
     async def begin_request(
         self, user_id: int, request_id: UUID, now: datetime
@@ -59,10 +50,7 @@ class SqlAlchemyPasswordResetTokenRepository(PasswordResetTokenRepository):
             )
             .returning(UsersModel.id)
         )
-        if updated is None:
-            return False
-        await self._invalidate(user_id, now)
-        return True
+        return updated is not None
 
     async def _invalidate(self, user_id: int, now: datetime) -> None:
         await self.session.execute(
@@ -73,6 +61,14 @@ class SqlAlchemyPasswordResetTokenRepository(PasswordResetTokenRepository):
             )
             .values(consumed_at=now)
         )
+
+    async def get_by_hash(self, token_hash: str) -> PasswordResetToken | None:
+        model = await self.session.scalar(
+            select(PasswordResetTokenModel).where(
+                PasswordResetTokenModel.token_hash == token_hash
+            )
+        )
+        return self._to_entity(model) if model is not None else None
 
     async def get_by_hash_for_update(
         self,
@@ -108,6 +104,15 @@ class SqlAlchemyPasswordResetTokenRepository(PasswordResetTokenRepository):
                 PasswordResetTokenModel.expires_at > now,
             )
             .values(consumed_at=func.coalesce(PasswordResetTokenModel.consumed_at, now))
-            .returning(PasswordResetTokenModel.id)
+            .returning(PasswordResetTokenModel.user_id)
         )
-        return (await self.session.scalar(statement)) is not None
+        user_id = await self.session.scalar(statement)
+        if user_id is None:
+            return False
+        await self._invalidate(user_id, now)
+        await self.session.execute(
+            update(UsersModel)
+            .where(UsersModel.id == user_id)
+            .values(password_reset_requested_at=None, password_reset_request_id=None)
+        )
+        return True

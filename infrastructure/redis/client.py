@@ -4,6 +4,7 @@ import logging
 from collections.abc import Awaitable, Callable
 from time import monotonic
 from typing import cast
+from uuid import uuid4
 
 from fastapi import Request
 from redis.asyncio import ConnectionPool, Redis
@@ -11,15 +12,16 @@ from redis.asyncio.retry import Retry
 from redis.backoff import NoBackoff
 from redis.exceptions import RedisError
 
-from core.cache import CacheUnavailable
+from core.cache import PREFIX, CacheUnavailable
 from core.settings import Settings
 
 logger = logging.getLogger(__name__)
 
 
-def create_redis_client(settings: Settings) -> Redis:
+def create_redis_client(settings: Settings, *, security: bool = False) -> Redis:
+    url = settings.redis_security_url if security else None
     pool = ConnectionPool.from_url(
-        settings.redis_url.get_secret_value(),
+        (url or settings.redis_url).get_secret_value(),
         max_connections=settings.redis_max_connections,
         socket_timeout=settings.redis_socket_timeout,
         socket_connect_timeout=settings.redis_socket_connect_timeout,
@@ -45,6 +47,11 @@ class RedisClient:
     async def ping(self) -> bool:
         # Readiness bypasses the cache breaker so recovery is observed immediately.
         return bool(await self._client.ping())
+
+    async def writable(self) -> bool:
+        return bool(
+            await self._client.set(f"{PREFIX}:probe:{uuid4().hex}", "1", ex=5, nx=True)
+        )
 
     async def get_cached(self, key: str) -> str | None:
         """Treat a failed lookup as a miss so callers can read from PostgreSQL."""
@@ -93,3 +100,7 @@ class RedisClient:
 
 async def get_redis(request: Request) -> RedisClient:
     return cast(RedisClient, request.app.state.redis)
+
+
+async def get_security_redis(request: Request) -> RedisClient:
+    return cast(RedisClient, request.app.state.security_redis)

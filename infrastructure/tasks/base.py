@@ -9,7 +9,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.exc import TimeoutError as DatabaseTimeoutError
 
 
-class ReliableTask(Task):
+class ReliableTask(Task):  # type: ignore[misc]
     # Transient infrastructure failures get up to three retries. The cap keeps
     # these retries well inside the Redis visibility window.
     autoretry_for = (

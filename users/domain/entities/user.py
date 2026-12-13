@@ -13,3 +13,4 @@ class User:
     role: str = "user"
     profile_cache_version: UUID | None = None
     mood_cache_version: UUID | None = None
+    locale: str = "en"

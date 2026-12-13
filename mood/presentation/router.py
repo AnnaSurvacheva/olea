@@ -2,6 +2,7 @@ from datetime import date, datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from core.cache import PREFIX, Cache
@@ -32,16 +33,33 @@ CurrentTime = Annotated[datetime, Depends(utc_now)]
 MoodLogId = Annotated[int, Path(ge=1, le=2**31 - 1)]
 
 
+class MoodDayTotals(BaseModel):
+    sum: int
+    count: int
+
+
+@router.get("/timeline")
+async def mood_timeline(
+    start_date: date, end_date: date, user: CurrentUser, session: Session
+) -> dict[date, MoodDayTotals]:
+    try:
+        AggregateMood.validate_period(start_date, end_date)
+    except InvalidMoodPeriod as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    data = await SqlAlchemyMoodRepository(session).sum_by_day(
+        user.id, start_date, end_date
+    )
+    return {day: MoodDayTotals(sum=total, count=count) for day, total, count in data}
+
+
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def create_mood(
     body: CreateMoodLog, user: CurrentUser, session: Session, now: CurrentTime
 ) -> MoodResponse:
     log = await TrackMood(SqlAlchemyMoodRepository(session)).create(
-        user.id, user.timezone, body.score, now
+        user.id, user.timezone, body.score, now, commit=session.commit
     )
-    result = MoodResponse.model_validate(log)
-    await session.commit()
-    return result
+    return MoodResponse.model_validate(log)
 
 
 @router.get("")
@@ -87,6 +105,7 @@ async def aggregate_mood(
     version = user.mood_cache_version
     if version is None:
         return await load()
+    await session.rollback()
     return await cache.get_or_load(
         f"{PREFIX}:user:{user.id}:mood:{version.hex}:{start_date}:{end_date}",
         load,

@@ -28,7 +28,16 @@ async def test_profile_rejects_missing_bearer_and_valid_token_for_removed_user(
     token = await _get_access_token(client, user.email)
     headers = {"Authorization": f"Bearer {token}"}
     assert (await client.get("/users/me", headers=headers)).status_code == 200
-    assert (await client.delete("/users/me", headers=headers)).status_code == 204
+    assert (await client.delete("/users/me", headers=headers)).status_code == 422
+    wrong_password = await client.request(
+        "DELETE", "/users/me", headers=headers, json={"password": "OtherPassword2"}
+    )
+    assert wrong_password.status_code == 403
+    assert (await client.get("/users/me", headers=headers)).status_code == 200
+    confirmed = await client.request(
+        "DELETE", "/users/me", headers=headers, json={"password": TEST_PASSWORD}
+    )
+    assert confirmed.status_code == 204
 
     removed = await client.get("/users/me", headers=headers)
     assert anonymous.status_code == removed.status_code == 401

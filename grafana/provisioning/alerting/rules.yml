@@ -1,0 +1,249 @@
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: Olea alerts
+    folder: Olea
+    interval: 30s
+    rules:
+      - uid: olea-http-5xx
+        title: API 5xx share above 5%
+        condition: B
+        for: 30s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: More than 5% of API requests returned 5xx over the last five minutes.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: &five_minutes {from: 300, to: 0}
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: >-
+                100 * (sum by (environment) (rate(olea_http_requests_total{job="api",status=~"5.."}[5m]))
+                or 0 * sum by (environment) (rate(olea_http_requests_total{job="api"}[5m])))
+                / clamp_min(sum by (environment) (rate(olea_http_requests_total{job="api"}[5m])), 1e-9)
+          - &threshold
+            refId: B
+            datasourceUid: __expr__
+            relativeTimeRange: {from: 0, to: 0}
+            model: &threshold_model
+              refId: B
+              type: threshold
+              expression: A
+              datasource: {type: __expr__, uid: __expr__}
+              conditions:
+                - &threshold_condition
+                  evaluator: {type: gt, params: [5]}
+                  operator: {type: and}
+                  query: {params: [B]}
+                  reducer: {type: last, params: []}
+                  type: query
+
+      - uid: olea-http-p95
+        title: API p95 above 500 ms
+        condition: B
+        for: 30s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: A route's estimated p95 response time is above 500 ms over the last five minutes.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: >-
+                histogram_quantile(0.95, sum by (environment, handler, le)
+                (rate(olea_http_request_duration_seconds_bucket{job="api"}[5m])))
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [0.5]}
+
+      - uid: olea-celery-queue-growth
+        title: Celery queue grew by more than 10 messages
+        condition: B
+        for: 30s
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: A Celery queue gained more than ten pending messages over the last five minutes.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: delta(olea_celery_queue_messages{job="celery"}[5m])
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [10]}
+
+      - uid: olea-prometheus-target-down
+        title: Prometheus scrape target down
+        condition: B
+        for: 30s
+        noDataState: Alerting
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: Prometheus could not scrape a configured API or exporter target.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: up{job=~"api|celery|postgres|redis"}
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: lt, params: [1]}
+
+      - uid: olea-beat-heartbeat-stale
+        title: No completed Celery schedule heartbeat
+        condition: B
+        for: 10m
+        noDataState: Alerting
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: No scheduled heartbeat completed within ten minutes.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: time() - (max(olea_celery_beat_last_completed_timestamp_seconds{job="celery"}) or vector(0))
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [600]}
+
+      - uid: olea-redis-unavailable
+        title: Redis exporter cannot reach a configured instance
+        condition: B
+        for: 1m
+        noDataState: Alerting
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: Redis failed its instance probe while Prometheus could reach the exporter.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: redis_up{job="redis"}
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: lt, params: [1]}
+
+      - uid: olea-offsite-backup-stale
+        title: No recent off-site database backup
+        condition: B
+        for: 5m
+        noDataState: Alerting
+        execErrState: Error
+        labels: {severity: critical}
+        annotations:
+          summary: No successful encrypted off-site upload has been recorded in the last 30 hours.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: time() - olea_backup_offsite_last_success_timestamp_seconds{job="celery"}
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [108000]}
+
+      - uid: olea-password-reset-backlog
+        title: Password reset delivery is delayed
+        condition: B
+        for: 1m
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: A dispatchable password reset request has been pending for more than three minutes.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: olea_password_reset_oldest_pending_seconds{job="celery"}
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [180]}
+
+      - uid: olea-redis-critical-memory
+        title: A durable Redis instance is approaching its memory limit
+        condition: B
+        for: 2m
+        noDataState: OK
+        execErrState: Error
+        labels: {severity: warning}
+        annotations:
+          summary: Redis queue or authentication state exceeds 80% of its configured memory ceiling.
+        data:
+          - refId: A
+            datasourceUid: olea-prometheus
+            relativeTimeRange: *five_minutes
+            model:
+              refId: A
+              instant: true
+              range: false
+              expr: >-
+                redis_memory_used_bytes{job="redis",instance=~"redis://redis(-security)?:6379"}
+                / clamp_min(redis_memory_max_bytes{job="redis",instance=~"redis://redis(-security)?:6379"}, 1)
+          - <<: *threshold
+            model:
+              <<: *threshold_model
+              conditions:
+                - <<: *threshold_condition
+                  evaluator: {type: gt, params: [0.8]}

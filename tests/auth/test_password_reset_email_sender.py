@@ -123,3 +123,31 @@ def test_smtp_distinguishes_rejection_from_unknown_delivery(
         assert "secret" not in str(exc.value)
     else:
         assert sender.send("reader@example.com", content) == expected
+
+
+@pytest.mark.parametrize(
+    ("context", "subject", "body"),
+    [
+        (
+            WelcomeContext("Анна", "https://app.example", "ru"),
+            "Добро пожаловать в Olea",
+            "Добро пожаловать, Анна",
+        ),
+        (
+            PasswordResetContext("https://app.example/reset", 15, "ru"),
+            "Сброс пароля Olea",
+            "15 мин.",
+        ),
+        (
+            ReminderContext("Что сегодня было важным?", "https://app.example", "ru"),
+            "Ежедневное напоминание Olea",
+            "Что сегодня было важным?",
+        ),
+    ],
+)
+def test_russian_email_copy(context, subject: str, body: str) -> None:
+    mail = render_email(context)
+    assert mail.subject == subject
+    assert '<html lang="ru">' in mail.html
+    assert body in mail.text and body in mail.html
+    assert context.url in mail.text and context.url in mail.html

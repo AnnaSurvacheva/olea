@@ -7,7 +7,9 @@ from questions.domain.entities.question import Question
 
 
 class QuestionRepository(Protocol):
-    async def create(self, question: str, for_day: date) -> Question:
+    async def create(
+        self, question: str, for_day: date, translations: dict[str, str] | None = None
+    ) -> Question:
         """Save and return a question assigned to ``for_day``."""
         ...
 

@@ -74,6 +74,15 @@ async def test_find_by_hash_locks_row_until_transaction_ends(
             await other_session.scalar(statement)
         await other_session.rollback()
 
+        account_lock = (
+            select(UsersModel.id)
+            .where(UsersModel.id == user_id)
+            .with_for_update(nowait=True, key_share=True)
+        )
+        with pytest.raises(DBAPIError):
+            await other_session.scalar(account_lock)
+        await other_session.rollback()
+
         await session.commit()
         assert await other_session.scalar(statement) is not None
         await other_session.rollback()
@@ -91,14 +100,20 @@ async def test_revoke_token_and_revoke_family(session: AsyncSession) -> None:
 
     assert await repository.revoke(token_to_revoke.token_hash) is True
     assert await repository.revoke(token_to_revoke.token_hash) is False
-    assert await repository.update_replaced_by(
-        token_to_revoke.jti,
-        family_token.jti,
-    ) is True
-    assert await repository.update_replaced_by(
-        token_to_revoke.jti,
-        family_token.jti,
-    ) is False
+    assert (
+        await repository.update_replaced_by(
+            token_to_revoke.jti,
+            family_token.jti,
+        )
+        is True
+    )
+    assert (
+        await repository.update_replaced_by(
+            token_to_revoke.jti,
+            family_token.jti,
+        )
+        is False
+    )
     assert await repository.revoke_family(family_id) == 1
 
     revoked_token = await session.scalar(

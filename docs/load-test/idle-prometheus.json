@@ -1,0 +1,862 @@
+{
+  "start": "2026-12-07T07:02:45Z",
+  "end": "2026-12-07T07:03:00Z",
+  "step_seconds": 15,
+  "metrics": {
+    "up": {
+      "expression": "up{environment=\"loadtest\"}",
+      "series": [
+        {
+          "metric": {
+            "__name__": "up",
+            "environment": "loadtest",
+            "instance": "app:8000",
+            "job": "api"
+          },
+          "values": [
+            [
+              1796626965,
+              "1"
+            ],
+            [
+              1796626980,
+              "1"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "up",
+            "environment": "loadtest",
+            "instance": "celery_exporter:9808",
+            "job": "celery"
+          },
+          "values": [
+            [
+              1796626965,
+              "1"
+            ],
+            [
+              1796626980,
+              "1"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "up",
+            "environment": "loadtest",
+            "instance": "postgres_exporter:9187",
+            "job": "postgres"
+          },
+          "values": [
+            [
+              1796626965,
+              "1"
+            ],
+            [
+              1796626980,
+              "1"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "up",
+            "environment": "loadtest",
+            "instance": "redis_exporter:9121",
+            "job": "redis"
+          },
+          "values": [
+            [
+              1796626965,
+              "1"
+            ],
+            [
+              1796626980,
+              "1"
+            ]
+          ]
+        }
+      ]
+    },
+    "rps": {
+      "expression": "sum(rate(olea_http_requests_total{job=\"api\",environment=\"loadtest\"}[45s]))",
+      "series": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    "rps_by_route": {
+      "expression": "sum by (handler,method)(rate(olea_http_requests_total{job=\"api\",environment=\"loadtest\"}[45s]))",
+      "series": [
+        {
+          "metric": {
+            "handler": "/auth/login",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/auth/register",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/entries",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/entries",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/mood",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/questions/today",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/users/me",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    "http_5xx_rps": {
+      "expression": "sum(rate(olea_http_requests_total{job=\"api\",environment=\"loadtest\",status=~\"5..\"}[45s])) or 0 * sum(rate(olea_http_requests_total{job=\"api\",environment=\"loadtest\"}[45s]))",
+      "series": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    "http_429_rps": {
+      "expression": "sum(rate(olea_http_requests_total{job=\"api\",environment=\"loadtest\",status=\"429\"}[45s])) or 0 * sum(rate(olea_http_requests_total{job=\"api\",environment=\"loadtest\"}[45s]))",
+      "series": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    "api_in_progress": {
+      "expression": "sum(olea_http_requests_in_progress{job=\"api\",environment=\"loadtest\"})",
+      "series": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    "pg_activity": {
+      "expression": "sum by (state)(pg_stat_activity_count{job=\"postgres\",environment=\"loadtest\"})",
+      "series": [
+        {
+          "metric": {
+            "state": "active"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "state": "disabled"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "state": "fastpath function call"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "state": "idle"
+          },
+          "values": [
+            [
+              1796626965,
+              "5"
+            ],
+            [
+              1796626980,
+              "5"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "state": "idle in transaction"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "state": "idle in transaction (aborted)"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    "redis_connected_clients": {
+      "expression": "redis_connected_clients{job=\"redis\",environment=\"loadtest\"}",
+      "series": [
+        {
+          "metric": {
+            "__name__": "redis_connected_clients",
+            "environment": "loadtest",
+            "instance": "redis_exporter:9121",
+            "job": "redis"
+          },
+          "values": [
+            [
+              1796626965,
+              "34"
+            ],
+            [
+              1796626980,
+              "34"
+            ]
+          ]
+        }
+      ]
+    },
+    "redis_memory_bytes": {
+      "expression": "redis_memory_used_bytes{job=\"redis\",environment=\"loadtest\"}",
+      "series": [
+        {
+          "metric": {
+            "__name__": "redis_memory_used_bytes",
+            "environment": "loadtest",
+            "instance": "redis_exporter:9121",
+            "job": "redis"
+          },
+          "values": [
+            [
+              1796626965,
+              "2867728"
+            ],
+            [
+              1796626980,
+              "2869160"
+            ]
+          ]
+        }
+      ]
+    },
+    "celery_queue": {
+      "expression": "olea_celery_queue_messages{job=\"celery\",environment=\"loadtest\"}",
+      "series": [
+        {
+          "metric": {
+            "__name__": "olea_celery_queue_messages",
+            "environment": "loadtest",
+            "instance": "celery_exporter:9808",
+            "job": "celery",
+            "queue": "default"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "__name__": "olea_celery_queue_messages",
+            "environment": "loadtest",
+            "instance": "celery_exporter:9808",
+            "job": "celery",
+            "queue": "notifications"
+          },
+          "values": [
+            [
+              1796626965,
+              "0"
+            ],
+            [
+              1796626980,
+              "0"
+            ]
+          ]
+        }
+      ]
+    },
+    "p50_seconds": {
+      "expression": "histogram_quantile(0.5,sum by (le)(rate(olea_http_request_duration_seconds_bucket{job=\"api\",environment=\"loadtest\"}[45s])))",
+      "series": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        }
+      ]
+    },
+    "p50_seconds_by_route": {
+      "expression": "histogram_quantile(0.5,sum by (le, handler, method)(rate(olea_http_request_duration_seconds_bucket{job=\"api\",environment=\"loadtest\"}[45s])))",
+      "series": [
+        {
+          "metric": {
+            "handler": "/auth/login",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/auth/register",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/entries",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/entries",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/mood",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/questions/today",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/users/me",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        }
+      ]
+    },
+    "p95_seconds": {
+      "expression": "histogram_quantile(0.95,sum by (le)(rate(olea_http_request_duration_seconds_bucket{job=\"api\",environment=\"loadtest\"}[45s])))",
+      "series": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        }
+      ]
+    },
+    "p95_seconds_by_route": {
+      "expression": "histogram_quantile(0.95,sum by (le, handler, method)(rate(olea_http_request_duration_seconds_bucket{job=\"api\",environment=\"loadtest\"}[45s])))",
+      "series": [
+        {
+          "metric": {
+            "handler": "/auth/login",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/auth/register",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/entries",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/entries",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/mood",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/questions/today",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/users/me",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        }
+      ]
+    },
+    "p99_seconds": {
+      "expression": "histogram_quantile(0.99,sum by (le)(rate(olea_http_request_duration_seconds_bucket{job=\"api\",environment=\"loadtest\"}[45s])))",
+      "series": [
+        {
+          "metric": {},
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        }
+      ]
+    },
+    "p99_seconds_by_route": {
+      "expression": "histogram_quantile(0.99,sum by (le, handler, method)(rate(olea_http_request_duration_seconds_bucket{job=\"api\",environment=\"loadtest\"}[45s])))",
+      "series": [
+        {
+          "metric": {
+            "handler": "/auth/login",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/auth/register",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/entries",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/entries",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/mood",
+            "method": "POST"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/questions/today",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        },
+        {
+          "metric": {
+            "handler": "/users/me",
+            "method": "GET"
+          },
+          "values": [
+            [
+              1796626965,
+              "NaN"
+            ],
+            [
+              1796626980,
+              "NaN"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

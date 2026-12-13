@@ -1,0 +1,2 @@
+Method,Name,Error,Occurrences,First Seen,Last Seen
+POST,/auth/login,CatchResponseError('Unexpected HTTP 503'),49,2026-12-07T07:05:24Z,2026-12-07T07:10:11Z

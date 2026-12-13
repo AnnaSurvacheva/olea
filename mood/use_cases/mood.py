@@ -1,9 +1,11 @@
+from collections.abc import Awaitable, Callable
 from datetime import date, datetime
 
 from core.dates import local_day
 from core.pagination import PageKey
 from mood.domain.log import InvalidMoodPeriod, MoodLog, MoodLogNotFound
 from mood.domain.repositories import MoodRepository
+from observability.metrics import MOOD_LOGS_CREATED
 
 
 class TrackMood:
@@ -11,11 +13,20 @@ class TrackMood:
         self.repository = repository
 
     async def create(
-        self, user_id: int, timezone: str, score: int, now: datetime
+        self,
+        user_id: int,
+        timezone: str,
+        score: int,
+        now: datetime,
+        *,
+        commit: Callable[[], Awaitable[None]],
     ) -> MoodLog:
-        return await self.repository.create(
+        log = await self.repository.create(
             user_id, score, local_day(now, timezone), now
         )
+        await commit()
+        MOOD_LOGS_CREATED.inc()
+        return log
 
     async def update(self, user_id: int, log_id: int, score: int) -> MoodLog:
         log = await self.repository.update(user_id, log_id, score)

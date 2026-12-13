@@ -14,7 +14,9 @@ class InMemoryQuestionRepository:
     def __init__(self, questions: list[Question]) -> None:
         self.questions = questions
 
-    async def create(self, question: str, for_day: date) -> Question:
+    async def create(
+        self, question: str, for_day: date, translations: dict[str, str] | None = None
+    ) -> Question:
         raise NotImplementedError
 
     async def get_for_day(self, for_day: date) -> Question | None:

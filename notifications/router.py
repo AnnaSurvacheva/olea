@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from core.database import get_session
 from core.settings import Settings, get_settings
 from notifications.domain import (
+    DeviceAlreadyRegistered,
     DeviceRegistration,
     Platform,
     PushEnvironment,
@@ -56,16 +57,25 @@ def canonical_token(value: str) -> str:
     return value.lower()
 
 
-@router.post("/devices", status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/devices",
+    status_code=status.HTTP_201_CREATED,
+    responses={409: {"description": "Device is already registered to another account"}},
+)
 async def register_device(
     body: RegisterDeviceRequest, user_id: CurrentUserId, session: Session
 ) -> DeviceRegistration:
     target = PushTarget(
         canonical_token(body.token.get_secret_value()), body.platform, body.environment
     )
-    return await RegisterDevice(SqlAlchemyDeviceRepository(session)).execute(
-        user_id, target
-    )
+    try:
+        return await RegisterDevice(SqlAlchemyDeviceRepository(session)).execute(
+            user_id, target
+        )
+    except DeviceAlreadyRegistered:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Device is already registered"
+        ) from None
 
 
 @router.delete("/devices/{token}", status_code=status.HTTP_204_NO_CONTENT)

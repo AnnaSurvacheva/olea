@@ -1,0 +1,1 @@
+[('POST', '/auth/login', 200), ('POST', '/entries', 401), ('POST', '/auth/refresh', 200), ('POST', '/entries', 201), ('GET', '/entries', 200), ('GET', '/entries', 200)]

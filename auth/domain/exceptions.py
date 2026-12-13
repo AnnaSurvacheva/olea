@@ -1,5 +1,9 @@
 class AuthError(Exception):
-    """The base class error for the auto modele"""
+    """Base error for the authentication module."""
+
+
+class PasswordServiceBusy(AuthError):
+    """The bounded password verification queue has no capacity."""
 
 
 class EmailAlreadyRegistered(AuthError):

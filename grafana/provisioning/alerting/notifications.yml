@@ -1,0 +1,19 @@
+apiVersion: 1
+
+contactPoints:
+  - orgId: 1
+    name: Olea Operations
+    receivers:
+      - uid: olea-operations-email
+        type: email
+        settings:
+          addresses: $GRAFANA_ALERT_RECIPIENT
+          singleEmail: true
+
+policies:
+  - orgId: 1
+    receiver: Olea Operations
+    group_by: [alertname, grafana_folder]
+    group_wait: 10s
+    group_interval: 1m
+    repeat_interval: 4h

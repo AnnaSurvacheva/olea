@@ -1,11 +1,13 @@
 """Application settings loaded from the environment."""
 
+from contextvars import ContextVar
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from auth.domain.telegram import MAX_INIT_DATA_AGE_SECONDS
 from notifications.domain import PushResult
 
 
@@ -22,6 +24,10 @@ class DatabaseSettings(BaseSettings):
     database_url: SecretStr = SecretStr(
         "postgresql+asyncpg://localhost:5432/reflection_db"
     )
+    database_transaction_pooler: bool = False
+    database_pool_size: int = Field(default=8, ge=1)
+    database_max_overflow: int = Field(default=4, ge=0)
+    database_pool_timeout: float = Field(default=2, gt=0, le=30)
 
 
 class Settings(BaseSettings):
@@ -35,17 +41,31 @@ class Settings(BaseSettings):
     )
 
     environment: Literal["development", "test", "production"] = "development"
+    sentry_dsn: SecretStr = SecretStr("")
+    sentry_environment: Literal["local", "staging", "production"] | None = None
+    sentry_release: str | None = None
+    sentry_traces_sample_rate: float | None = Field(default=None, ge=0, le=1)
+    sentry_smoke_enabled: bool = False
+
     argon2_time_cost: int = Field(default=2, gt=0)
     argon2_memory_cost: int = Field(default=65536, ge=8192)
     argon2_parallelism: int = Field(default=1, gt=0)
+    argon2_max_concurrency: int = Field(default=1, ge=1, le=32)
 
     jwt_secret_key: SecretStr
+    jwt_access_signing_key: SecretStr | None = None
+    jwt_access_verification_key: SecretStr | None = None
     jwt_issuer: str = "ai-psychologist-backend"
     access_token_ttl_minutes: int = Field(default=15, gt=0)
     refresh_token_ttl_days: int = Field(default=30, gt=0)
     revoked_refresh_token_retention_days: int = Field(default=30, gt=0)
     password_reset_token_ttl_minutes: int = Field(default=30, gt=0)
     password_reset_url: str = "http://localhost:3000/reset-password"
+
+    telegram_bot_token: SecretStr | None = None
+    telegram_init_data_max_age_seconds: int = Field(
+        default=300, ge=30, le=MAX_INIT_DATA_AGE_SECONDS
+    )
 
     dummy_password_hash: str
 
@@ -68,6 +88,7 @@ class Settings(BaseSettings):
     max_request_body_bytes: int = Field(default=1_048_576, gt=0, le=16_777_216)
 
     redis_url: SecretStr = SecretStr("redis://localhost:6379/0")
+    redis_security_url: SecretStr | None = None
     celery_broker_url: SecretStr = SecretStr("redis://localhost:6379/1")
     celery_result_backend: SecretStr = SecretStr("redis://localhost:6379/2")
     reminder_tick_seconds: int = Field(default=60, ge=1, le=3600)
@@ -99,9 +120,27 @@ class Settings(BaseSettings):
     auth_register_limit: int = Field(default=5, ge=1, le=100)
     auth_register_window_seconds: int = Field(default=300, ge=1, le=3600)
 
-    @field_validator("redis_url", "celery_broker_url", "celery_result_backend")
+    @property
+    def sentry_deployment(self) -> Literal["local", "staging", "production"]:
+        if self.sentry_environment is not None:
+            return self.sentry_environment
+        return "production" if self.environment == "production" else "local"
+
+    @property
+    def sentry_smoke_allowed(self) -> bool:
+        return (
+            self.sentry_smoke_enabled
+            and self.environment != "production"
+            and self.sentry_deployment != "production"
+        )
+
+    @field_validator(
+        "redis_url", "redis_security_url", "celery_broker_url", "celery_result_backend"
+    )
     @classmethod
-    def validate_redis_url(cls, url: SecretStr) -> SecretStr:
+    def validate_redis_url(cls, url: SecretStr | None) -> SecretStr | None:
+        if url is None:
+            return None
         raw = url.get_secret_value()
         message = "Redis URL must use redis:// or rediss:// with host and optional DB"
         try:
@@ -160,23 +199,35 @@ class Settings(BaseSettings):
             ):
                 raise ValueError("Mail web URL must be a trusted web URL")
         if self.environment == "production":
-            secret = self.jwt_secret_key.get_secret_value()
-            if (
-                len(secret.encode()) < 32
-                or len(set(secret)) < 8
-                or any(
-                    word in secret.lower()
-                    for word in (
-                        "replace",
-                        "change",
-                        "default",
-                        "example",
-                        "test",
-                        "secret",
-                    )
-                )
+            if any(
+                urlsplit(origin).scheme != "https"
+                for origin in self.cors_allowed_origins
             ):
-                raise ValueError("Production requires a unique random JWT key")
+                raise ValueError("Production CORS origins require HTTPS")
+            for key in (
+                self.jwt_secret_key,
+                self.jwt_access_signing_key,
+                self.jwt_access_verification_key,
+            ):
+                if key is None:
+                    continue
+                secret = key.get_secret_value()
+                if (
+                    len(secret.encode()) < 32
+                    or len(set(secret)) < 8
+                    or any(
+                        word in secret.lower()
+                        for word in (
+                            "replace",
+                            "change",
+                            "default",
+                            "example",
+                            "test",
+                            "secret",
+                        )
+                    )
+                ):
+                    raise ValueError("Production requires a unique random JWT key")
             if reset_url.scheme != "https":
                 raise ValueError("Production password reset URL requires HTTPS")
             if (
@@ -189,6 +240,14 @@ class Settings(BaseSettings):
         return self
 
 
+request_settings: ContextVar[Settings | None] = ContextVar(
+    "request_settings", default=None
+)
+
+
 def get_settings() -> Settings:
-    """Build settings from environment variables and optional .env file."""
+    """Return the current app settings or load them outside an HTTP request."""
+    settings = request_settings.get()
+    if settings is not None:
+        return settings
     return Settings()  # type: ignore[call-arg]

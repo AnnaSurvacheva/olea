@@ -1,0 +1,1582 @@
+{
+  "Language": {
+    "en": "Language",
+    "ru": "Язык"
+  },
+  "Today": {
+    "en": "Today",
+    "ru": "Сегодня"
+  },
+  "Journal": {
+    "en": "Journal",
+    "ru": "Дневник"
+  },
+  "Mood": {
+    "en": "Mood",
+    "ru": "Настроение"
+  },
+  "Progress": {
+    "en": "Progress",
+    "ru": "Прогресс"
+  },
+  "Library": {
+    "en": "Library",
+    "ru": "Библиотека"
+  },
+  "Profile": {
+    "en": "Profile",
+    "ru": "Профиль"
+  },
+  "Olea home": {
+    "en": "Olea home",
+    "ru": "Главная страница Olea"
+  },
+  "Skip to content": {
+    "en": "Skip to content",
+    "ru": "Перейти к содержимому"
+  },
+  "Main navigation": {
+    "en": "Main navigation",
+    "ru": "Основная навигация"
+  },
+  "Sign in": {
+    "en": "Sign in",
+    "ru": "Войти"
+  },
+  "Open profile": {
+    "en": "Open profile",
+    "ru": "Открыть профиль"
+  },
+  "Sign in to Olea": {
+    "en": "Sign in to Olea",
+    "ru": "Войти в Olea"
+  },
+  "You’re offline.": {
+    "en": "You’re offline.",
+    "ru": "Нет подключения к интернету."
+  },
+  "Reconnect to save changes to your account.": {
+    "en": "Reconnect to save changes to your account.",
+    "ru": "Подключитесь к интернету, чтобы сохранить изменения в аккаунте."
+  },
+  "This device’s journal is still available.": {
+    "en": "This device’s journal is still available.",
+    "ru": "Дневник на этом устройстве по-прежнему доступен."
+  },
+  "Your session expired.": {
+    "en": "Your session expired.",
+    "ru": "Срок действия сеанса истёк."
+  },
+  "Sign in again": {
+    "en": "Sign in again",
+    "ru": "Войти снова"
+  },
+  "Loading": {
+    "en": "Loading",
+    "ru": "Загрузка"
+  },
+  "Something needs a moment": {
+    "en": "Something needs a moment",
+    "ru": "Не удалось завершить действие"
+  },
+  "Try again": {
+    "en": "Try again",
+    "ru": "Попробовать снова"
+  },
+  "Close dialog": {
+    "en": "Close dialog",
+    "ru": "Закрыть окно"
+  },
+  "Opening Olea": {
+    "en": "Opening Olea",
+    "ru": "Открываем Olea"
+  },
+  "This part of Olea could not load. You can try opening it again.": {
+    "en": "This part of Olea could not load. You can try opening it again.",
+    "ru": "Не удалось открыть этот раздел Olea. Попробуйте ещё раз."
+  },
+  "This page has moved": {
+    "en": "This page has moved",
+    "ru": "Страница переехала"
+  },
+  "Return to Today to continue your reflection.": {
+    "en": "Return to Today to continue your reflection.",
+    "ru": "Вернитесь в раздел «Сегодня», чтобы продолжить размышление."
+  },
+  "Go to Today": {
+    "en": "Go to Today",
+    "ru": "Перейти в «Сегодня»"
+  },
+  "Olea — A journal for self-reflection": {
+    "en": "Olea — A journal for self-reflection",
+    "ru": "Olea — дневник для размышлений"
+  },
+  "One thoughtful question a day. A private space to reflect, check in, and get to know yourself.": {
+    "en": "One thoughtful question a day. A private space to reflect, check in, and get to know yourself.",
+    "ru": "Один вдумчивый вопрос в день. Личное пространство, чтобы поразмышлять, прислушаться к себе и лучше себя узнать."
+  },
+  "Search results": {
+    "en": "Search results",
+    "ru": "Результаты поиска"
+  },
+  "Breadcrumb": {
+    "en": "Breadcrumb",
+    "ru": "Путь к странице"
+  },
+  "Search": {
+    "en": "Search",
+    "ru": "Поиск"
+  },
+  "Search submit": {
+    "en": "Search",
+    "ru": "Найти"
+  },
+  "Back to Library": {
+    "en": "Back to Library",
+    "ru": "К библиотеке"
+  },
+  "Back to {title}": {
+    "en": "Back to {title}",
+    "ru": "Назад к разделу «{title}»"
+  },
+  "Explore the experiences that shape your inner life.": {
+    "en": "Explore the experiences that shape your inner life.",
+    "ru": "Исследуйте переживания и опыт, которые формируют ваш внутренний мир."
+  },
+  "Search the entire library": {
+    "en": "Search the entire library",
+    "ru": "Поиск по всей библиотеке"
+  },
+  "No matching questions": {
+    "en": "No matching questions",
+    "ru": "Подходящих вопросов нет"
+  },
+  "Try a shorter phrase, a feeling, or a family role.": {
+    "en": "Try a shorter phrase, a feeling, or a family role.",
+    "ru": "Попробуйте сократить запрос или ввести название чувства или родственной роли."
+  },
+  "Browse categories": {
+    "en": "Browse categories",
+    "ru": "Посмотреть категории"
+  },
+  "Search result pages": {
+    "en": "Search result pages",
+    "ru": "Страницы результатов поиска"
+  },
+  "Previous": {
+    "en": "Previous",
+    "ru": "Назад"
+  },
+  "Page {page} of {pages}": {
+    "en": "Page {page} of {pages}",
+    "ru": "Страница {page} из {pages}"
+  },
+  "Next": {
+    "en": "Next",
+    "ru": "Далее"
+  },
+  "Alphabetical order": {
+    "en": "Alphabetical order",
+    "ru": "Порядок по алфавиту"
+  },
+  "A–Z": {
+    "en": "A–Z",
+    "ru": "А–Я"
+  },
+  "Z–A": {
+    "en": "Z–A",
+    "ru": "Я–А"
+  },
+  "Further reading": {
+    "en": "Further reading",
+    "ru": "Дополнительные материалы"
+  },
+  "NHS guide to stress": {
+    "en": "NHS guide to stress",
+    "ru": "Руководство о стрессе от службы здравоохранения Великобритании (на английском)"
+  },
+  "Explanation": {
+    "en": "Explanation",
+    "ru": "Объяснение"
+  },
+  "Possible causes": {
+    "en": "Possible causes",
+    "ru": "Возможные причины"
+  },
+  "How it can affect everyday life": {
+    "en": "How it can affect everyday life",
+    "ru": "Как это сказывается на повседневной жизни"
+  },
+  "What you can do": {
+    "en": "What you can do",
+    "ru": "Что можно сделать"
+  },
+  "Questions for self-reflection": {
+    "en": "Questions for self-reflection",
+    "ru": "Вопросы для размышления"
+  },
+  "Enter a valid email address.": {
+    "en": "Enter a valid email address.",
+    "ru": "Введите действительный адрес электронной почты."
+  },
+  "Use at least eight characters.": {
+    "en": "Use at least eight characters.",
+    "ru": "Используйте не меньше восьми символов."
+  },
+  "Use letters, numbers, or symbols without spaces.": {
+    "en": "Use letters, numbers, or symbols without spaces.",
+    "ru": "Используйте латинские буквы, цифры или знаки без пробелов."
+  },
+  "Enter your password.": {
+    "en": "Enter your password.",
+    "ru": "Введите пароль."
+  },
+  "Back to Today": {
+    "en": "Back to Today",
+    "ru": "Назад в «Сегодня»"
+  },
+  "A little space": {
+    "en": "A little space",
+    "ru": "Немного пространства"
+  },
+  "for yourself.": {
+    "en": "for yourself.",
+    "ru": "для себя."
+  },
+  "Name": {
+    "en": "Name",
+    "ru": "Имя"
+  },
+  "(optional)": {
+    "en": "(optional)",
+    "ru": "(необязательно)"
+  },
+  "Email address": {
+    "en": "Email address",
+    "ru": "Электронная почта"
+  },
+  "Password": {
+    "en": "Password",
+    "ru": "Пароль"
+  },
+  "Current password": {
+    "en": "Current password",
+    "ru": "Текущий пароль"
+  },
+  "This reflection changed since you opened it.": {
+    "en": "This reflection changed since you opened it.",
+    "ru": "Эту запись изменили после того, как вы её открыли."
+  },
+  "Incorrect account password.": {
+    "en": "Incorrect account password.",
+    "ru": "Неверный пароль."
+  },
+  "You’re signed in": {
+    "en": "You’re signed in",
+    "ru": "Вы уже вошли"
+  },
+  "Create your account": {
+    "en": "Create your account",
+    "ru": "Создайте аккаунт"
+  },
+  "Welcome back": {
+    "en": "Welcome back",
+    "ru": "С возвращением"
+  },
+  "Keep future reflections and check-ins together in your Olea account.": {
+    "en": "Keep future reflections and check-ins together in your Olea account.",
+    "ru": "Сохраняйте записи дневника и отметки о настроении в своём аккаунте Olea."
+  },
+  "Open the journal saved to your Olea account.": {
+    "en": "Open the journal saved to your Olea account.",
+    "ru": "Откройте дневник, сохранённый в вашем аккаунте Olea."
+  },
+  "Return to Today": {
+    "en": "Return to Today",
+    "ru": "Вернуться в «Сегодня»"
+  },
+  "Continue with Telegram": {
+    "en": "Continue with Telegram",
+    "ru": "Продолжить через Telegram"
+  },
+  "Sign in with email first to connect this Telegram account.": {
+    "en": "Sign in with email first to connect this Telegram account.",
+    "ru": "Сначала войдите по электронной почте, чтобы связать аккаунт с Telegram."
+  },
+  "Forgot password?": {
+    "en": "Forgot password?",
+    "ru": "Забыли пароль?"
+  },
+  "Create account": {
+    "en": "Create account",
+    "ru": "Создать аккаунт"
+  },
+  "Sign in with email": {
+    "en": "Sign in with email",
+    "ru": "Войти по почте"
+  },
+  "Already have an account?": {
+    "en": "Already have an account?",
+    "ru": "Уже есть аккаунт?"
+  },
+  "New to Olea?": {
+    "en": "New to Olea?",
+    "ru": "Впервые в Olea?"
+  },
+  "Create an account": {
+    "en": "Create an account",
+    "ru": "Создать аккаунт"
+  },
+  "Reflections written on this device before signing in stay in its local journal.": {
+    "en": "Reflections written on this device before signing in stay in its local journal.",
+    "ru": "Записи, сделанные до входа в аккаунт, останутся в дневнике на этом устройстве."
+  },
+  "Password updated": {
+    "en": "Password updated",
+    "ru": "Пароль обновлён"
+  },
+  "Check your inbox": {
+    "en": "Check your inbox",
+    "ru": "Проверьте почту"
+  },
+  "Choose a new password": {
+    "en": "Choose a new password",
+    "ru": "Выберите новый пароль"
+  },
+  "Reset your password": {
+    "en": "Reset your password",
+    "ru": "Восстановление пароля"
+  },
+  "You can now sign in with your new password.": {
+    "en": "You can now sign in with your new password.",
+    "ru": "Теперь можно войти с новым паролем."
+  },
+  "If an account exists for that address, we’ll send a reset link.": {
+    "en": "If an account exists for that address, we’ll send a reset link.",
+    "ru": "Если к этому адресу привязан аккаунт, мы отправим ссылку для сброса пароля."
+  },
+  "Choose a password you haven’t used for Olea before.": {
+    "en": "Choose a password you haven’t used for Olea before.",
+    "ru": "Придумайте пароль, который вы ещё не использовали в Olea."
+  },
+  "Enter the email address associated with your account.": {
+    "en": "Enter the email address associated with your account.",
+    "ru": "Введите адрес, привязанный к вашему аккаунту."
+  },
+  "Back to sign in": {
+    "en": "Back to sign in",
+    "ru": "Вернуться ко входу"
+  },
+  "This password reset link is incomplete. Request a fresh link from the sign-in page.": {
+    "en": "This password reset link is incomplete. Request a fresh link from the sign-in page.",
+    "ru": "Ссылка для сброса пароля неполная. Запросите новую на странице входа."
+  },
+  "New password": {
+    "en": "New password",
+    "ru": "Новый пароль"
+  },
+  "Set new password": {
+    "en": "Set new password",
+    "ru": "Установить новый пароль"
+  },
+  "Send reset link": {
+    "en": "Send reset link",
+    "ru": "Отправить ссылку для сброса"
+  },
+  "Welcome, {name}.": {
+    "en": "Welcome, {name}.",
+    "ru": "Добро пожаловать, {name}."
+  },
+  "Welcome to Olea.": {
+    "en": "Welcome to Olea.",
+    "ru": "Добро пожаловать в Olea."
+  },
+  "A few minutes with one question can help you notice what mattered today.": {
+    "en": "A few minutes with one question can help you notice what mattered today.",
+    "ru": "Уделите несколько минут одному вопросу, чтобы заметить, что сегодня было важным."
+  },
+  "Make it yours": {
+    "en": "Make it yours",
+    "ru": "Устройтесь по-своему"
+  },
+  "Write a few honest lines. Check in with how you feel. Come back when you’re ready.": {
+    "en": "Write a few honest lines. Check in with how you feel. Come back when you’re ready.",
+    "ru": "Напишите несколько честных строк. Прислушайтесь к себе. Возвращайтесь, когда захочется."
+  },
+  "See today’s question": {
+    "en": "See today’s question",
+    "ru": "Открыть вопрос дня"
+  },
+  "Connect Telegram": {
+    "en": "Connect Telegram",
+    "ru": "Подключить Telegram"
+  },
+  "Set a reminder": {
+    "en": "Set a reminder",
+    "ru": "Настроить напоминание"
+  },
+  "All time": {
+    "en": "All time",
+    "ru": "За всё время"
+  },
+  "7 days": {
+    "en": "7 days",
+    "ru": "7 дней"
+  },
+  "30 days": {
+    "en": "30 days",
+    "ru": "30 дней"
+  },
+  "90 days": {
+    "en": "90 days",
+    "ru": "90 дней"
+  },
+  "Your journal": {
+    "en": "Your journal",
+    "ru": "Ваш дневник"
+  },
+  "A record of what you’ve noticed, felt, and come to understand.": {
+    "en": "A record of what you’ve noticed, felt, and come to understand.",
+    "ru": "Место для того, что вы заметили, почувствовали и поняли."
+  },
+  "Search reflections": {
+    "en": "Search reflections",
+    "ru": "Поиск по записям"
+  },
+  "Search your reflections": {
+    "en": "Search your reflections",
+    "ru": "Найти в дневнике"
+  },
+  "Clear search": {
+    "en": "Clear search",
+    "ru": "Очистить поиск"
+  },
+  "Reflection period": {
+    "en": "Reflection period",
+    "ru": "Период записей"
+  },
+  "Saved reflections": {
+    "en": "Saved reflections",
+    "ru": "Сохранённые записи"
+  },
+  "No matching reflections": {
+    "en": "No matching reflections",
+    "ru": "Подходящих записей нет"
+  },
+  "No reflections in this period": {
+    "en": "No reflections in this period",
+    "ru": "За этот период записей нет"
+  },
+  "A place for your first reflection": {
+    "en": "A place for your first reflection",
+    "ru": "Место для вашей первой записи"
+  },
+  "Choose a longer period or try another search.": {
+    "en": "Choose a longer period or try another search.",
+    "ru": "Выберите более длинный период или измените поисковый запрос."
+  },
+  "Today’s question is a good place to begin.": {
+    "en": "Today’s question is a good place to begin.",
+    "ru": "Начать можно с вопроса дня."
+  },
+  "Clear filters": {
+    "en": "Clear filters",
+    "ru": "Сбросить фильтры"
+  },
+  "Try loading again": {
+    "en": "Try loading again",
+    "ru": "Загрузить ещё раз"
+  },
+  "Load earlier reflections": {
+    "en": "Load earlier reflections",
+    "ru": "Загрузить более ранние записи"
+  },
+  "Reflection": {
+    "en": "Reflection",
+    "ru": "Размышление"
+  },
+  "Reflection unavailable": {
+    "en": "Reflection unavailable",
+    "ru": "Запись недоступна"
+  },
+  "You can browse your other reflections in your journal.": {
+    "en": "You can browse your other reflections in your journal.",
+    "ru": "Другие записи можно посмотреть в дневнике."
+  },
+  "Back to journal": {
+    "en": "Back to journal",
+    "ru": "К дневнику"
+  },
+  "Your reflection": {
+    "en": "Your reflection",
+    "ru": "Ваше размышление"
+  },
+  "Edit reflection": {
+    "en": "Edit reflection",
+    "ru": "Редактировать запись"
+  },
+  "Delete": {
+    "en": "Delete",
+    "ru": "Удалить"
+  },
+  "Delete this reflection?": {
+    "en": "Delete this reflection?",
+    "ru": "Удалить эту запись?"
+  },
+  "This reflection will be permanently removed from your journal.": {
+    "en": "This reflection will be permanently removed from your journal.",
+    "ru": "Запись будет удалена из дневника навсегда."
+  },
+  "Keep reflection": {
+    "en": "Keep reflection",
+    "ru": "Оставить запись"
+  },
+  "Delete reflection": {
+    "en": "Delete reflection",
+    "ru": "Удалить запись"
+  },
+  "Write a few words before saving.": {
+    "en": "Write a few words before saving.",
+    "ru": "Напишите хотя бы несколько слов."
+  },
+  "Use 10,000 characters or fewer.": {
+    "en": "Use 10,000 characters or fewer.",
+    "ru": "Напишите не больше 10 000 символов."
+  },
+  "Write a reflection": {
+    "en": "Write a reflection",
+    "ru": "Записать размышление"
+  },
+  "No question scheduled today": {
+    "en": "No question scheduled today",
+    "ru": "Сегодня вопроса нет"
+  },
+  "You can still read and edit your past reflections.": {
+    "en": "You can still read and edit your past reflections.",
+    "ru": "Прошлые записи по-прежнему можно читать и редактировать."
+  },
+  "Open journal": {
+    "en": "Open journal",
+    "ru": "Открыть дневник"
+  },
+  "Private reflection": {
+    "en": "Private reflection",
+    "ru": "Личное размышление"
+  },
+  "Draft saved in this tab": {
+    "en": "Draft saved in this tab",
+    "ru": "Черновик сохранён в этой вкладке"
+  },
+  "Draft available while Olea stays open": {
+    "en": "Draft available while Olea stays open",
+    "ru": "Черновик доступен, пока Olea открыт"
+  },
+  "Draft restored": {
+    "en": "Draft restored",
+    "ru": "Черновик восстановлен"
+  },
+  "Today’s question has changed. You can copy your draft before returning to Today.": {
+    "en": "Today’s question has changed. You can copy your draft before returning to Today.",
+    "ru": "Вопрос дня изменился. Скопируйте черновик, прежде чем вернуться в раздел «Сегодня»."
+  },
+  "Reflection saved": {
+    "en": "Reflection saved",
+    "ru": "Запись сохранена"
+  },
+  "You made a little time for yourself today.": {
+    "en": "You made a little time for yourself today.",
+    "ru": "Сегодня у вас нашлось немного времени для себя."
+  },
+  "Read reflection": {
+    "en": "Read reflection",
+    "ru": "Прочитать запись"
+  },
+  "Today’s question": {
+    "en": "Today’s question",
+    "ru": "Вопрос дня"
+  },
+  "Reflection prompt": {
+    "en": "Reflection prompt",
+    "ru": "Вопрос для размышления"
+  },
+  "Start anywhere…": {
+    "en": "Start anywhere…",
+    "ru": "Начните с любой мысли…"
+  },
+  "Back": {
+    "en": "Back",
+    "ru": "Назад"
+  },
+  "Save reflection": {
+    "en": "Save reflection",
+    "ru": "Сохранить запись"
+  },
+  "Leave this reflection?": {
+    "en": "Leave this reflection?",
+    "ru": "Закрыть запись?"
+  },
+  "You can pick up where you left off in this tab.": {
+    "en": "You can pick up where you left off in this tab.",
+    "ru": "Вы сможете продолжить с того же места в этой вкладке."
+  },
+  "Your draft is available while Olea stays open.": {
+    "en": "Your draft is available while Olea stays open.",
+    "ru": "Черновик будет доступен, пока Olea открыт."
+  },
+  "Discard draft": {
+    "en": "Discard draft",
+    "ru": "Удалить черновик"
+  },
+  "Leave for now": {
+    "en": "Leave for now",
+    "ru": "Выйти пока"
+  },
+  "Keep writing": {
+    "en": "Keep writing",
+    "ru": "Продолжить писать"
+  },
+  "Heavy": {
+    "en": "Heavy",
+    "ru": "Тяжело"
+  },
+  "Low": {
+    "en": "Low",
+    "ru": "Уныло"
+  },
+  "Steady": {
+    "en": "Steady",
+    "ru": "Ровно"
+  },
+  "Good": {
+    "en": "Good",
+    "ru": "Хорошо"
+  },
+  "Bright": {
+    "en": "Bright",
+    "ru": "Прекрасно"
+  },
+  "Choose how you feel": {
+    "en": "Choose how you feel",
+    "ru": "Отметьте, как вы себя чувствуете"
+  },
+  "Today’s check-in is saved.": {
+    "en": "Today’s check-in is saved.",
+    "ru": "Настроение за сегодня сохранено."
+  },
+  "No check-ins": {
+    "en": "No check-ins",
+    "ru": "Нет отметок"
+  },
+  "{value} out of 5, {countLabel}": {
+    "en": "{value} out of 5, {countLabel}",
+    "ru": "{value} из 5, {countLabel}"
+  },
+  "out of 5": {
+    "en": "out of 5",
+    "ru": "из 5"
+  },
+  "Previous date on mood chart": {
+    "en": "Previous date on mood chart",
+    "ru": "Предыдущая дата на графике настроения"
+  },
+  "Next date on mood chart": {
+    "en": "Next date on mood chart",
+    "ru": "Следующая дата на графике настроения"
+  },
+  "Select a date on the mood chart": {
+    "en": "Select a date on the mood chart",
+    "ru": "Выберите дату на графике настроения"
+  },
+  "Mood over time": {
+    "en": "Mood over time",
+    "ru": "Как менялось настроение"
+  },
+  "Daily averages": {
+    "en": "Daily averages",
+    "ru": "Среднее за день"
+  },
+  "{days}-day averages": {
+    "en": "{days}-day averages",
+    "ru": "Среднее за {days} дней"
+  },
+  "Custom": {
+    "en": "Custom",
+    "ru": "Свой период"
+  },
+  "Mood distribution": {
+    "en": "Mood distribution",
+    "ru": "Распределение отметок"
+  },
+  "No check-ins in this period": {
+    "en": "No check-ins in this period",
+    "ru": "За этот период отметок нет"
+  },
+  "Each check-in gives you a little more context for how you feel over time.": {
+    "en": "Each check-in gives you a little more context for how you feel over time.",
+    "ru": "Каждая отметка помогает лучше понять, как менялось ваше настроение."
+  },
+  "Average check-in score": {
+    "en": "Average check-in score",
+    "ru": "Средняя оценка настроения"
+  },
+  "Delete this check-in?": {
+    "en": "Delete this check-in?",
+    "ru": "Удалить эту отметку?"
+  },
+  "Edit check-in": {
+    "en": "Edit check-in",
+    "ru": "Изменить отметку"
+  },
+  "This check-in will be removed from your mood history.": {
+    "en": "This check-in will be removed from your mood history.",
+    "ru": "Отметка будет удалена из истории настроения."
+  },
+  "Keep check-in": {
+    "en": "Keep check-in",
+    "ru": "Оставить отметку"
+  },
+  "Delete check-in": {
+    "en": "Delete check-in",
+    "ru": "Удалить отметку"
+  },
+  "Mood history": {
+    "en": "Mood history",
+    "ru": "История настроения"
+  },
+  "Check in with how you feel and see how it changes over time.": {
+    "en": "Check in with how you feel and see how it changes over time.",
+    "ru": "Отмечайте, как вы себя чувствуете, и наблюдайте, как меняется настроение."
+  },
+  "How do you feel today?": {
+    "en": "How do you feel today?",
+    "ru": "Как вы себя чувствуете сегодня?"
+  },
+  "Mood history period": {
+    "en": "Mood history period",
+    "ru": "Период истории настроения"
+  },
+  "From": {
+    "en": "From",
+    "ru": "С"
+  },
+  "Through": {
+    "en": "Through",
+    "ru": "По"
+  },
+  "Choose a date range of up to 365 days ending today or earlier.": {
+    "en": "Choose a date range of up to 365 days ending today or earlier.",
+    "ru": "Выберите период до 365 дней. Последняя дата должна быть не позднее сегодняшней."
+  },
+  "No check-ins to show": {
+    "en": "No check-ins to show",
+    "ru": "Отметок пока нет"
+  },
+  "Choose a different date range or add today’s check-in above.": {
+    "en": "Choose a different date range or add today’s check-in above.",
+    "ru": "Выберите другой период или отметьте сегодняшнее настроение выше."
+  },
+  "Load earlier check-ins": {
+    "en": "Load earlier check-ins",
+    "ru": "Загрузить более ранние отметки"
+  },
+  "First reflection": {
+    "en": "First reflection",
+    "ru": "Первое размышление"
+  },
+  "Write your first reflection.": {
+    "en": "Write your first reflection.",
+    "ru": "Сделайте первую запись."
+  },
+  "Making time": {
+    "en": "Making time",
+    "ru": "Время для себя"
+  },
+  "Reflect on seven different days.": {
+    "en": "Reflect on seven different days.",
+    "ru": "Сделайте записи в семь разных дней."
+  },
+  "Making space": {
+    "en": "Making space",
+    "ru": "Место для размышлений"
+  },
+  "Reflect on thirty different days.": {
+    "en": "Reflect on thirty different days.",
+    "ru": "Сделайте записи в тридцать разных дней."
+  },
+  "Statistics": {
+    "en": "Statistics",
+    "ru": "Статистика"
+  },
+  "Achievements": {
+    "en": "Achievements",
+    "ru": "Достижения"
+  },
+  "Your progress": {
+    "en": "Your progress",
+    "ru": "Ваш прогресс"
+  },
+  "Personal milestones from the past year of reflections.": {
+    "en": "Personal milestones from the past year of reflections.",
+    "ru": "Ваши достижения за последний год ведения дневника."
+  },
+  "See how often you make time to reflect and how you’ve felt along the way.": {
+    "en": "See how often you make time to reflect and how you’ve felt along the way.",
+    "ru": "Посмотрите, как часто вы находили время для размышлений и как чувствовали себя в эти дни."
+  },
+  "Reached": {
+    "en": "Reached",
+    "ru": "Достигнуто"
+  },
+  "Progress period": {
+    "en": "Progress period",
+    "ru": "Период статистики"
+  },
+  "Reflections": {
+    "en": "Reflections",
+    "ru": "Размышления"
+  },
+  "Days reflected": {
+    "en": "Days reflected",
+    "ru": "Дней с записями"
+  },
+  "Longest run (days)": {
+    "en": "Longest run (days)",
+    "ru": "Самая длинная серия (дни)"
+  },
+  "View statistics": {
+    "en": "View statistics",
+    "ru": "Посмотреть статистику"
+  },
+  "View achievements": {
+    "en": "View achievements",
+    "ru": "Посмотреть достижения"
+  },
+  "Reflection calendar": {
+    "en": "Reflection calendar",
+    "ru": "Календарь размышлений"
+  },
+  "{count} of {days} days": {
+    "en": "{count} of {days} days",
+    "ru": "{count} из {days} дней"
+  },
+  "Previous month": {
+    "en": "Previous month",
+    "ru": "Предыдущий месяц"
+  },
+  "Next month": {
+    "en": "Next month",
+    "ru": "Следующий месяц"
+  },
+  "Select a reflection date": {
+    "en": "Select a reflection date",
+    "ru": "Выберите дату записи"
+  },
+  "no reflections": {
+    "en": "no reflections",
+    "ru": "записей нет"
+  },
+  "Selected day": {
+    "en": "Selected day",
+    "ru": "Выбранный день"
+  },
+  "No reflections saved for this date.": {
+    "en": "No reflections saved for this date.",
+    "ru": "За этот день записей нет."
+  },
+  "Sign in to manage settings for your Olea account.": {
+    "en": "Sign in to manage settings for your Olea account.",
+    "ru": "Войдите, чтобы изменить настройки аккаунта Olea."
+  },
+  "Use no more than 100 characters.": {
+    "en": "Use no more than 100 characters.",
+    "ru": "Введите не больше 100 символов."
+  },
+  "Enter a valid time zone, such as Europe/Moscow.": {
+    "en": "Enter a valid time zone, such as Europe/Moscow.",
+    "ru": "Укажите действительный часовой пояс, например Europe/Moscow."
+  },
+  "Display name": {
+    "en": "Display name",
+    "ru": "Отображаемое имя"
+  },
+  "Time zone": {
+    "en": "Time zone",
+    "ru": "Часовой пояс"
+  },
+  "Sets when your daily question and journal day change.": {
+    "en": "Sets when your daily question and journal day change.",
+    "ru": "Определяет, когда меняется вопрос дня и начинается новый день в дневнике."
+  },
+  "Use device time zone": {
+    "en": "Use device time zone",
+    "ru": "Использовать часовой пояс устройства"
+  },
+  "Profile saved.": {
+    "en": "Profile saved.",
+    "ru": "Профиль сохранён."
+  },
+  "Save profile": {
+    "en": "Save profile",
+    "ru": "Сохранить профиль"
+  },
+  "Your profile": {
+    "en": "Your profile",
+    "ru": "Ваш профиль"
+  },
+  "Make your space feel like yours.": {
+    "en": "Make your space feel like yours.",
+    "ru": "Настройте Olea под себя."
+  },
+  "Your Olea account": {
+    "en": "Your Olea account",
+    "ru": "Ваш аккаунт Olea"
+  },
+  "Local journal · On this device": {
+    "en": "Local journal · On this device",
+    "ru": "Локальный дневник · На этом устройстве"
+  },
+  "Settings": {
+    "en": "Settings",
+    "ru": "Настройки"
+  },
+  "Reminders, Telegram, and your account": {
+    "en": "Reminders, Telegram, and your account",
+    "ru": "Напоминания, Telegram и аккаунт"
+  },
+  "Your plan": {
+    "en": "Your plan",
+    "ru": "Ваш тариф"
+  },
+  "See what’s included in Olea": {
+    "en": "See what’s included in Olea",
+    "ru": "Узнайте, что входит в Olea"
+  },
+  "Choose how Olea fits into your day.": {
+    "en": "Choose how Olea fits into your day.",
+    "ru": "Настройте Olea так, как удобно вам."
+  },
+  "Notifications": {
+    "en": "Notifications",
+    "ru": "Уведомления"
+  },
+  "Daily reflection reminders": {
+    "en": "Daily reflection reminders",
+    "ru": "Ежедневные напоминания о дневнике"
+  },
+  "Email": {
+    "en": "Email",
+    "ru": "Почта"
+  },
+  "Your email address and password recovery": {
+    "en": "Your email address and password recovery",
+    "ru": "Адрес электронной почты и восстановление пароля"
+  },
+  "Manage sign-in from the Mini App": {
+    "en": "Manage sign-in from the Mini App",
+    "ru": "Настройка входа через мини-приложение"
+  },
+  "Account": {
+    "en": "Account",
+    "ru": "Аккаунт"
+  },
+  "Sign out or manage your journal data": {
+    "en": "Sign out or manage your journal data",
+    "ru": "Выход и управление данными дневника"
+  },
+  "Daily reminder": {
+    "en": "Daily reminder",
+    "ru": "Ежедневное напоминание"
+  },
+  "Get an email when it’s time to reflect.": {
+    "en": "Get an email when it’s time to reflect.",
+    "ru": "Получайте письмо, когда пора уделить время дневнику."
+  },
+  "Reminder time": {
+    "en": "Reminder time",
+    "ru": "Время напоминания"
+  },
+  "Save time": {
+    "en": "Save time",
+    "ru": "Сохранить время"
+  },
+  "Use default time": {
+    "en": "Use default time",
+    "ru": "Вернуть время по умолчанию"
+  },
+  "Reminder preferences saved.": {
+    "en": "Reminder preferences saved.",
+    "ru": "Настройки напоминаний сохранены."
+  },
+  "Set a time for a gentle daily reminder.": {
+    "en": "Set a time for a gentle daily reminder.",
+    "ru": "Выберите удобное время для ежедневного напоминания."
+  },
+  "Email settings": {
+    "en": "Email settings",
+    "ru": "Настройки почты"
+  },
+  "Account email": {
+    "en": "Account email",
+    "ru": "Почта аккаунта"
+  },
+  "Email reminders": {
+    "en": "Email reminders",
+    "ru": "Напоминания по почте"
+  },
+  "Manage when you receive reflection reminders": {
+    "en": "Manage when you receive reflection reminders",
+    "ru": "Выберите, когда получать напоминания о дневнике"
+  },
+  "Change your password": {
+    "en": "Change your password",
+    "ru": "Сменить пароль"
+  },
+  "Send a password reset link to your account email.": {
+    "en": "Send a password reset link to your account email.",
+    "ru": "Отправьте ссылку для сброса пароля на почту аккаунта."
+  },
+  "Send password reset link": {
+    "en": "Send password reset link",
+    "ru": "Отправить ссылку для сброса пароля"
+  },
+  "Check your inbox for the reset link.": {
+    "en": "Check your inbox for the reset link.",
+    "ru": "Проверьте почту: мы отправили ссылку для сброса."
+  },
+  "Telegram sign-in": {
+    "en": "Telegram sign-in",
+    "ru": "Вход через Telegram"
+  },
+  "Connected": {
+    "en": "Connected",
+    "ru": "Подключён"
+  },
+  "Disconnected": {
+    "en": "Disconnected",
+    "ru": "Не подключён"
+  },
+  "This Olea account can sign in from Telegram.": {
+    "en": "This Olea account can sign in from Telegram.",
+    "ru": "В этот аккаунт Olea можно войти через Telegram."
+  },
+  "Telegram sign-in is currently unavailable on this server.": {
+    "en": "Telegram sign-in is currently unavailable on this server.",
+    "ru": "Вход через Telegram сейчас недоступен на этом сервере."
+  },
+  "Connect the Telegram account you’re using now for future sign-ins.": {
+    "en": "Connect the Telegram account you’re using now for future sign-ins.",
+    "ru": "Подключите текущий аккаунт Telegram, чтобы в дальнейшем входить через него."
+  },
+  "Open Olea inside Telegram to connect your account.": {
+    "en": "Open Olea inside Telegram to connect your account.",
+    "ru": "Чтобы подключить аккаунт, откройте Olea в Telegram."
+  },
+  "Disconnect Telegram": {
+    "en": "Disconnect Telegram",
+    "ru": "Отключить Telegram"
+  },
+  "Disconnect Telegram?": {
+    "en": "Disconnect Telegram?",
+    "ru": "Отключить Telegram?"
+  },
+  "You’ll use your email and password to sign in until you connect Telegram again.": {
+    "en": "You’ll use your email and password to sign in until you connect Telegram again.",
+    "ru": "Пока Telegram отключён, входить можно по почте и паролю."
+  },
+  "Cancel": {
+    "en": "Cancel",
+    "ru": "Отмена"
+  },
+  "Disconnect": {
+    "en": "Disconnect",
+    "ru": "Отключить"
+  },
+  "Telegram settings": {
+    "en": "Telegram settings",
+    "ru": "Настройки Telegram"
+  },
+  "Mini App": {
+    "en": "Mini App",
+    "ru": "Мини-приложение"
+  },
+  "Olea follows your Telegram appearance settings.": {
+    "en": "Olea follows your Telegram appearance settings.",
+    "ru": "Оформление Olea соответствует настройкам Telegram."
+  },
+  "Close Mini App": {
+    "en": "Close Mini App",
+    "ru": "Закрыть мини-приложение"
+  },
+  "Account settings": {
+    "en": "Account settings",
+    "ru": "Настройки аккаунта"
+  },
+  "Your account": {
+    "en": "Your account",
+    "ru": "Ваш аккаунт"
+  },
+  "Sign out": {
+    "en": "Sign out",
+    "ru": "Выйти"
+  },
+  "Delete account": {
+    "en": "Delete account",
+    "ru": "Удалить аккаунт"
+  },
+  "Your session has ended. Refresh to return to your local journal.": {
+    "en": "Your session has ended. Refresh to return to your local journal.",
+    "ru": "Сеанс завершён. Обновите страницу, чтобы вернуться в локальный дневник."
+  },
+  "Journal on this device": {
+    "en": "Journal on this device",
+    "ru": "Дневник на этом устройстве"
+  },
+  "This journal lives in this browser’s storage. Clearing browser data removes it from this device.": {
+    "en": "This journal lives in this browser’s storage. Clearing browser data removes it from this device.",
+    "ru": "Этот дневник хранится в браузере. Если очистить данные браузера, дневник будет удалён с устройства."
+  },
+  "Clear local journal": {
+    "en": "Clear local journal",
+    "ru": "Очистить локальный дневник"
+  },
+  "Delete your Olea account?": {
+    "en": "Delete your Olea account?",
+    "ru": "Удалить ваш аккаунт Olea?"
+  },
+  "Clear your local journal?": {
+    "en": "Clear your local journal?",
+    "ru": "Очистить локальный дневник?"
+  },
+  "Your account and its reflections and check-ins will be permanently deleted.": {
+    "en": "Your account and its reflections and check-ins will be permanently deleted.",
+    "ru": "Аккаунт, его записи и отметки о настроении будут удалены навсегда."
+  },
+  "Local reflections, saved check-ins, and drafts from this tab will be permanently deleted.": {
+    "en": "Local reflections, saved check-ins, and drafts from this tab will be permanently deleted.",
+    "ru": "Локальные записи, отметки о настроении и черновики из этой вкладки будут удалены навсегда."
+  },
+  "Type DELETE to confirm": {
+    "en": "Type DELETE to confirm",
+    "ru": "Введите DELETE для подтверждения"
+  },
+  "Delete permanently": {
+    "en": "Delete permanently",
+    "ru": "Удалить навсегда"
+  },
+  "Olea Essentials": {
+    "en": "Olea Essentials",
+    "ru": "Olea Базовый"
+  },
+  "Included": {
+    "en": "Included",
+    "ru": "Включено"
+  },
+  "The tools for your daily reflection practice.": {
+    "en": "The tools for your daily reflection practice.",
+    "ru": "Всё для ежедневных размышлений."
+  },
+  "Daily reflection": {
+    "en": "Daily reflection",
+    "ru": "Ежедневные размышления"
+  },
+  "A thoughtful question and a private journal": {
+    "en": "A thoughtful question and a private journal",
+    "ru": "Вопрос дня и личный дневник"
+  },
+  "Mood and progress": {
+    "en": "Mood and progress",
+    "ru": "Настроение и прогресс"
+  },
+  "Check-ins, history, and personal milestones": {
+    "en": "Check-ins, history, and personal milestones",
+    "ru": "Отметки о настроении, история и личные достижения"
+  },
+  "Paid plans are currently unavailable.": {
+    "en": "Paid plans are currently unavailable.",
+    "ru": "Платные тарифы пока недоступны."
+  },
+  "Continue reflection": {
+    "en": "Continue reflection",
+    "ru": "Продолжить размышление"
+  },
+  "Pick up where you left off.": {
+    "en": "Pick up where you left off.",
+    "ru": "Продолжите с того места, где остановились."
+  },
+  "Your reflection for today is saved.": {
+    "en": "Your reflection for today is saved.",
+    "ru": "Сегодняшняя запись сохранена."
+  },
+  "Take a breath. Write whatever comes to mind.": {
+    "en": "Take a breath. Write whatever comes to mind.",
+    "ru": "Переведите дух и напишите, что приходит в голову."
+  },
+  "3–5 min": {
+    "en": "3–5 min",
+    "ru": "3–5 мин"
+  },
+  "A quiet day in your journal.": {
+    "en": "A quiet day in your journal.",
+    "ru": "Тихий день в дневнике."
+  },
+  "There’s no question scheduled for today. You can revisit a past reflection whenever you like.": {
+    "en": "There’s no question scheduled for today. You can revisit a past reflection whenever you like.",
+    "ru": "На сегодня вопроса нет. Можно в любой момент вернуться к прошлым записям."
+  },
+  "{date}, reflection saved": {
+    "en": "{date}, reflection saved",
+    "ru": "{date}, запись сохранена"
+  },
+  "{date}, today": {
+    "en": "{date}, today",
+    "ru": "{date}, сегодня"
+  },
+  "Every reflection starts with a moment.": {
+    "en": "Every reflection starts with a moment.",
+    "ru": "Чтобы начать размышление, достаточно одной минуты."
+  },
+  "A moment for you,": {
+    "en": "A moment for you,",
+    "ru": "Минутка для вас,"
+  },
+  "A moment": {
+    "en": "A moment",
+    "ru": "Минутка"
+  },
+  "for you.": {
+    "en": "for you.",
+    "ru": "для вас."
+  },
+  "Your daily practice": {
+    "en": "Your daily practice",
+    "ru": "На каждый день"
+  },
+  "Mood check-in": {
+    "en": "Mood check-in",
+    "ru": "Отметка о настроении"
+  },
+  "How are you feeling right now?": {
+    "en": "How are you feeling right now?",
+    "ru": "Как вы сейчас себя чувствуете?"
+  },
+  "Your rhythm": {
+    "en": "Your rhythm",
+    "ru": "Ваш ритм"
+  },
+  "View progress": {
+    "en": "View progress",
+    "ru": "Посмотреть прогресс"
+  },
+  "Recent reflections": {
+    "en": "Recent reflections",
+    "ru": "Последние записи"
+  },
+  "View journal": {
+    "en": "View journal",
+    "ru": "Смотреть дневник"
+  },
+  "Your story starts here": {
+    "en": "Your story starts here",
+    "ru": "Здесь начинается ваша история"
+  },
+  "Your reflections will appear here after you write them.": {
+    "en": "Your reflections will appear here after you write them.",
+    "ru": "Здесь будут появляться ваши записи."
+  },
+  "Your journal is private.": {
+    "en": "Your journal is private.",
+    "ru": "Ваш дневник виден только вам."
+  },
+  "Your journal is stored on this device.": {
+    "en": "Your journal is stored on this device.",
+    "ru": "Дневник хранится на этом устройстве."
+  },
+  "Something went wrong. Please try again.": {
+    "en": "Something went wrong. Please try again.",
+    "ru": "Что-то пошло не так. Попробуйте ещё раз."
+  },
+  "You’re offline or the connection was interrupted. Please try again.": {
+    "en": "You’re offline or the connection was interrupted. Please try again.",
+    "ru": "Нет подключения к интернету или связь прервалась. Попробуйте ещё раз."
+  },
+  "Some information was invalid. Please check your entries.": {
+    "en": "Some information was invalid. Please check your entries.",
+    "ru": "Некоторые данные не прошли проверку. Проверьте, что вы ввели."
+  },
+  "Olea could not save on this device. Check your browser storage settings.": {
+    "en": "Olea could not save on this device. Check your browser storage settings.",
+    "ru": "Olea не удалось сохранить данные на устройстве. Проверьте настройки хранения данных в браузере."
+  },
+  "This reflection could not be found.": {
+    "en": "This reflection could not be found.",
+    "ru": "Не удалось найти эту запись."
+  },
+  "The question could not be found.": {
+    "en": "The question could not be found.",
+    "ru": "Не удалось найти вопрос."
+  },
+  "This check-in could not be found.": {
+    "en": "This check-in could not be found.",
+    "ru": "Не удалось найти эту отметку."
+  },
+  "This page could not be found.": {
+    "en": "This page could not be found.",
+    "ru": "Не удалось найти эту страницу."
+  },
+  "This request did not originate in Olea.": {
+    "en": "This request did not originate in Olea.",
+    "ru": "Запрос отправлен за пределами Olea."
+  },
+  "Please sign in again.": {
+    "en": "Please sign in again.",
+    "ru": "Войдите в аккаунт снова."
+  },
+  "This request requires JSON.": {
+    "en": "This request requires JSON.",
+    "ru": "Для этого запроса нужен формат JSON."
+  },
+  "This request is too large.": {
+    "en": "This request is too large.",
+    "ru": "Запрос слишком большой."
+  },
+  "This request could not be read.": {
+    "en": "This request could not be read.",
+    "ru": "Не удалось прочитать запрос."
+  },
+  "Olea received an invalid session response.": {
+    "en": "Olea received an invalid session response.",
+    "ru": "Сервер вернул некорректный ответ при входе."
+  },
+  "Olea can’t reach the server right now. Try again in a moment.": {
+    "en": "Olea can’t reach the server right now. Try again in a moment.",
+    "ru": "Не удалось связаться с сервером Olea. Попробуйте чуть позже."
+  },
+  "{current} / {maximum}": {
+    "en": "{current} / {maximum}",
+    "ru": "{current} / {maximum}"
+  },
+  "Invalid email or password": {
+    "en": "Invalid email or password",
+    "ru": "Неверная почта или пароль."
+  },
+  "Invalid refresh token": {
+    "en": "Invalid refresh token",
+    "ru": "Сеанс истёк. Войдите снова."
+  },
+  "Invalid or expired access token": {
+    "en": "Invalid or expired access token",
+    "ru": "Сеанс истёк. Войдите снова."
+  },
+  "Invalid password reset token": {
+    "en": "Invalid password reset token",
+    "ru": "Ссылка для сброса пароля недействительна или устарела."
+  },
+  "Email {email} is already registered": {
+    "en": "Email {email} is already registered",
+    "ru": "Адрес {email} уже зарегистрирован."
+  },
+  "Authentication temporarily unavailable": {
+    "en": "Authentication temporarily unavailable",
+    "ru": "Вход временно недоступен. Попробуйте чуть позже."
+  },
+  "Too many requests": {
+    "en": "Too many requests",
+    "ru": "Слишком много запросов. Попробуйте чуть позже."
+  },
+  "Telegram sign-in is unavailable": {
+    "en": "Telegram sign-in is unavailable",
+    "ru": "Вход через Telegram недоступен."
+  },
+  "Reopen Olea in Telegram to get a fresh sign-in.": {
+    "en": "Reopen Olea in Telegram to get a fresh sign-in.",
+    "ru": "Снова откройте Olea в Telegram, чтобы войти."
+  },
+  "One of these accounts already has a Telegram connection.": {
+    "en": "One of these accounts already has a Telegram connection.",
+    "ru": "К одному из этих аккаунтов уже подключён Telegram."
+  },
+  "Connect Telegram after signing in with email.": {
+    "en": "Connect Telegram after signing in with email.",
+    "ru": "Войдите по почте, а затем подключите Telegram."
+  },
+  "This Telegram launch was already used. Reopen Olea in Telegram.": {
+    "en": "This Telegram launch was already used. Reopen Olea in Telegram.",
+    "ru": "Этот сеанс входа уже использован. Откройте Olea в Telegram ещё раз."
+  },
+  "Mood log not found": {
+    "en": "Mood log not found",
+    "ru": "Отметка о настроении не найдена."
+  },
+  "Entry not found": {
+    "en": "Entry not found",
+    "ru": "Запись не найдена."
+  },
+  "Invalid search text": {
+    "en": "Invalid search text",
+    "ru": "Измените текст поискового запроса."
+  },
+  "Idempotency-Key was used with a different body": {
+    "en": "Idempotency-Key was used with a different body",
+    "ru": "С таким ключом уже отправлялся другой запрос."
+  },
+  "This password does not meet the requirements.": {
+    "en": "This password does not meet the requirements.",
+    "ru": "Пароль не соответствует требованиям."
+  },
+  "Time zone: {timeZone}.": {
+    "en": "Times use {timeZone}.",
+    "ru": "Часовой пояс: {timeZone}."
+  },
+  "Times use your account time zone.": {
+    "en": "Times use your account time zone.",
+    "ru": "Время указано в часовом поясе вашего аккаунта."
+  },
+  "What is something you have been carrying that you are ready to set down?": {
+    "en": "What is something you have been carrying that you are ready to set down?",
+    "ru": "С чем вы давно живёте и теперь готовы расстаться?"
+  },
+  "When did you feel most like yourself today?": {
+    "en": "When did you feel most like yourself today?",
+    "ru": "В какой момент сегодня вам было особенно легко быть собой?"
+  },
+  "What would change if you gave yourself a little more patience?": {
+    "en": "What would change if you gave yourself a little more patience?",
+    "ru": "Что изменилось бы, если бы вы относились к себе чуть терпеливее?"
+  },
+  "What are you making room for in this season of your life?": {
+    "en": "What are you making room for in this season of your life?",
+    "ru": "Для чего вы освобождаете место на этом этапе жизни?"
+  },
+  "What did you need today, and how did you respond to that need?": {
+    "en": "What did you need today, and how did you respond to that need?",
+    "ru": "Чего вам сегодня не хватало и как вы на это откликнулись?"
+  },
+  "Which ordinary moment from today would you like to remember?": {
+    "en": "Which ordinary moment from today would you like to remember?",
+    "ru": "Какой обычный момент этого дня вам хочется запомнить?"
+  },
+  "Where are you choosing the familiar over what feels right?": {
+    "en": "Where are you choosing the familiar over what feels right?",
+    "ru": "Когда вы выбираете привычное, хотя чувствуете, что вам больше подходит другой вариант?"
+  },
+  "What have you learned about the way you handle uncertainty?": {
+    "en": "What have you learned about the way you handle uncertainty?",
+    "ru": "Что вы поняли о том, как справляетесь с неопределённостью?"
+  },
+  "What is one small thing that helped you feel grounded?": {
+    "en": "What is one small thing that helped you feel grounded?",
+    "ru": "Какая мелочь помогла вам почувствовать опору?"
+  },
+  "What would you tell a friend who was feeling the way you do now?": {
+    "en": "What would you tell a friend who was feeling the way you do now?",
+    "ru": "Что бы вы сказали другу, который чувствует себя так же, как вы сейчас?"
+  },
+  "What did you give your attention to today, and what did that make possible?": {
+    "en": "What did you give your attention to today, and what did that make possible?",
+    "ru": "Чему вы сегодня уделили внимание и что благодаря этому стало возможным?"
+  },
+  "What have you changed your mind about lately?": {
+    "en": "What have you changed your mind about lately?",
+    "ru": "В чём ваше мнение недавно изменилось?"
+  },
+  "Which part of your day gave you energy?": {
+    "en": "Which part of your day gave you energy?",
+    "ru": "Что сегодня прибавило вам сил?"
+  },
+  "What are you learning to accept about yourself?": {
+    "en": "What are you learning to accept about yourself?",
+    "ru": "Что в себе вы учитесь принимать?"
+  },
+  "When did you ask for what you needed?": {
+    "en": "When did you ask for what you needed?",
+    "ru": "Когда вы попросили о том, что вам было нужно?"
+  },
+  "What deserves a little more of your attention tomorrow?": {
+    "en": "What deserves a little more of your attention tomorrow?",
+    "ru": "Чему стоит уделить чуть больше внимания завтра?"
+  },
+  "What expectation could you loosen your grip on?": {
+    "en": "What expectation could you loosen your grip on?",
+    "ru": "От какого ожидания можно понемногу отказаться?"
+  },
+  "Which of your values showed up in a choice you made today?": {
+    "en": "Which of your values showed up in a choice you made today?",
+    "ru": "Какая из ваших ценностей проявилась в одном из сегодняшних решений?"
+  },
+  "Where did you make a choice that felt true to you?": {
+    "en": "Where did you make a choice that felt true to you?",
+    "ru": "Какой выбор помог вам остаться собой?"
+  },
+  "How did you notice a feeling before you had words for it?": {
+    "en": "How did you notice a feeling before you had words for it?",
+    "ru": "Как вы заметили чувство, которое ещё не могли назвать?"
+  },
+  "Which thought are you returning to, and what does it need from you?": {
+    "en": "Which thought are you returning to, and what does it need from you?",
+    "ru": "К какой мысли вы возвращаетесь и почему она требует вашего внимания?"
+  },
+  "What is one small thing you would like to do differently tomorrow?": {
+    "en": "What is one small thing you would like to do differently tomorrow?",
+    "ru": "Что небольшое вам хочется завтра сделать иначе?"
+  },
+  "When did you last feel genuinely listened to?": {
+    "en": "When did you last feel genuinely listened to?",
+    "ru": "Когда вы в последний раз почувствовали, что вас действительно слушают?"
+  },
+  "What would taking care of yourself look like this evening?": {
+    "en": "What would taking care of yourself look like this evening?",
+    "ru": "Как можно позаботиться о себе сегодня вечером?"
+  },
+  "What are you proud of that nobody else might have noticed?": {
+    "en": "What are you proud of that nobody else might have noticed?",
+    "ru": "Чем вы гордитесь, даже если другие этого не заметили?"
+  },
+  "What is something you wish you had said today?": {
+    "en": "What is something you wish you had said today?",
+    "ru": "Какие слова вам хотелось бы сегодня сказать?"
+  },
+  "Where did you find a little ease today?": {
+    "en": "Where did you find a little ease today?",
+    "ru": "В какой момент сегодня вам стало немного легче?"
+  },
+  "What is something you are still learning how to name?": {
+    "en": "What is something you are still learning how to name?",
+    "ru": "Для чего вы всё ещё ищете подходящее название?"
+  },
+  "What would you like to approach with more curiosity?": {
+    "en": "What would you like to approach with more curiosity?",
+    "ru": "К чему вам хотелось бы отнестись с большим любопытством?"
+  },
+  "What has become easier since you last paused to notice?": {
+    "en": "What has become easier since you last paused to notice?",
+    "ru": "Что стало легче с тех пор, как вы в последний раз остановились, чтобы присмотреться?"
+  },
+  "Could not validate credentials": {
+    "en": "Could not validate credentials",
+    "ru": "Не удалось подтвердить вход. Войдите в аккаунт снова."
+  },
+  "Invalid pagination cursor": {
+    "en": "Invalid pagination cursor",
+    "ru": "Не удалось открыть следующую страницу. Обновите список и попробуйте снова."
+  },
+  "start_date must be on or before end_date": {
+    "en": "start_date must be on or before end_date",
+    "ru": "Начальная дата должна совпадать с конечной или быть раньше неё."
+  },
+  "Use an ordered date range of at most 366 days": {
+    "en": "Use an ordered date range of at most 366 days",
+    "ru": "Выберите период до 366 дней. Начальная дата должна быть не позже конечной."
+  },
+  "Request body too large": {
+    "en": "Request body too large",
+    "ru": "Запрос слишком большой."
+  },
+  "Use no more than 128 characters.": {
+    "en": "Use no more than 128 characters.",
+    "ru": "Введите не больше 128 символов."
+  },
+  "Use no more than 254 characters.": {
+    "en": "Use no more than 254 characters.",
+    "ru": "Введите не больше 254 символов."
+  }
+}

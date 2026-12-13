@@ -12,4 +12,3 @@ class InvalidTimezone(UserError):
     def __init__(self, value: str) -> None:
         self.value = value
         super().__init__(f"Time zone {self.value} not found")
-

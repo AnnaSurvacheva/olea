@@ -1,0 +1,339 @@
+name: olea-production
+
+x-log-rotation: &log-rotation
+  driver: local
+  options:
+    max-size: "20m"
+    max-file: "3"
+
+x-olea: &olea
+  image: ${OLEA_IMAGE:?Set through deploy.sh}
+  env_file: ["${DEPLOY_APP_ENV_FILE:?Set the runtime environment file}"]
+  environment: &olea-env
+    ENVIRONMENT: production
+    DATABASE_URL: postgresql+asyncpg://olea_app:${POSTGRES_APP_PASSWORD:?Set a URL-safe runtime password}@pgbouncer:5432/olea
+    DATABASE_TRANSACTION_POOLER: "true"
+    REDIS_URL: redis://redis-cache:6379/0
+    REDIS_SECURITY_URL: redis://redis-security:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    CELERY_RESULT_BACKEND: redis://redis-cache:6379/2
+  restart: unless-stopped
+  logging: *log-rotation
+  networks: [backend]
+  depends_on: &backend-ready
+    pgbouncer:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    redis-cache:
+      condition: service_started
+    redis-security:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:f02121de6f74d30d8a94cd1d9584125e2178d7e6c377d8130112d4e52d867995
+    restart: unless-stopped
+    logging: *log-rotation
+    networks: [backend]
+    environment:
+      POSTGRES_USER: olea
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a URL-safe PostgreSQL password}
+      POSTGRES_DB: olea
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C.UTF-8
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set a URL-safe runtime password}
+      POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?Set a URL-safe migration password}
+      POSTGRES_EXPORTER_PASSWORD: ${POSTGRES_EXPORTER_PASSWORD:?Set the PostgreSQL metrics password}
+    command: [postgres, -c, shared_preload_libraries=pg_stat_statements]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-roles.sql:/opt/olea/postgres-roles.sql:ro
+      - ../observability/init-postgres-exporter.sql:/opt/olea/init-postgres-exporter.sql:ro
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, olea, -d, olea]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.25.2-p0@sha256:7d7a27d9e90985cab5cf42256f5c13a3120baa4b055b69df37beb272b89b2340
+    restart: unless-stopped
+    logging: *log-rotation
+    networks: [backend]
+    environment:
+      AUTH_FILE: /tmp/pgbouncer-users.txt
+      AUTH_TYPE: scram-sha-256
+      DB_USER: olea_app
+      DB_PASSWORD: ${POSTGRES_APP_PASSWORD:?Set a URL-safe runtime password}
+    entrypoint: [/bin/sh, -ec, 'umask 077; exec /entrypoint.sh "$$@"', --]
+    command: [/usr/bin/pgbouncer, /etc/pgbouncer/pgbouncer.ini]
+    volumes:
+      - ../observability/pgbouncer.ini:/etc/pgbouncer/pgbouncer.ini:ro
+    tmpfs: [/tmp]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$DB_PASSWORD" psql -w -X -h 127.0.0.1 -U "$$DB_USER"
+          -d olea -Atqc 'SELECT 1' | grep -qx 1
+      interval: 5s
+      timeout: 4s
+      retries: 12
+
+  redis:
+    image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    command: [redis-server, --appendonly, "yes", --maxmemory, 256mb, --maxmemory-policy, noeviction]
+    restart: unless-stopped
+    logging: *log-rotation
+    networks: [backend]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [CMD-SHELL, redis-cli --raw SET olea:broker:health 1 EX 10 | grep -qx OK]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis-cache:
+    image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    command: [redis-server, --save, "", --maxmemory, 64mb, --maxmemory-policy, allkeys-lru]
+    restart: unless-stopped
+    logging: *log-rotation
+    networks: [backend]
+
+  redis-security:
+    image: redis:8.12.0-alpine@sha256:5af80107c1eeecb484a2269b80a26d12bfa6521787da4663bd9f19f60a163483
+    command: [redis-server, --appendonly, "yes", --maxmemory, 64mb, --maxmemory-policy, noeviction]
+    restart: unless-stopped
+    logging: *log-rotation
+    networks: [backend]
+    volumes:
+      - redis_security_data:/data
+    healthcheck:
+      test: [CMD-SHELL, redis-cli --raw SET olea:security:health 1 EX 10 | grep -qx OK]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  migrate:
+    image: ${OLEA_IMAGE:?Set through deploy.sh}
+    profiles: [maintenance]
+    restart: "no"
+    networks: [backend]
+    environment:
+      DATABASE_URL: postgresql+asyncpg://olea_migrator:${POSTGRES_MIGRATION_PASSWORD:?Set a URL-safe migration password}@postgres:5432/olea
+    command: [alembic, upgrade, head]
+
+  app:
+    <<: *olea
+    environment:
+      <<: *olea-env
+      FORWARDED_ALLOW_IPS: ${DEPLOY_PROXY_IP:-172.30.251.10},${DEPLOY_ADMIN_PROXY_IP:-172.30.251.11}
+      PROMETHEUS_MULTIPROC_DIR: /run/olea-api-metrics
+    networks: [backend, edge, monitoring]
+    tmpfs:
+      - /run/olea-api-metrics:uid=10001,gid=10001,mode=0700,size=64m
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/readyz', timeout=3).close()"
+      interval: 5s
+      timeout: 4s
+      retries: 8
+
+  worker:
+    <<: *olea
+    environment:
+      <<: *olea-env
+      PROMETHEUS_MULTIPROC_DIR: /var/lib/olea-worker-metrics
+    volumes:
+      - worker_metrics:/var/lib/olea-worker-metrics
+    stop_grace_period: 45s
+    command:
+      - sh
+      - /app/observability/start-worker.sh
+      - python
+      - -m
+      - celery
+      - -A
+      - infrastructure.tasks.worker:celery_app
+      - worker
+      - --hostname=worker@%h
+      - --pool=prefork
+      - --concurrency=${CELERY_WORKER_CONCURRENCY:-2}
+      - --loglevel=INFO
+      - --queues=default,notifications
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          python -m celery --broker="$$CELERY_BROKER_URL"
+          inspect --destination="worker@$$HOSTNAME" --timeout=4 ping
+      interval: 10s
+      timeout: 8s
+      retries: 6
+
+  beat:
+    <<: *olea
+    volumes:
+      - beat_schedule:/var/lib/olea-beat
+    command:
+      - flock
+      - --exclusive
+      - --nonblock
+      - --no-fork
+      - /var/lib/olea-beat/beat.lock
+      - python
+      - -m
+      - celery
+      - -A
+      - infrastructure.tasks.worker:celery_app
+      - beat
+      - --loglevel=INFO
+      - --schedule=/var/lib/olea-beat/celerybeat-schedule
+    depends_on:
+      <<: *backend-ready
+      worker:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          from pathlib import Path;
+          args = Path('/proc/1/cmdline').read_bytes().split(b'\0');
+          raise SystemExit(not (b'beat' in args or args[0].startswith(b'celery beat')))
+      interval: 5s
+      timeout: 4s
+      retries: 8
+
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    restart: unless-stopped
+    logging: *log-rotation
+    networks:
+      edge:
+        ipv4_address: ${DEPLOY_PROXY_IP:-172.30.251.10}
+    environment:
+      DEPLOY_DOMAIN: ${DEPLOY_DOMAIN:?Set the public API domain}
+      DEPLOY_ACME_EMAIL: ${DEPLOY_ACME_EMAIL:?Set an ACME contact email}
+    ports:
+      - "${DEPLOY_BIND_IP:-0.0.0.0}:${DEPLOY_HTTP_PORT:-80}:80"
+      - "${DEPLOY_BIND_IP:-0.0.0.0}:${DEPLOY_HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+
+  prometheus:
+    image: prom/prometheus:v3.8.1@sha256:2b6f734e372c1b4717008f7d0a0152316aedd4d13ae17ef1e3268dbfaf68041b
+    restart: unless-stopped
+    networks: [monitoring]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  celery-exporter:
+    image: ${OLEA_IMAGE:?Set through deploy.sh}
+    restart: unless-stopped
+    networks: [backend, monitoring]
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/1
+    volumes:
+      - worker_metrics:/var/lib/olea-worker-metrics:ro
+      - ${DEPLOY_STATE_DIR:-./.state}/backup-metrics:/var/lib/olea-backup-metrics:ro
+    command: [python, -m, observability.celery_exporter]
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.80.0-alpine@sha256:1484ab443e344ac4fd23bb2df8edd297b704abb9e0a354ab5103017764b4a311
+    restart: unless-stopped
+    networks: [backend, monitoring]
+    command: [--redis.addr=]
+
+  postgres-exporter:
+    image: quay.io/prometheuscommunity/postgres-exporter:v0.18.1@sha256:fb96c4413985d4b23ab02b19022b3d70a86c8e0a62f41ab15ebb6f4673781a5d
+    restart: unless-stopped
+    networks: [backend, monitoring]
+    environment:
+      DATA_SOURCE_URI: postgres:5432/olea?sslmode=disable
+      DATA_SOURCE_USER: olea_metrics
+      DATA_SOURCE_PASS: ${POSTGRES_EXPORTER_PASSWORD:?Set the PostgreSQL metrics password}
+
+  grafana:
+    image: grafana/grafana:12.4.3@sha256:2e986801428cd689c2358605289c90ab37d2b39e24808874971f54c99bcdc412
+    profiles: [monitoring]
+    restart: unless-stopped
+    networks: [monitoring, alert-egress]
+    env_file:
+      - path: ${DEPLOY_MONITORING_ENV_FILE:-./.env.monitoring}
+        required: false
+    entrypoint: [/bin/sh, /etc/grafana/start-grafana.sh]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_SMTP_ENABLED: "true"
+      GF_SMTP_STARTTLS_POLICY: MandatoryStartTLS
+    ports:
+      - "127.0.0.1:${DEPLOY_GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ../observability/start-grafana.sh:/etc/grafana/start-grafana.sh:ro
+      - ../grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../grafana/dashboards:/etc/grafana/dashboards:ro
+
+  admin-proxy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    profiles: [admin]
+    restart: unless-stopped
+    logging: *log-rotation
+    networks:
+      edge:
+        ipv4_address: ${DEPLOY_ADMIN_PROXY_IP:-172.30.251.11}
+    ports:
+      - "127.0.0.1:${DEPLOY_ADMIN_HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./Caddyfile.admin:/etc/caddy/Caddyfile:ro
+      - ${DEPLOY_ADMIN_CLIENT_CA_FILE:-./admin-client-ca.pem}:/etc/caddy/admin-client-ca.pem:ro
+      - admin_caddy_data:/data
+    depends_on:
+      app:
+        condition: service_healthy
+
+networks:
+  backend:
+  edge:
+    ipam:
+      config:
+        - subnet: ${DEPLOY_EDGE_SUBNET:-172.30.251.0/24}
+  monitoring:
+    internal: true
+  alert-egress:
+
+volumes:
+  postgres_data:
+  redis_data:
+  redis_security_data:
+  beat_schedule:
+  caddy_data:
+  caddy_config:
+  prometheus_data:
+  worker_metrics:
+  grafana_data:
+  admin_caddy_data:

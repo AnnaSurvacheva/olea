@@ -1,12 +1,14 @@
 from datetime import datetime
 
 from sqlalchemy import (
+    BigInteger,
     DateTime,
     ForeignKey,
     Index,
     Integer,
     String,
     UniqueConstraint,
+    false,
     func,
     text,
 )
@@ -39,6 +41,7 @@ class RefreshTokenModel(Base):
     token_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     family_id: Mapped[str] = mapped_column(String(36), nullable=False)
     jti: Mapped[str] = mapped_column(String(36), nullable=False)
+    telegram_session: Mapped[bool] = mapped_column(server_default=false())
     expires_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         nullable=False,
@@ -85,3 +88,24 @@ class PasswordResetTokenModel(Base):
         nullable=False,
         server_default=func.now(),
     )
+
+
+class TelegramAccountModel(Base):
+    __tablename__ = "telegram_accounts"
+    __table_args__ = (UniqueConstraint("user_id", name="uq_telegram_accounts_user_id"),)
+
+    telegram_user_id: Mapped[int] = mapped_column(
+        BigInteger, primary_key=True, autoincrement=False
+    )
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    last_auth_date: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class TelegramLaunchModel(Base):
+    __tablename__ = "telegram_launches"
+    __table_args__ = (Index("ix_telegram_launches_expires_at", "expires_at"),)
+
+    digest: Mapped[str] = mapped_column(String(64), primary_key=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

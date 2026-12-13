@@ -4,7 +4,7 @@ from datetime import date, datetime, time, timedelta
 
 from celery import Celery, shared_task  # type: ignore[import-untyped]
 from celery.utils.log import get_task_logger  # type: ignore[import-untyped]
-from kombu.exceptions import KombuError  # type: ignore[import-untyped]
+from kombu.exceptions import KombuError
 from redis.exceptions import RedisError
 from sqlalchemy import func, select, tuple_
 from sqlalchemy.dialects.postgresql import insert
@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from core.dates import utc_now
 from core.email import EMAIL_TASK, ReminderDue
+from core.localization import DEFAULT_LOCALE
 from core.settings import Settings, get_settings
 from infrastructure.email_templates import ReminderContext, mail_web_url, render_email
 from infrastructure.tasks.base import ReliableTask, run_async
@@ -160,10 +161,15 @@ async def dispatch_page(
 
 
 async def deliver_once(
-    settings: Settings, user_id: int, day: date, email: str, question: str
+    settings: Settings,
+    user_id: int,
+    day: date,
+    email: str,
+    question: str,
+    locale: str = DEFAULT_LOCALE,
 ) -> SendResult:
     async def send() -> SendResult:
-        context = ReminderContext(question, mail_web_url(settings))
+        context = ReminderContext(question, mail_web_url(settings), locale)
         return await send_email(settings, email, render_email(context))
 
     return await claim_delivery(
@@ -180,7 +186,10 @@ async def deliver_reminder(
         row = (
             await session.execute(
                 select(
-                    UsersModel.email, UsersModel.timezone, UsersModel.reminder_time
+                    UsersModel.email,
+                    UsersModel.timezone,
+                    UsersModel.reminder_time,
+                    UsersModel.locale,
                 ).where(
                     UsersModel.id == user_id,
                     UsersModel.notifications_enabled,
@@ -203,10 +212,12 @@ async def deliver_reminder(
         return "skipped"
     if question is None or not current_tick(scheduled_for, settings):
         return "skipped"
-    return await deliver_once(settings, user_id, day, row.email, question.question)
+    return await deliver_once(
+        settings, user_id, day, row.email, question.text_for(row.locale), row.locale
+    )
 
 
-@shared_task(name=DISPATCH_REMINDERS, bind=True, base=ReliableTask)
+@shared_task(name=DISPATCH_REMINDERS, bind=True, base=ReliableTask)  # type: ignore[untyped-decorator]
 def dispatch_due(
     self: ReliableTask, scheduled_for: str, after_user_id: int = 0
 ) -> None:
@@ -228,7 +239,7 @@ def dispatch_due(
     )
 
 
-@shared_task(name=SEND_REMINDER, bind=True, base=ReliableTask)
+@shared_task(name=SEND_REMINDER, bind=True, base=ReliableTask)  # type: ignore[untyped-decorator]
 def send_one(
     self: ReliableTask, user_id: int, local_date: str, scheduled_for: str
 ) -> None:

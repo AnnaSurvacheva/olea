@@ -6,6 +6,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from auth.domain.entities.access_session import AccessSession
 from auth.domain.exceptions import InvalidToken
 from auth.infrastructure.jwt_service import JwtTokenService
 from core.database import get_session
@@ -26,13 +27,13 @@ def get_user_repository(
     return SqlAlchemyUserRepository(session)
 
 
-def get_token_user_id(
+def get_access_session(
     credentials: Annotated[
         HTTPAuthorizationCredentials | None,
         Depends(bearer_scheme),
     ],
     settings: Annotated[Settings, Depends(get_settings)],
-) -> int:
+) -> AccessSession:
     if credentials is None:
         raise unauthorized_credentials()
 
@@ -45,10 +46,10 @@ def get_token_user_id(
 
 
 async def get_current_user(
-    user_id: Annotated[int, Depends(get_token_user_id)],
-    repository: Annotated[UserRepository, Depends(get_user_repository)],
+    access: Annotated[AccessSession, Depends(get_access_session)],
+    session: Annotated[AsyncSession, Depends(get_session)],
 ) -> User:
-    user = await repository.get(user_id)
+    user = await SqlAlchemyUserRepository(session).get_for_access_session(access)
     if user is None:
         raise unauthorized_credentials()
 
